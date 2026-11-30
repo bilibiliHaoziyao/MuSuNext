@@ -2,7 +2,7 @@
 description: MuMount is MuSu Next's built-in metamodule, based on Hybrid Mount, disabled by default and managed natively in Settings.
 ---
 
-# MuMount
+# MuMount（Beta）
 
 MuMount is MuSu Next's built-in metamodule, based on [Hybrid Mount](https://github.com/Hybrid-Mount/meta-hybrid_mount). A metamodule takes over how all other modules' files are mounted into the system, offering more flexible mount strategies (OverlayFS, Magic Mount, and VFS) than the default.
 

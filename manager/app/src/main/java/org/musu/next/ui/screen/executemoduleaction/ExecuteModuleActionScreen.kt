@@ -77,6 +77,7 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean = false) {
     )
 
     when (uiMode) {
+        UiMode.Life -> ExecuteModuleActionScreenLife(state, actions, snackbarHost)
         UiMode.Miuix -> ExecuteModuleActionScreenMiuix(state, actions)
         UiMode.Material -> ExecuteModuleActionScreenMaterial(state, actions, snackbarHost)
     }

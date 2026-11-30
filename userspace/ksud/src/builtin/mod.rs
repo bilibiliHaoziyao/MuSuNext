@@ -6,6 +6,8 @@
 // A facade intentionally re-exports interfaces not all consumed by this binary.
 #![allow(unused_imports)]
 
+use std::path::Path;
+
 mod error;
 
 #[cfg(target_os = "android")]
@@ -53,6 +55,17 @@ pub use runtime::{
 };
 #[cfg(target_os = "android")]
 pub use state::{ComponentState, ErrorInfo, FeatureOverride, State, SCHEMA};
+
+/// A module with a `disable` marker is not active: its files stay on disk but
+/// nothing is mounted or injected on boot. Counting it as a conflict means a
+/// user who disables the rival module and reboots is still stuck in S6.
+pub(crate) fn module_active(path: &Path) -> bool {
+    // Same marker files as `"remove"` / `"disable"`;
+    // kept local so this pure helper (and its tests) also build off-device.
+    const REMOVE: &str = "remove";
+    const DISABLE: &str = "disable";
+    !path.join(REMOVE).exists() && !path.join(DISABLE).exists()
+}
 
 /// The two components. `as_str` is the wire id; `dir_name` is the on-disk payload
 /// directory (kept as `meta-hybrid` for path compatibility).
@@ -217,8 +230,11 @@ mod platform {
         ))
     }
 
-    /// `builtin enable <id>`: environment → conflict → payload → state (§8.2).
-    pub fn cmd_enable(raw_id: &str) -> BResult<CommandOutput> {
+    /// `builtin enable <id> [--force]`: environment → conflict → payload → state (§8.2).
+    /// `--force` never bypasses safe mode or an unsupported environment; it only
+    /// overrides the "another implementation owns the slot" check, and records the
+    /// overridden conflict so the UI can keep warning about it.
+    pub fn cmd_enable(raw_id: &str, force: bool) -> BResult<CommandOutput> {
         let Some(id) = ComponentId::from_arg(raw_id) else {
             return Ok(err_output(
                 NOT_FOUND,
@@ -244,19 +260,30 @@ mod platform {
                 return Ok(denied(id, &state, info.code, &info.message, None));
             }
             let detection = conflict::detect(id);
-            if let Some(found) = &detection.conflict {
-                let code = match id {
-                    ComponentId::Zygisk => CONFLICT_ZYGISK_OTHER,
-                    ComponentId::Metamodule => CONFLICT_META_OTHER,
-                };
-                return Ok(denied(
-                    id,
-                    &state,
-                    code,
-                    &format!("检测到 {}（{}）正在占用，请先停用", found.name, found.id),
-                    Some(found),
-                ));
-            }
+            let forced_conflict = if let Some(found) = &detection.conflict {
+                if !force {
+                    let code = match id {
+                        ComponentId::Zygisk => CONFLICT_ZYGISK_OTHER,
+                        ComponentId::Metamodule => CONFLICT_META_OTHER,
+                    };
+                    return Ok(denied(
+                        id,
+                        &state,
+                        code,
+                        &format!("检测到 {}（{}）正在占用，请先停用", found.name, found.id),
+                        Some(found),
+                    ));
+                }
+                warn!(
+                    "force-enabling {} despite conflict with {} ({})",
+                    id.as_str(),
+                    found.name,
+                    found.id
+                );
+                Some(found.to_json())
+            } else {
+                None
+            };
 
             payload::ensure_payload(id)?;
             if id == ComponentId::Metamodule {
@@ -269,18 +296,26 @@ mod platform {
             component.enabled = true;
             component.enabled_boot_id = Some(state.boot_id.clone());
             component.last_error = None;
+            component.force_enabled = forced_conflict.is_some();
+            component.force_conflict = forced_conflict.clone();
             state.set_component(id.as_str(), &component);
             state.save()?;
 
-            Ok(CommandOutput::from_value(
-                OK,
-                json!({
-                    "ok": true,
-                    "code": OK,
-                    "message": "已启用，完整重启后生效",
-                    "state": state_stub(id, true, &state),
-                }),
-            ))
+            let mut body = json!({
+                "ok": true,
+                "code": OK,
+                "message": if forced_conflict.is_some() {
+                    "已强制启用（存在冲突，可能导致无法开机），完整重启后生效"
+                } else {
+                    "已启用，完整重启后生效"
+                },
+                "forced": forced_conflict.is_some(),
+                "state": state_stub(id, true, &state),
+            });
+            if let Some(conflict) = forced_conflict {
+                body["conflict"] = conflict;
+            }
+            Ok(CommandOutput::from_value(OK, body))
         })
     }
 
@@ -297,6 +332,8 @@ mod platform {
             let mut component = state.component(id.as_str());
             component.enabled = false;
             component.last_error = None;
+            component.force_enabled = false;
+            component.force_conflict = None;
             state.set_component(id.as_str(), &component);
             state.save()?;
 
@@ -669,7 +706,7 @@ mod host {
     pub fn cmd_status(_id: &str) -> BResult<CommandOutput> {
         Ok(unavailable())
     }
-    pub fn cmd_enable(_id: &str) -> BResult<CommandOutput> {
+    pub fn cmd_enable(_id: &str, _force: bool) -> BResult<CommandOutput> {
         Ok(unavailable())
     }
     pub fn cmd_disable(_id: &str) -> BResult<CommandOutput> {
@@ -722,3 +759,37 @@ pub use host::{
     check_module_install, cmd_apply, cmd_detect, cmd_disable, cmd_enable, cmd_list, cmd_reset,
     cmd_status, ensure_payloads, load_sepolicy, on_boot_completed, safe_mode_detach,
 };
+
+#[cfg(test)]
+mod module_active_tests {
+    use super::module_active;
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_module(id: &str) -> std::path::PathBuf {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!("musu-conflict-{id}-{stamp}"));
+        fs::create_dir_all(&path).expect("create temp module dir");
+        path
+    }
+
+    #[test]
+    fn disabled_module_is_not_active() {
+        let dir = temp_module("disabled");
+        assert!(module_active(&dir));
+        fs::write(dir.join("disable"), "").expect("write disable marker");
+        assert!(!module_active(&dir));
+        fs::remove_dir_all(dir).expect("remove temp module dir");
+    }
+
+    #[test]
+    fn removal_marker_is_not_active() {
+        let dir = temp_module("removed");
+        fs::write(dir.join("remove"), "").expect("write remove marker");
+        assert!(!module_active(&dir));
+        fs::remove_dir_all(dir).expect("remove temp module dir");
+    }
+}

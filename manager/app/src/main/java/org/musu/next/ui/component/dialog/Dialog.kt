@@ -309,6 +309,7 @@ fun rememberLoadingDialog(): LoadingDialogHandle {
     val coroutineScope = rememberCoroutineScope()
 
     when (LocalUiMode.current) {
+        UiMode.Life -> LoadingDialogLife(visible)
         UiMode.Miuix -> LoadingDialogMiuix(visible)
         UiMode.Material -> LoadingDialogMaterial(visible)
     }
@@ -336,6 +337,13 @@ private fun rememberConfirmDialog(visuals: ConfirmDialogVisuals, callback: Confi
     )
 
     when (LocalUiMode.current) {
+        UiMode.Life -> ConfirmDialogLife(
+            handle.visuals,
+            confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },
+            dismiss = { coroutineScope.launch { resultChannel.send(ConfirmResult.Canceled) } },
+            showDialog = visible
+        )
+
         UiMode.Miuix -> ConfirmDialogMiuix(
             handle.visuals,
             confirm = { coroutineScope.launch { resultChannel.send(ConfirmResult.Confirmed) } },

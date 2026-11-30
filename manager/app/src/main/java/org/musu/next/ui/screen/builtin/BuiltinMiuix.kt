@@ -144,6 +144,12 @@ fun BuiltinScreenMiuix(
                             enabled = component.canToggle,
                             onCheckedChange = actions.onSetEnabled,
                         )
+                        if (component.phase == BuiltinPhase.BlockedByOther && !component.toggling) {
+                            TextButton(
+                                text = stringResource(R.string.builtin_conflict_force_enable),
+                                onClick = actions.onForceEnable,
+                            )
+                        }
                     }
                 }
 

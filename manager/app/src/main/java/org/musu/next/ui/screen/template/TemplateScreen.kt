@@ -110,6 +110,11 @@ fun AppProfileTemplateScreen() {
         },
         onCreateTemplate = {
             when (uiMode) {
+                UiMode.Life -> navigator.navigateForResult(
+                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
+                    requestKey,
+                )
+
                 UiMode.Miuix -> navigator.navigateForResult(
                     Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
                     requestKey,
@@ -122,6 +127,11 @@ fun AppProfileTemplateScreen() {
         },
         onOpenTemplate = { template ->
             when (uiMode) {
+                UiMode.Life -> navigator.navigateForResult(
+                    Route.TemplateEditor(template, !template.local),
+                    requestKey,
+                )
+
                 UiMode.Miuix -> navigator.navigateForResult(
                     Route.TemplateEditor(template, !template.local),
                     requestKey,
@@ -135,6 +145,12 @@ fun AppProfileTemplateScreen() {
     )
 
     when (uiMode) {
+        UiMode.Life -> AppProfileTemplateScreenLife(
+            state = uiState,
+            actions = actions,
+            snackBarHost = snackBarHost,
+        )
+
         UiMode.Miuix -> AppProfileTemplateScreenMiuix(
             state = uiState,
             actions = actions,

@@ -33,6 +33,8 @@ data class BuiltinUiState(
 data class BuiltinActions(
     val onBack: () -> Unit,
     val onSetEnabled: (Boolean) -> Unit,
+    /** S6 only: asks for confirmation, then calls `setEnabled(..., force = true)`. */
+    val onForceEnable: () -> Unit,
     val onRetry: () -> Unit,
     val onReboot: () -> Unit,
     val onOpenModuleList: () -> Unit,

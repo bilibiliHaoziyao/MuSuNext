@@ -108,6 +108,16 @@ fun BuiltinScreenMaterial(
                         onCheckedChange = actions.onSetEnabled,
                     )
                 }
+                if (component.phase == BuiltinPhase.BlockedByOther && !component.toggling) {
+                    item {
+                        FilledTonalButton(
+                            onClick = actions.onForceEnable,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            Text(stringResource(R.string.builtin_conflict_force_enable))
+                        }
+                    }
+                }
             }
 
             // B. Status.

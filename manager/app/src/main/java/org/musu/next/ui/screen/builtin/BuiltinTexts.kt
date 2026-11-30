@@ -31,8 +31,8 @@ fun builtinTagLabelRes(phase: BuiltinPhase): Int? = when (phase) {
 
 @Composable
 fun builtinTitleText(id: BuiltinComponentId): String = when (id) {
-    BuiltinComponentId.Zygisk -> stringResource(R.string.builtin_zygisk_title)
-    BuiltinComponentId.Metamodule -> stringResource(R.string.builtin_meta_title)
+    BuiltinComponentId.Zygisk -> stringResource(R.string.builtin_zygisk_title_beta)
+    BuiltinComponentId.Metamodule -> stringResource(R.string.builtin_meta_title_beta)
 }
 
 /**
@@ -231,7 +231,20 @@ fun builtinDetailRows(component: BuiltinComponent): List<BuiltinRow> = buildList
 
 /** Conflict / error card (§4.3). Only S5, S6, S7 and S9 produce one. */
 @Composable
-fun builtinNotice(component: BuiltinComponent): BuiltinNotice? = when (component.phase) {
+fun builtinNotice(component: BuiltinComponent): BuiltinNotice? {
+    // A forced enable keeps this warning on screen after reboot, even when the
+    // rival module is gone and the phase has become active / pending_enable.
+    if (component.forceEnabled && component.enabled) {
+        val owner = listOfNotNull(
+            component.forceConflictName?.takeIf { it.isNotBlank() },
+            component.forceConflictVersion?.takeIf { it.isNotBlank() },
+        ).joinToString(" ").ifBlank { stringResource(R.string.builtin_value_missing) }
+        return BuiltinNotice(
+            level = WarningLevel.Error,
+            message = stringResource(R.string.builtin_forced_notice, owner).collapseBlankArgument(),
+        )
+    }
+    return when (component.phase) {
     BuiltinPhase.BlockedByOther -> {
         val owner = conflictOwner(component)
         BuiltinNotice(
@@ -284,6 +297,7 @@ fun builtinNotice(component: BuiltinComponent): BuiltinNotice? = when (component
     )
 
     else -> null
+    }
 }
 
 /** `<1 GB` keeps one decimal in MB, `>=1 GB` switches to GB (§4.4). */

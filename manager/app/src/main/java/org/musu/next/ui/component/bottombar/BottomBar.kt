@@ -16,6 +16,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.life.LifeBottomBar
+import org.musu.next.ui.component.life.LifeSideRail
 import org.musu.next.ui.util.shouldShowSplitPane
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
@@ -116,6 +118,7 @@ fun BottomBar(
     modifier: Modifier = Modifier,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Life -> LifeBottomBar(navigationBadge, modifier)
         UiMode.Miuix -> BottomBarMiuix(blurBackdrop, backdrop, navigationBadge, modifier)
         UiMode.Material -> BottomBarMaterial(navigationBadge)
     }
@@ -127,6 +130,7 @@ fun SideRail(
     modifier: Modifier = Modifier,
 ) {
     when (LocalUiMode.current) {
+        UiMode.Life -> LifeSideRail(navigationBadge, modifier)
         UiMode.Miuix -> NavigationRailMiuix(navigationBadge, modifier)
         UiMode.Material -> NavigationRailMaterial(navigationBadge, modifier)
     }

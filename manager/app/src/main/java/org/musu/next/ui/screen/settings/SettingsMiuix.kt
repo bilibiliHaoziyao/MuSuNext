@@ -158,7 +158,11 @@ fun SettingPagerMiuix(
                         OverlayDropdownPreference(
                             title = stringResource(id = R.string.settings_ui_mode),
                             summary = stringResource(id = R.string.settings_ui_mode_summary),
-                            items = UiMode.entries.map { it.name },
+                            items = listOf(
+                                stringResource(id = R.string.settings_ui_mode_miuix),
+                                stringResource(id = R.string.settings_ui_mode_material),
+                                stringResource(id = R.string.settings_ui_mode_life_design),
+                            ),
                             startAction = {
                                 Icon(
                                     Icons.Rounded.DisplaySettings,
@@ -167,7 +171,7 @@ fun SettingPagerMiuix(
                                     tint = colorScheme.onBackground
                                 )
                             },
-                            selectedIndex = if (uiState.uiMode == UiMode.Material.value) 1 else 0,
+                            selectedIndex = UiMode.entries.indexOfFirst { it.value == uiState.uiMode }.coerceAtLeast(0),
                             onSelectedIndexChange = actions.onSetUiModeIndex
                         )
                         ArrowPreference(

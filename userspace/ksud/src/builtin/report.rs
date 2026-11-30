@@ -171,6 +171,9 @@ fn ui_state(
     running: bool,
 ) -> &'static str {
     let component = state.component(id.as_str());
+    // A force-enabled component must stay switchable: treating an old conflict
+    // as S6 here would grey out the switch and trap the user in the forced state.
+    let blocked = blocked && !(component.enabled && component.force_enabled);
     if state
         .load_error
         .as_ref()
@@ -218,6 +221,21 @@ pub fn component_json(state: &State, id: ComponentId, detection: &Detection) -> 
         ComponentId::Metamodule => metamodule_metrics(),
     };
 
+    let mut warnings = detection.warnings_json();
+    let forced = component.enabled && component.force_enabled;
+    if forced {
+        let owner = component
+            .force_conflict
+            .as_ref()
+            .and_then(|value| value.get("name"))
+            .and_then(Value::as_str)
+            .unwrap_or("unknown");
+        warnings.push(json!({
+            "code": "forced_conflict",
+            "message": format!("已强制启用，仍与 {owner} 存在冲突；若出现异常请关闭并重启"),
+        }));
+    }
+
     json!({
         "id": id.as_str(),
         "name": id.display_name(),
@@ -229,7 +247,9 @@ pub fn component_json(state: &State, id: ComponentId, detection: &Detection) -> 
         "applied_boot_id": component.applied_boot_id,
         "conflict": detection.conflict.as_ref().map(conflict::Conflict::to_json),
         "error": error.as_ref().map(ErrorInfo::to_json),
-        "warnings": detection.warnings_json(),
+        "force_enabled": forced,
+        "force_conflict": component.force_conflict.clone(),
+        "warnings": warnings,
         "metrics": metrics,
         "detail": detail(id, state),
     })

@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
@@ -49,6 +51,7 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -64,6 +67,8 @@ import kotlinx.coroutines.withContext
 import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.ui.component.bottombar.BottomBar
+import org.musu.next.ui.component.life.LifeBottomBar
+import org.musu.next.ui.component.life.LifeSideRail
 import org.musu.next.ui.component.bottombar.MainPagerState
 import org.musu.next.ui.component.bottombar.NavigationBadgeState
 import org.musu.next.ui.component.bottombar.SideRail
@@ -102,6 +107,8 @@ import org.musu.next.ui.theme.LocalEnableFloatingBottomBar
 import org.musu.next.ui.theme.LocalEnableFloatingBottomBarBlur
 import org.musu.next.ui.theme.LocalEnableNavigationBadge
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
+import org.musu.next.ui.theme.LifeScaffold
+import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.util.getSuperuserCount
 import org.musu.next.ui.util.install
 import org.musu.next.ui.util.rememberBlurBackdrop
@@ -290,6 +297,8 @@ class MainActivity : ComponentActivity() {
                         ) { navDisplay() }
 
                         UiMode.Miuix -> Scaffold { navDisplay() }
+
+                        UiMode.Life -> LifeScaffold { navDisplay() }
                     }
                     SideEffect { contentReady = true }
                 }
@@ -388,6 +397,7 @@ fun MainScreen(
     val surfaceColor = when (uiMode) {
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
+        UiMode.Life -> LocalLifePalette.current.surface
     }
     val blurBackdrop = rememberBlurBackdrop(enableBlur)
 
@@ -484,6 +494,19 @@ fun MainScreen(
                         }
                     }
                 }
+
+                UiMode.Life -> LifeScaffold {
+                    Row {
+                        LifeSideRail(navigationBadge)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .consumeWindowInsets(startInsets)
+                        ) {
+                            pagerContent(navBarBottomPadding)
+                        }
+                    }
+                }
             }
         } else {
             val bottomBar = @Composable {
@@ -493,6 +516,18 @@ fun MainScreen(
                     BottomBar(
                         blurBackdrop = blurBackdrop,
                         backdrop = backdrop,
+                        navigationBadge = navigationBadge,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
+            val lifeBottomBar = @Composable {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                ) {
+                    LifeBottomBar(
                         navigationBadge = navigationBadge,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
@@ -509,6 +544,10 @@ fun MainScreen(
 
                 UiMode.Miuix -> Scaffold(bottomBar = bottomBar) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
+                }
+
+                UiMode.Life -> LifeScaffold(bottomBar = lifeBottomBar) {
+                    pagerContent(0.dp)
                 }
             }
         }

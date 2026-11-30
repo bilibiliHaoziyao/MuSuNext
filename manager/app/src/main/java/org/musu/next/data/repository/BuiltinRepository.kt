@@ -33,8 +33,15 @@ data class BuiltinSnapshot(
 interface BuiltinRepository {
     suspend fun list(): Result<BuiltinSnapshot>
 
-    /** `builtin enable|disable <id>`; the caller reloads [list] afterwards for the real state. */
-    suspend fun setEnabled(id: BuiltinComponentId, enabled: Boolean): Result<String>
+    /**
+     * `builtin enable|disable <id>`; the caller reloads [list] afterwards for the real state.
+     * [force] appends `--force` to enable, overriding the conflict check with a persistent warning.
+     */
+    suspend fun setEnabled(
+        id: BuiltinComponentId,
+        enabled: Boolean,
+        force: Boolean = false,
+    ): Result<String>
 }
 
 class BuiltinRepositoryImpl : BuiltinRepository {
@@ -45,11 +52,16 @@ class BuiltinRepositoryImpl : BuiltinRepository {
             .onFailure { Log.w(TAG, "builtin list failed", it) }
     }
 
-    override suspend fun setEnabled(id: BuiltinComponentId, enabled: Boolean): Result<String> {
+    override suspend fun setEnabled(
+        id: BuiltinComponentId,
+        enabled: Boolean,
+        force: Boolean,
+    ): Result<String> {
         val action = if (enabled) "enable" else "disable"
+        val forceArg = if (enabled && force) " --force" else ""
         return withContext(Dispatchers.IO) {
-            execKsudForResult("builtin $action ${id.wireId}", newShell = true)
-                .onFailure { Log.w(TAG, "builtin $action ${id.wireId} failed", it) }
+            execKsudForResult("builtin $action ${id.wireId}$forceArg", newShell = true)
+                .onFailure { Log.w(TAG, "builtin $action ${id.wireId}$forceArg failed", it) }
         }
     }
 

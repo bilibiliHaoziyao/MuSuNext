@@ -18,6 +18,7 @@ import org.musu.next.data.repository.BuiltinRepositoryImpl
 import org.musu.next.data.repository.SettingsRepository
 import org.musu.next.data.repository.SettingsRepositoryImpl
 import org.musu.next.ksuApp
+import org.musu.next.ui.UiMode
 import org.musu.next.ui.screen.builtin.BuiltinUiState
 import org.musu.next.ui.screen.settings.SettingsUiState
 import org.musu.next.ui.theme.ColorMode
@@ -155,8 +156,12 @@ class SettingsViewModel(
         val oldMode = repo.uiMode
         val currentThemeMode = repo.themeMode
 
-        val newThemeMode = when (oldMode) {
-            "material" if mode == "miuix" -> {
+        val newThemeMode = when {
+            // 目标 Life（I1）：原样透传，不在渲染层之外改写 themeMode。
+            mode == UiMode.Life.value -> currentThemeMode
+
+            // 以下两条为现有行为，逐字保留（I2：M↔Ma 现有迁移不变）。
+            oldMode == UiMode.Material.value && mode == UiMode.Miuix.value -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 val baseMode = if (colorMode == ColorMode.DARK_AMOLED) 2 else currentThemeMode
                 if (repo.miuixMonet && !colorMode.isMonet) {
@@ -166,13 +171,14 @@ class SettingsViewModel(
                 } else baseMode
             }
 
-            "miuix" if mode == "material" -> {
+            oldMode == UiMode.Miuix.value && mode == UiMode.Material.value -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 if (colorMode.isMonet) {
                     colorMode.toNonMonetMode()
                 } else currentThemeMode
             }
 
+            // 含 Life→Miuix / Life→Material（I1）及同风格不变：均不改写。
             else -> currentThemeMode
         }
 

@@ -121,6 +121,17 @@ private fun MainContent(activity: ComponentActivity, onFinish: () -> Unit) {
 @Composable
 private fun LoadingContent() {
     when (LocalUiMode.current) {
+        UiMode.Life -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(org.musu.next.ui.theme.LocalLifePalette.current.background),
+                contentAlignment = Alignment.Center
+            ) {
+                org.musu.next.ui.component.life.LifeLoadingIndicator()
+            }
+        }
+
         UiMode.Miuix -> {
             Box(
                 modifier = Modifier.fillMaxSize(),

@@ -148,3 +148,11 @@ pnpm-global
 TODOs.md
 
 cache
+
+# taste-skill 落地页检查中间产物（仅各语言 index.html 是构建源，需提交）
+.taste-skill/chrome-check/
+.taste-skill/history.json
+.taste-skill/layout-history.json
+.taste-skill/en/shots/
+.taste-skill/en/.taste-skill/
+.taste-skill/en/assets

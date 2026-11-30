@@ -2,7 +2,7 @@
 description: MuMount 是 MuSu Next 內建的元模組，基於 Hybrid Mount，預設停用，在設定中以原生介面管理。
 ---
 
-# MuMount
+# MuMount（Beta）
 
 MuMount 是 MuSu Next 內建的元模組，基於 [Hybrid Mount](https://github.com/Hybrid-Mount/meta-hybrid_mount)。元模組接管其他所有模組檔案掛載進系統的方式，相較預設方式提供更靈活的掛載策略（OverlayFS、Magic Mount 與 VFS）。
 

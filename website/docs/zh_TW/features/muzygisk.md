@@ -2,7 +2,7 @@
 description: MuZygisk 是 MuSu Next 內建的 Zygisk 實作，源自 ReZygisk，預設停用，在設定中以原生介面管理。
 ---
 
-# MuZygisk
+# MuZygisk（Beta）
 
 MuZygisk 是 MuSu Next 內建的 [Zygisk](https://github.com/topjohnwu/Magisk) 實作，源自 [ReZygisk](https://github.com/PerformanC/ReZygisk)，針對 MuSu Next 重新編譯並更名。啟用後，無需刷入獨立 Zygisk 實作即可使用 Zygisk 模組。
 

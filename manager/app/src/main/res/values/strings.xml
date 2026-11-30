@@ -264,6 +264,10 @@
     <string name="settings_key_color_default">Default</string>
     <string name="settings_ui_mode">UI Style</string>
     <string name="settings_ui_mode_summary">Choose the interface style.</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
+    <string name="settings_ui_mode_life_design_summary">An independent visual style, distinct from Miuix and Material.</string>
     <string name="settings_page_scale">Page Scale</string>
     <string name="settings_page_scale_summary">Adjust the global display scale.</string>
     <string name="settings_module_description_max_lines">Module description max lines</string>
@@ -393,6 +397,8 @@
     <string name="builtin_section_detail">Details</string>
     <string name="builtin_zygisk_title" translatable="false">MuZygisk</string>
     <string name="builtin_meta_title">MuMount</string>
+    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
+    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
     <string name="builtin_tag_running">Running</string>
     <string name="builtin_tag_pending_reboot">Reboot needed</string>
     <string name="builtin_tag_off">Off</string>
@@ -442,6 +448,12 @@
     <string name="builtin_conflict_blocked_by">\"%1$s %2$s\" already provides Zygisk. MuZygisk cannot run at the same time. Disable %1$s in the module list, then reboot.</string>
     <string name="builtin_conflict_blocking">MuZygisk is running, so \"%1$s\" cannot be enabled in the module list. Turn MuZygisk off and reboot to use it.</string>
     <string name="builtin_conflict_goto_modules">Open module list</string>
+    <string name="builtin_conflict_force_enable">Force enable anyway</string>
+    <string name="builtin_force_dialog_title">Force-enable warning</string>
+    <string name="builtin_force_dialog_message">\"%1$s\" currently occupies this slot. Force-enabling runs both at once and may prevent the device from booting or break modules. Continue only if you accept that risk.</string>
+    <string name="builtin_force_dialog_confirm">Force enable</string>
+    <string name="builtin_force_dialog_cancel">Cancel</string>
+    <string name="builtin_forced_notice">Force-enabled despite a conflict with \"%1$s\". If anything goes wrong, turn this off and reboot.</string>
     <string name="builtin_failed">%1$s failed to start (error %2$d).</string>
     <string name="builtin_view_log">View log</string>
     <string name="builtin_read_failed">Status unavailable.</string>

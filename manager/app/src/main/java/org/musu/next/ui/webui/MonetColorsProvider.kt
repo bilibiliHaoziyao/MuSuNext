@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.theme.LocalLifePalette
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.util.concurrent.atomic.AtomicReference
 
@@ -27,8 +28,70 @@ object MonetColorsProvider {
     @Composable
     fun UpdateCss(materialColorScheme: ColorScheme? = null) {
         when (LocalUiMode.current) {
+            UiMode.Life -> UpdateCssLife()
             UiMode.Miuix -> UpdateCssMiuix()
             UiMode.Material -> UpdateCssMaterial(materialColorScheme ?: MaterialTheme.colorScheme)
+        }
+    }
+
+    /**
+     * Life 版 WebUI 配色注入：把 [LocalLifePalette] 映射成同一套 CSS 变量名，
+     * 让 WebUI 内核页面跟随 Life 配色（不改注入协议，仅替换取值来源）。
+     */
+    @Composable
+    private fun UpdateCssLife() {
+        val palette = LocalLifePalette.current
+
+        LaunchedEffect(palette) {
+            val monetColors = mapOf(
+                "primary" to palette.primary.toCssValue(),
+                "onPrimary" to palette.onPrimary.toCssValue(),
+                "primaryContainer" to palette.surfaceAlt.toCssValue(),
+                "onPrimaryContainer" to palette.text.toCssValue(),
+                "inversePrimary" to palette.accent.toCssValue(),
+                "secondary" to palette.accent.toCssValue(),
+                "onSecondary" to palette.onPrimary.toCssValue(),
+                "secondaryContainer" to palette.surfaceAlt.toCssValue(),
+                "onSecondaryContainer" to palette.text.toCssValue(),
+                "tertiary" to palette.info.toCssValue(),
+                "onTertiary" to palette.onPrimary.toCssValue(),
+                "tertiaryContainer" to palette.infoBg.toCssValue(),
+                "onTertiaryContainer" to palette.text.toCssValue(),
+                "background" to palette.background.toCssValue(),
+                "onBackground" to palette.text.toCssValue(),
+                "surface" to palette.surface.toCssValue(),
+                "tonalSurface" to palette.surfaceAlt.toCssValue(),
+                "onSurface" to palette.text.toCssValue(),
+                "surfaceVariant" to palette.surfaceAlt.toCssValue(),
+                "onSurfaceVariant" to palette.textMuted.toCssValue(),
+                "surfaceTint" to palette.primary.toCssValue(),
+                "inverseSurface" to palette.text.toCssValue(),
+                "inverseOnSurface" to palette.surface.toCssValue(),
+                "error" to palette.danger.toCssValue(),
+                "onError" to palette.onPrimary.toCssValue(),
+                "errorContainer" to palette.dangerBg.toCssValue(),
+                "onErrorContainer" to palette.danger.toCssValue(),
+                "outline" to palette.outline.toCssValue(),
+                "outlineVariant" to palette.outline.toCssValue(),
+                "scrim" to Color.Black.toCssValue(),
+                "surfaceBright" to palette.surface.toCssValue(),
+                "surfaceDim" to palette.surface.toCssValue(),
+                "surfaceContainer" to palette.surfaceAlt.toCssValue(),
+                "surfaceContainerHigh" to palette.surface.toCssValue(),
+                "surfaceContainerHighest" to palette.surfaceAlt.toCssValue(),
+                "surfaceContainerLow" to palette.surface.toCssValue(),
+                "surfaceContainerLowest" to palette.surface.toCssValue(),
+                "filledTonalButtonContentColor" to palette.onPrimary.toCssValue(),
+                "filledTonalButtonContainerColor" to palette.primary.toCssValue(),
+                "filledTonalButtonDisabledContentColor" to palette.textMuted.toCssValue(),
+                "filledTonalButtonDisabledContainerColor" to palette.surfaceAlt.toCssValue(),
+                "filledCardContentColor" to palette.text.toCssValue(),
+                "filledCardContainerColor" to palette.surfaceAlt.toCssValue(),
+                "filledCardDisabledContentColor" to palette.textMuted.toCssValue(),
+                "filledCardDisabledContainerColor" to palette.surfaceAlt.toCssValue()
+            )
+
+            colorsCss.set(monetColors.toCssVars())
         }
     }
 

@@ -2,7 +2,7 @@
 description: MuZygisk is MuSu Next's built-in Zygisk implementation, forked from ReZygisk, disabled by default and managed natively in Settings.
 ---
 
-# MuZygisk
+# MuZygisk（Beta）
 
 MuZygisk is MuSu Next's built-in [Zygisk](https://github.com/topjohnwu/Magisk) implementation. It is a fork of [ReZygisk](https://github.com/PerformanC/ReZygisk), rebuilt and renamed for MuSu Next. It lets you use Zygisk modules without flashing a separate Zygisk provider.
 

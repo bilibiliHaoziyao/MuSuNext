@@ -42,6 +42,7 @@ fun SnapshotScreen() {
     )
 
     when (LocalUiMode.current) {
+        UiMode.Life -> SnapshotScreenLife(uiState, actions)
         UiMode.Material -> SnapshotScreenMaterial(uiState, actions)
         UiMode.Miuix -> SnapshotScreenMiuix(uiState, actions)
     }

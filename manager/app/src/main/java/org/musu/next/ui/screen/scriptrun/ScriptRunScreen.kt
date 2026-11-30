@@ -35,6 +35,7 @@ import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.screen.executemoduleaction.ActionResultKind
 import org.musu.next.ui.screen.executemoduleaction.ActionResultNotice
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenActions
+import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenLife
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenMaterial
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenMiuix
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionUiState
@@ -116,6 +117,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
             onClose = { navigator.pop() },
         )
         when (uiMode) {
+            UiMode.Life -> ExecuteModuleActionScreenLife(outputState, outputActions, snackbarHost)
             UiMode.Miuix -> ExecuteModuleActionScreenMiuix(outputState, outputActions)
             UiMode.Material -> ExecuteModuleActionScreenMaterial(outputState, outputActions, snackbarHost)
         }
@@ -140,6 +142,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
     )
 
     when (uiMode) {
+        UiMode.Life -> ScriptRunScreenLife(state, actions)
         UiMode.Miuix -> ScriptRunScreenMiuix(state, actions)
         UiMode.Material -> ScriptRunScreenMaterial(state, actions)
     }

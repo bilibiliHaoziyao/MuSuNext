@@ -112,6 +112,11 @@ data class BuiltinComponent(
     /** §9.5: the switch stays disabled until ksud answers, there is no optimistic update. */
     val toggling: Boolean = false,
     val detail: BuiltinDetail? = null,
+    /** True when ksud enabled this component past a conflict with `--force`. */
+    val forceEnabled: Boolean = false,
+    /** The conflict that was overridden, kept by ksud across reboots. */
+    val forceConflictName: String? = null,
+    val forceConflictVersion: String? = null,
 ) {
     /** S7 is S4 plus "someone else is blocked by us", not a state of its own (§5.1). */
     val blockingOthers: Boolean
@@ -166,6 +171,8 @@ internal data class BuiltinComponentDto(
     val error: BuiltinErrorDto? = null,
     val metrics: BuiltinMetricsDto? = null,
     val detail: BuiltinDetailDto? = null,
+    @SerialName("force_enabled") val forceEnabled: Boolean = false,
+    @SerialName("force_conflict") val forceConflict: BuiltinConflictDto? = null,
 )
 
 @Serializable
@@ -230,6 +237,9 @@ internal fun BuiltinComponentDto.toComponent(
     failedModules = metrics?.failedModules ?: 0,
     scope = metrics?.scope.orEmpty(),
     suppressed = suppressed,
+    forceEnabled = forceEnabled,
+    forceConflictName = forceConflict?.name?.takeIf { it.isNotBlank() },
+    forceConflictVersion = forceConflict?.version?.takeIf { it.isNotBlank() },
     detail = detail?.let {
         BuiltinDetail(
             version = it.version?.takeIf { version -> version.isNotBlank() },

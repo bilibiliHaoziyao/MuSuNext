@@ -1,0 +1,165 @@
+{
+  "$schema": "life-design-tokens-v1",
+  "name": "Life Design",
+  "version": "0.0.13",
+  "description": "MuSu Next 第三种界面风格：官网深墨蓝底 + 青绿主色 + 等宽数字 + 克制发光。独立视觉语言，不继承 Miuix / Material3。唯一颜色数据源。",
+  "source": {
+    "palette": "website/landing/index.html :root",
+    "breath": "breath-aesthetic/references/{creed,rhythm,whitespace,light}.md",
+    "counterExamples": "ui/theme/{Colors,Type,MaterialTheme,MiuixTheme}.kt + ui/screen/home/HomeMaterial.kt"
+  },
+  "knobs": { "variance": 3, "motion": 2, "density": 6 },
+  "brand": {
+    "brandAccent": "#0D9488",
+    "brandAccentLt": "#14B8A6",
+    "brandSky": "#38BDF8"
+  },
+  "light": {
+    "background": "#F6F9FC",
+    "surface": "#FFFFFF",
+    "surfaceAlt": "#EEF3F8",
+    "outline": "#E2E8F0",
+    "primary": "#0F766E",
+    "onPrimary": "#FFFFFF",
+    "accent": "#0F766E",
+    "text": "#1E293B",
+    "textMuted": "#5B6B82",
+    "danger": "#B91C1C",
+    "success": "#15803D",
+    "info": "#0369A1",
+    "warning": "#B45309",
+    "focusRing": "#0F766E",
+    "mono": "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace",
+    "semanticTint": {
+      "infoBg": "#E7F6FD",
+      "infoTint": "#0EA5E9",
+      "warningBg": "#FEF5E7",
+      "warningTint": "#F59E0B",
+      "dangerBg": "#FCE9E9",
+      "dangerTint": "#DC2626",
+      "successBg": "#E7F8F2",
+      "successTint": "#10B981",
+      "tintAlpha": 0.10
+    }
+  },
+  "dark": {
+    "background": "#0A0F1C",
+    "surface": "#111A2E",
+    "surfaceAlt": "#16223A",
+    "outline": "#233149",
+    "primary": "#14B8A6",
+    "onPrimary": "#04201E",
+    "accent": "#2DD4BF",
+    "text": "#E6EDF7",
+    "textMuted": "#94A7C0",
+    "danger": "#FCA5A5",
+    "success": "#6EE7B7",
+    "info": "#7DD3FC",
+    "warning": "#FCD34D",
+    "focusRing": "#2DD4BF",
+    "mono": "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace",
+    "semanticTint": {
+      "infoBg": "#162E46",
+      "infoTint": "#38BDF8",
+      "warningBg": "#2D2E2D",
+      "warningTint": "#FBBF24",
+      "dangerBg": "#2D2436",
+      "dangerTint": "#F87171",
+      "successBg": "#15303B",
+      "successTint": "#34D399",
+      "tintAlpha": 0.12
+    }
+  },
+  "spacing": {
+    "unit": "dp",
+    "scale": [4, 8, 12, 16, 24, 32, 48, 64],
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48,
+    "4xl": 64,
+    "gutter": 16,
+    "cardPadding": 16,
+    "listItemGap": 12,
+    "sectionGap": 24,
+    "groupGap": 32,
+    "touchTarget": 48
+  },
+  "radius": {
+    "unit": "dp",
+    "scale": [4, 8, 12, 16],
+    "r4": 4,
+    "r8": 8,
+    "r12": 12,
+    "r16": 16,
+    "usage": {
+      "tag": "r4",
+      "button": "r8",
+      "switchTrack": "r8",
+      "card": "r12",
+      "listContainer": "r12",
+      "bottomNav": "r12",
+      "dialog": "r16"
+    },
+    "forbidden": "full-capsule (except functional switch thumb / status dot)"
+  },
+  "fontSize": {
+    "unit": "sp",
+    "scale": [12, 14, 16, 20, 28],
+    "meta": 12,
+    "caption": 14,
+    "body": 16,
+    "title": 20,
+    "display": 28
+  },
+  "fontWeight": {
+    "scale": [400, 600],
+    "regular": 400,
+    "semiBold": 600,
+    "forbidden": [500, 700]
+  },
+  "typography": {
+    "bodyFont": "system sans (PingFang SC / Noto Sans SC / Microsoft YaHei fallback)",
+    "monoFont": "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace",
+    "lineHeight": { "meta": 1.4, "caption": 1.5, "body": 1.6, "title": 1.3, "display": 1.3 },
+    "letterSpacing": { "cjk": 0, "latinCaps": "0.08em", "displayCjk": 0 },
+    "fontFeatures": { "monoNumbers": "tabular" }
+  },
+  "motion": {
+    "durationMs": { "instant": 80, "confirm": 150, "enter": 200 },
+    "easing": { "enter": "FastOutSlowIn", "exit": "LinearOutSlowIn" },
+    "properties": ["translation", "alpha", "color"],
+    "forbidden": ["overshoot", "rotation", "scale-bounce", "blur-flicker", "stagger-all-cards"],
+    "reducedMotion": "duration=0"
+  },
+  "elevation": {
+    "policy": "flat surfaces use 1dp outline; no static shadow; no glow except 8dp status dot",
+    "borderWidth": 1,
+    "focusRingWidth": 2,
+    "focusRingOffset": 2
+  },
+  "contrastVerified": {
+    "light": {
+      "textOnBackground": "13.84:1",
+      "mutedOnBackground": "5.14:1",
+      "whiteOnPrimary": "5.47:1",
+      "infoOnTint": "5.37:1",
+      "warningOnTint": "4.65:1",
+      "dangerOnTint": "5.54:1",
+      "successOnTint": "4.56:1"
+    },
+    "dark": {
+      "textOnBackground": "16.23:1",
+      "mutedOnBackground": "7.78:1",
+      "onPrimaryOnPrimary": "6.86:1",
+      "infoOnTint": "8.32:1",
+      "warningOnTint": "9.46:1",
+      "dangerOnTint": "7.81:1",
+      "successOnTint": "9.08:1"
+    },
+    "note": "WCAG relative luminance; light #0D9488 + white = 3.74:1 FAIL -> primary darkened to #0F766E"
+  }
+}

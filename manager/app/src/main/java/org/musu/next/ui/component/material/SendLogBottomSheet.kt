@@ -62,6 +62,21 @@ fun SendLogBottomSheet(
     onDismiss: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
+    when (org.musu.next.ui.LocalUiMode.current) {
+        org.musu.next.ui.UiMode.Life -> org.musu.next.ui.component.life.LifeSendLogSheet(
+            onDismiss = onDismiss,
+            snackbarHostState = snackbarHostState,
+        )
+
+        else -> SendLogBottomSheetImpl(onDismiss, snackbarHostState)
+    }
+}
+
+@Composable
+private fun SendLogBottomSheetImpl(
+    onDismiss: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+) {
     val context = LocalContext.current
     val activity = context.findComponentActivity()
     val logSaved = stringResource(R.string.log_saved)

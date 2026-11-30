@@ -159,6 +159,12 @@
     <string name="settings_theme_mode_light">淺色</string>
     <string name="settings_theme_mode_dark">深色</string>
     <string name="settings_theme_summary">選擇應用的主題模式。</string>
+    <string name="settings_ui_mode">介面風格</string>
+    <string name="settings_ui_mode_summary">選擇應用的介面風格。</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
+    <string name="settings_ui_mode_life_design_summary">獨立於 Miuix 與 Material 的視覺風格。</string>
     <string name="settings_sucompat">傳統 su 命令支援</string>
     <string name="settings_sucompat_summary">允許透過 /system/bin/su 獲取 Root 權限，僅對新行程生效。</string>
     <string name="settings_kernel_umount">核心處理解除掛載模組</string>
@@ -191,6 +197,8 @@
     <string name="builtin_section_detail">詳細資料</string>
     <string name="builtin_zygisk_title" translatable="false">MuZygisk</string>
     <string name="builtin_meta_title">MuMount</string>
+    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
+    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
     <string name="builtin_tag_running">運作中</string>
     <string name="builtin_tag_pending_reboot">待重新啟動</string>
     <string name="builtin_tag_off">已關閉</string>
@@ -237,6 +245,12 @@
     <string name="builtin_conflict_blocked_by">「%1$s %2$s」正在提供 Zygisk 功能，MuZygisk 無法同時運作。要使用 MuZygisk，請先在模組列表停用 %1$s，然後重新啟動裝置。</string>
     <string name="builtin_conflict_blocking">MuZygisk 正在運作，因此「%1$s」在模組列表裡無法啟用。要使用它，請先關閉 MuZygisk 並重新啟動。</string>
     <string name="builtin_conflict_goto_modules">前往模組列表</string>
+    <string name="builtin_conflict_force_enable">仍要強制開啟</string>
+    <string name="builtin_force_dialog_title">強制開啟警告</string>
+    <string name="builtin_force_dialog_message">偵測到「%1$s」正在佔用。強制開啟會讓兩者同時運行，可能導致無法開機或模組失效。只有在你願意承擔此風險時才繼續。</string>
+    <string name="builtin_force_dialog_confirm">確認強制開啟</string>
+    <string name="builtin_force_dialog_cancel">取消</string>
+    <string name="builtin_forced_notice">已強制開啟，可能與「%1$s」衝突。若出現異常，請關閉並重新啟動。</string>
     <string name="builtin_failed">%1$s 啟動失敗（錯誤碼 %2$d）。</string>
     <string name="builtin_view_log">查看日誌</string>
     <string name="builtin_read_failed">讀不到運作狀態。</string>

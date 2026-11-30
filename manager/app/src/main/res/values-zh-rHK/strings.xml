@@ -216,6 +216,10 @@
     <string name="settings_key_color_default">預設</string>
     <string name="settings_ui_mode">介面風格</string>
     <string name="settings_ui_mode_summary">選擇介面顯示風格</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
+    <string name="settings_ui_mode_life_design_summary">獨立於 Miuix 和 Material 的視覺風格</string>
     <string name="settings_page_scale">介面縮放</string>
     <string name="settings_page_scale_summary">調整介面顯示比例</string>
     <string name="settings_module_description_max_lines">模組描述最大行數</string>
@@ -360,4 +364,6 @@
     <string name="snapshot_settings_group">備份與還原</string>
     <string name="snapshot_settings_entry">快照備份與還原</string>
     <string name="snapshot_settings_entry_summary">建立設定快照，或還原現有快照</string>
+    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
+    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
 </resources>

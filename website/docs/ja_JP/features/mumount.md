@@ -2,7 +2,7 @@
 description: MuMount は MuSu Next 内蔵のメタモジュールです。Hybrid Mount をベースにし、既定では無効で、設定画面からネイティブ UI で管理します。
 ---
 
-# MuMount
+# MuMount（Beta）
 
 MuMount は MuSu Next 内蔵のメタモジュールで、[Hybrid Mount](https://github.com/Hybrid-Mount/meta-hybrid_mount) をベースにしています。メタモジュールは他のすべてのモジュールファイルがシステムへマウントされる方法を引き継ぎ、既定方式よりも柔軟なマウント戦略（OverlayFS、Magic Mount、VFS）を提供します。
 

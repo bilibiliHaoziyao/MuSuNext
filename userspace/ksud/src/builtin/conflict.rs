@@ -13,7 +13,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use super::ComponentId;
+use super::{ComponentId, module_active};
 use super::runtime::{KNOWN_ZYGISK_PROCESSES, is_our_process};
 
 /// The only contract a Zygisk module has: `zygisk/<abi>.so` inside its own directory.
@@ -106,7 +106,7 @@ fn module_dirs() -> Vec<PathBuf> {
         .flatten()
         .map(|entry| entry.path())
         .filter(|path| path.is_dir())
-        .filter(|path| !path.join(defs::REMOVE_FILE_NAME).exists())
+        .filter(|path| module_active(path))
         .collect();
     dirs.sort();
     dirs
@@ -269,7 +269,12 @@ pub fn metamodule_conflict(detection: &mut Detection) -> Option<Conflict> {
             link.parent().map(|parent| parent.join(&target))
         };
         let builtin = super::payload::component_dir(ComponentId::Metamodule);
-        if resolved.as_deref() != Some(builtin.as_path()) {
+        // The link may point at a module that has been disabled; then it no
+        // longer owns the slot and must not block us.
+        let disabled = resolved
+            .as_deref()
+            .is_some_and(|path| path.join(defs::DISABLE_FILE_NAME).exists());
+        if !disabled && resolved.as_deref() != Some(builtin.as_path()) {
             let props = resolved
                 .as_deref()
                 .map(prop)
@@ -391,3 +396,4 @@ pub fn zip_provides_zygisk(zip: &Path) -> bool {
     }
     false
 }
+

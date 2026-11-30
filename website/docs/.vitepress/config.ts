@@ -58,6 +58,32 @@ export default defineConfig( {
         ],
     },
     head: [
+        // The four home routes are static landing pages written after build,
+        // while VitePress's SPA router still holds the stale in-memory home
+        // component. Force a full page load for brand-logo links so visitors
+        // reach the new landing page instead of the old VitePress home.
+        ['script', {}, `(function(){
+  var HOMES = ['/', '/zh_CN/', '/zh_TW/', '/ja_JP/'];
+  function isHome(href){
+    if (!href) return false;
+    var p = href;
+    try { p = new URL(href, location.href).pathname; } catch (e) {}
+    return HOMES.indexOf(p) !== -1;
+  }
+  document.addEventListener('click', function(e){
+    // NOTE: ignore e.defaultPrevented — VitePress's router marks the event in
+    // an earlier capture listener; we still need to force the full navigation.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var t = e.target;
+    var a = t && t.closest ? t.closest('a') : null;
+    if (!a) return;
+    var isTitle = a.classList.contains('title') || (a.closest && a.closest('.VPNavBarTitle'));
+    if (!isTitle || !isHome(a.getAttribute('href'))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.location.assign(a.getAttribute('href'));
+  }, true);
+})();`],
         ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
         ['link', { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/logo.png' }],
         ['link', { rel: 'apple-touch-icon', sizes: '192x192', href: '/logo.png' }],

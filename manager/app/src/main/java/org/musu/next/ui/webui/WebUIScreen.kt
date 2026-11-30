@@ -128,6 +128,7 @@ fun WebUIScreen(webUIState: WebUIState) {
     }
 
     when (LocalUiMode.current) {
+        UiMode.Life -> HandleWebUIEventLife(webUIState, fileLauncher)
         UiMode.Miuix -> HandleWebUIEventMiuix(webUIState, fileLauncher)
         UiMode.Material -> HandleWebUIEventMaterial(webUIState, fileLauncher)
     }

@@ -2,7 +2,30 @@
 
 All notable changes to MuSu Next will be documented in this file.
 
+## [0.0.13] - 2026-11-30
+
+### Added
+- 新增第三种界面风格 **Life Design（Beta）**：官网科技深蓝视觉，深墨蓝底 + 青绿点缀 + 等宽数字，
+  全量 19 页覆盖（含对话框、底部导航、WebUI），与 Miuix / Material 同级独立，设置内三段选择器随时切换
+- Life Design 不基于 Miuix 或 Material3 外观组件，由 Compose Foundation 自绘，配色全部走
+  `LifeTokens` 单一来源；切换风格不改写主题模式，三种风格互切不会丢 ColorMode 状态
+- MuZygisk、MuMount 名称后加 **（Beta）** 标记，App 内置组件页标题与官网特色功能文档同步
+
+### Changed
+- 设置页界面风格选择器由两段改为三段，标签改用字符串资源（随语言本地化）
+- 补齐繁体中文、日文缺失的 `settings_ui_mode` 相关文案
+
 ## [0.0.12] - 2026-11-27
+
+### Hotfix · build 13（2026-11-30）
+
+- 修复「禁用冲突模块并重启后，MuZygisk / MuMount 开关仍打不开」：冲突探测此前把带 `disable` 标记的模块
+  也算作占用方，模块文件留在盘上就一直报冲突。现在禁用或待删除的模块不再参与 Zygisk 实现方与元模块判定，
+  指向已禁用模块的 `/data/adb/metamodule` 软链也不再拦截
+- 新增 S6 冲突态「强制开启」逃生口：开关下方出现按钮，先弹警告确认框（写明冲突模块名与版本、可能导致
+  无法开机或模块失效），确认后执行 `ksud builtin enable <id> --force`。强制状态写进 `state.json`，
+  重启后仍常驻警告卡；`ui_state` 不再因旧冲突返回 `blocked`，保证开关随时可以关回去
+- `--force` 不越过 safe mode 与环境不支持检查；退出码与 JSON 错误码保持原有契约
 
 ### Fixed
 - 移除首页"内嵌 LKM 有可用更新"提示：该判定用内核版本与管理器版本号比较，二者恒不相等导致提示

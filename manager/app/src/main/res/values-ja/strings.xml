@@ -167,6 +167,12 @@
     <string name="settings_theme_mode_system">システムに従う</string>
     <string name="settings_theme_mode_light">ライト</string>
     <string name="settings_theme_mode_dark">ダーク</string>
+    <string name="settings_ui_mode">UI スタイル</string>
+    <string name="settings_ui_mode_summary">アプリの UI スタイルを選択します。</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
+    <string name="settings_ui_mode_life_design_summary">Miuix や Material とは独立したビジュアルスタイルです。</string>
     <string name="settings_key_color">キーカラー</string>
     <string name="settings_key_color_default">デフォルト</string>
     <string name="color_blue">ブルー</string>
@@ -218,6 +224,8 @@
     <string name="builtin_section_detail">詳細</string>
     <string name="builtin_zygisk_title" translatable="false">MuZygisk</string>
     <string name="builtin_meta_title">MuMount</string>
+    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
+    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
     <string name="builtin_tag_running">動作中</string>
     <string name="builtin_tag_pending_reboot">再起動待ち</string>
     <string name="builtin_tag_off">オフ</string>
@@ -264,6 +272,12 @@
     <string name="builtin_conflict_blocked_by">「%1$s %2$s」が Zygisk 機能を提供しているため、MuZygisk は同時に動作できません。MuZygisk を使うには、モジュールリストで %1$s を無効化してから端末を再起動してください。</string>
     <string name="builtin_conflict_blocking">MuZygisk が動作中のため、モジュールリストで「%1$s」を有効化できません。使用するには MuZygisk をオフにして再起動してください。</string>
     <string name="builtin_conflict_goto_modules">モジュールリストを開く</string>
+    <string name="builtin_conflict_force_enable">強制有効にする</string>
+    <string name="builtin_force_dialog_title">強制有効化の警告</string>
+    <string name="builtin_force_dialog_message">「%1$s」が競合しています。強制有効化すると両方が同時に動作し、起動不能やモジュール障害を招く可能性があります。リスクを理解した場合のみ続行してください。</string>
+    <string name="builtin_force_dialog_confirm">強制有効にする</string>
+    <string name="builtin_force_dialog_cancel">キャンセル</string>
+    <string name="builtin_forced_notice">「%1$s」との競合を無視して強制有効化しました。不具合が出た場合はオフにして再起動してください。</string>
     <string name="builtin_failed">%1$s の起動に失敗しました（エラーコード %2$d）。</string>
     <string name="builtin_view_log">ログを表示</string>
     <string name="builtin_read_failed">実行状態を取得できません。</string>

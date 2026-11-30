@@ -190,6 +190,10 @@ enum Builtin {
     Enable {
         /// component id
         id: String,
+        /// Override the conflict check and record a persistent warning. Safe mode
+        /// and unsupported-environment checks are never bypassed.
+        #[arg(long)]
+        force: bool,
     },
     /// Disable one component; needs a full reboot to take effect
     Disable {
@@ -942,7 +946,7 @@ pub fn run() -> Result<()> {
             let outcome: builtin::BResult<CommandOutput> = match command {
                 Builtin::List => builtin::cmd_list(),
                 Builtin::Status { id } => builtin::cmd_status(&id),
-                Builtin::Enable { id } => builtin::cmd_enable(&id),
+                Builtin::Enable { id, force } => builtin::cmd_enable(&id, force),
                 Builtin::Disable { id } => builtin::cmd_disable(&id),
                 Builtin::Detect { id } => builtin::cmd_detect(&id),
                 Builtin::Reset => builtin::cmd_reset(),

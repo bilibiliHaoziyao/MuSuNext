@@ -44,14 +44,16 @@ class BuiltinViewModel(
         }
     }
 
-    fun setEnabled(id: BuiltinComponentId, enabled: Boolean) {
+    fun setEnabled(id: BuiltinComponentId, enabled: Boolean, force: Boolean = false) {
         if (id in _uiState.value.toggling) return
         _uiState.update { it.copy(toggling = it.toggling + id) }
         viewModelScope.launch {
             // §9.5: the switch stays disabled until ksud answers, and it is never flipped optimistically.
             // A call that hangs gives up after 3 s, then the reload decides between the real state and S9.
-            withTimeoutOrNull(ACTION_TIMEOUT) { repo.setEnabled(id, enabled) }
-                ?.onFailure { Log.w(TAG, "builtin ${id.wireId} -> $enabled failed", it) }
+            withTimeoutOrNull(ACTION_TIMEOUT) { repo.setEnabled(id, enabled, force) }
+                ?.onFailure {
+                    Log.w(TAG, "builtin ${id.wireId} -> $enabled (force=$force) failed", it)
+                }
 
             val fresh = repo.list()
             _uiState.update { state ->

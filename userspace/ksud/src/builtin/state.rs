@@ -67,6 +67,11 @@ pub struct ComponentState {
     pub consecutive_boot_failures: u32,
     pub last_error: Option<ErrorInfo>,
     pub feature_override: FeatureOverride,
+    /// Set only when enable was forced past a conflict. Kept across reboots so
+    /// the UI can show the warning and still let the user switch it back off.
+    pub force_enabled: bool,
+    /// Snapshot of the conflict that was overridden (`Conflict::to_json`).
+    pub force_conflict: Option<Value>,
 }
 
 impl Default for ComponentState {
@@ -79,6 +84,8 @@ impl Default for ComponentState {
             consecutive_boot_failures: 0,
             last_error: None,
             feature_override: FeatureOverride::default(),
+            force_enabled: false,
+            force_conflict: None,
         }
     }
 }
@@ -119,6 +126,14 @@ impl ComponentState {
                 .unwrap_or(0),
             last_error: value.get("last_error").and_then(ErrorInfo::from_json),
             feature_override: feature_override_from(value),
+            force_enabled: value
+                .get("force_enabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            force_conflict: value
+                .get("force_conflict")
+                .filter(|v| v.is_object())
+                .cloned(),
         }
     }
 
@@ -154,6 +169,14 @@ impl ComponentState {
             }),
         );
         map.insert(String::from("feature_override"), Value::Object(over));
+        map.insert(
+            String::from("force_enabled"),
+            Value::Bool(self.force_enabled),
+        );
+        map.insert(
+            String::from("force_conflict"),
+            self.force_conflict.clone().unwrap_or(Value::Null),
+        );
         Value::Object(map)
     }
 }

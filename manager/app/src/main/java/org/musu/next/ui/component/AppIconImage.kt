@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.util.AppIconCache
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -106,6 +107,7 @@ private fun PlaceHolderBox(modifier: Modifier = Modifier) {
     val containerColor = when (LocalUiMode.current) {
         UiMode.Material -> MaterialTheme.colorScheme.secondaryContainer
         UiMode.Miuix -> MiuixTheme.colorScheme.secondaryContainer
+        UiMode.Life -> LocalLifePalette.current.surfaceAlt
     }
 
     Box(

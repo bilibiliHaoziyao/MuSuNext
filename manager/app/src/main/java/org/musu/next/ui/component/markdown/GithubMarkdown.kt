@@ -32,6 +32,7 @@ import org.musu.next.data.registry.RegistryUrls
 import org.musu.next.ksuApp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.theme.isInDarkTheme
 import org.musu.next.ui.util.adjustLightnessArgb
 import org.musu.next.ui.util.cssColorFromArgb
@@ -515,6 +516,16 @@ private fun getMarkdownColors(containerColor: androidx.compose.ui.graphics.Color
                 bgRowAlt = cssColorFromArgb(MaterialTheme.colorScheme.surfaceContainerLow.toArgb()),
                 fgDefault = cssColorFromArgb(MaterialTheme.colorScheme.onSurface.toArgb()),
                 fgLink = cssColorFromArgb(MaterialTheme.colorScheme.primary.toArgb())
+            )
+        }
+
+        UiMode.Life -> {
+            val palette = LocalLifePalette.current
+            MarkdownColors(
+                bgCode = cssColorFromArgb(palette.surfaceAlt.toArgb()),
+                bgRowAlt = cssColorFromArgb(palette.surface.toArgb()),
+                fgDefault = cssColorFromArgb(palette.text.toArgb()),
+                fgLink = cssColorFromArgb(palette.accent.toArgb())
             )
         }
 

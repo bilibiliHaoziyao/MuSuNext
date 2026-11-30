@@ -129,6 +129,11 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     )
 
     when (uiMode) {
+        UiMode.Life -> TemplateEditorScreenLife(
+            state = uiState,
+            actions = actions,
+        )
+
         UiMode.Miuix -> TemplateEditorScreenMiuix(
             state = uiState,
             actions = actions,

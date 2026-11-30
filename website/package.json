@@ -13,7 +13,8 @@
   },
   "scripts": {
     "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
+    "docs:build": "node scripts/patch-landing-ui.mjs && node scripts/patch-nav-docs.mjs && node scripts/patch-docs-rework.mjs && node scripts/patch-beta-banner.mjs && vitepress build docs && node scripts/apply-landing.mjs",
+    "docs:build:docs": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
   "type": "module"

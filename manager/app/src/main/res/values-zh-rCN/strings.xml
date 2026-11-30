@@ -239,6 +239,10 @@
     <string name="settings_key_color_default">默认</string>
     <string name="settings_ui_mode">界面风格</string>
     <string name="settings_ui_mode_summary">选择应用的界面风格</string>
+    <string name="settings_ui_mode_miuix">Miuix</string>
+    <string name="settings_ui_mode_material">Material</string>
+    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
+    <string name="settings_ui_mode_life_design_summary">独立于 Miuix 和 Material 的视觉风格</string>
     <string name="settings_page_scale">界面缩放</string>
     <string name="settings_page_scale_summary">调整全局显示比例</string>
     <string name="settings_module_description_max_lines">模块描述最大行数</string>
@@ -386,6 +390,8 @@
     <string name="builtin_section_detail">详情</string>
     <string name="builtin_zygisk_title" translatable="false">MuZygisk</string>
     <string name="builtin_meta_title">MuMount</string>
+    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
+    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
     <string name="builtin_tag_running">运行中</string>
     <string name="builtin_tag_pending_reboot">待重启</string>
     <string name="builtin_tag_off">已关闭</string>
@@ -432,6 +438,12 @@
     <string name="builtin_conflict_blocked_by">「%1$s %2$s」正在提供 Zygisk 功能，MuZygisk 无法同时运行。要使用 MuZygisk，请先在模块列表停用 %1$s，然后重启设备。</string>
     <string name="builtin_conflict_blocking">MuZygisk 正在运行，因此「%1$s」在模块列表里无法启用。要使用它，请先关闭 MuZygisk 并重启。</string>
     <string name="builtin_conflict_goto_modules">去模块列表</string>
+    <string name="builtin_conflict_force_enable">仍然强制开启</string>
+    <string name="builtin_force_dialog_title">强制开启警告</string>
+    <string name="builtin_force_dialog_message">检测到「%1$s」正在占用。强制开启会让两者同时运行，可能导致无法开机或模块失效。只有在你愿意承担该风险时才继续。</string>
+    <string name="builtin_force_dialog_confirm">确认强制开启</string>
+    <string name="builtin_force_dialog_cancel">取消</string>
+    <string name="builtin_forced_notice">已强制开启，可能与「%1$s」冲突。若出现异常，请关闭并重启。</string>
     <string name="builtin_failed">%1$s 启动失败（错误码 %2$d）。</string>
     <string name="builtin_view_log">查看日志</string>
     <string name="builtin_read_failed">读不到运行状态。</string>

@@ -117,6 +117,11 @@ fun MuSuNextTheme(
             appSettings = appSettings,
             content = content
         )
+
+        UiMode.Life -> LifeMuSuNextTheme(
+            appSettings = appSettings,
+            content = content
+        )
     }
 }
 

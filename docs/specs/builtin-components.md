@@ -196,7 +196,8 @@ ensure_payload(component, arch, asset_iter):
 ```
 ksud builtin list                      # 两组件全量状态，管理器唯一读入口
 ksud builtin status <id>               # 单组件详情（id: zygisk | metamodule）
-ksud builtin enable <id>
+ksud builtin enable <id>               # 冲突时拒绝，ok=false + 1200/1300
+ksud builtin enable <id> --force       # 越过冲突检查，记录 force_enabled/force_conflict 并常驻警告
 ksud builtin disable <id>
 ksud builtin detect <id>               # 只返回冲突探测结果，不改变状态
 ksud builtin reset                     # 清载荷 + 清状态（不卸载、不动 /data/adb/hybrid-mount 用户配置）
@@ -225,6 +226,9 @@ ksud builtin apply                     # 内部：post-fs-data 编排调用，[h
       "available": true,
       "conflict": null,
       "error": null,
+      "force_enabled": false,
+      "force_conflict": null,
+      "warnings": [],
       "metrics": {
         "zygote64_injected": false,
         "zygote32_injected": false,
@@ -439,7 +443,14 @@ ksud builtin apply                     # 内部：post-fs-data 编排调用，[h
 ### 6.3 明确不做
 
 - **不自动停用对方模块**（与 `builtin-ui.md` §6.2 一致）：只拒绝 + 给原因 + 指路到模块列表。落点里没有任何写对方 `disable` 文件的代码。
-- **不提供 `--force`**：绕过互斥的开关必然产生"两个 zygisk 同时注入"的状态，用户无法自行恢复，代价高于收益。
+- ~~不提供 `--force`：代价高于收益~~ **2026-11-30 决策反转（0.0.12 热修）**：用户反馈"禁用冲突模块并重启后仍打不开开关"，
+  提供 `builtin enable <id> --force` 作为逃生口。约束：只越过 A1/A2/A3/B1/B2 的冲突拒绝，**不越过** safe mode
+  (1601) 与 unsupported (1100/1101/1600)；强制时把被覆盖的 `conflict` 快照写进 `state.json`
+  （`force_enabled` + `force_conflict`），`builtin list` 每组件回传这两个字段并在 `warnings` 里追加
+  `forced_conflict`，`ui_state` 对已强制启用的组件**不再返回 `blocked`**，否则开关会灰掉、用户无法关回去。
+  UI 侧必须先弹警告确认框，启用后常驻警告卡。
+- **判定修正**：`module_dirs()` 排除带 `disable` / `remove` 标记的模块；`metamodule` 软链指向已禁用模块时也放行。
+  否则"禁用冲突模块 + 重启"后文件仍在盘上，冲突判定会一直误报。
 - 不做安装时的"自动改对方配置"，不做"询问后自动停用"。
 
 ### 6.4 模块列表页的灰态契约（交给前端）
@@ -513,7 +524,7 @@ init_event.rs:87     profile::apply_sepolies()            # 既有
 enable(zygisk):
   1. flock
   2. 环境检查：架构有载荷？Magisk？safe mode？→ 1100/1101/1601
-  3. 冲突检查（A1/A2/A3/A5）→ 1200
+  3. 冲突检查（A1/A2/A3/A5）→ 1200；带 `--force` 时记录冲突快照并继续，warn 到 logd
   4. ensure_payload（若需要）
   5. 写 state.enabled=true, enabled_boot_id=当前
   6. 若当前 boot 的 post-fs-data 未执行过本组件（applied_boot_id != boot_id）→ pending_reboot=full，返回 ok

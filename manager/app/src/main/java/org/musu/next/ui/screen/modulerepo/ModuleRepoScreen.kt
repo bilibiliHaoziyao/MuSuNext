@@ -99,6 +99,7 @@ fun ModuleRepoScreen() {
     )
 
     when (LocalUiMode.current) {
+        UiMode.Life -> ModuleRepoScreenLife(state, actions)
         UiMode.Miuix -> ModuleRepoScreenMiuix(state, actions)
         UiMode.Material -> ModuleRepoScreenMaterial(state, actions)
     }
@@ -158,6 +159,7 @@ fun ModuleRepoDetailScreen(module: RepoModuleArg) {
     )
 
     when (LocalUiMode.current) {
+        UiMode.Life -> ModuleRepoDetailScreenLife(state, actions)
         UiMode.Miuix -> ModuleRepoDetailScreenMiuix(state, actions)
         UiMode.Material -> ModuleRepoDetailScreenMaterial(state, actions)
     }

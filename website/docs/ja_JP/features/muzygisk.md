@@ -2,7 +2,7 @@
 description: MuZygisk は MuSu Next 内蔵の Zygisk 実装です。ReZygisk をベースにし、既定では無効で、設定画面からネイティブ UI で管理します。
 ---
 
-# MuZygisk
+# MuZygisk（Beta）
 
 MuZygisk は MuSu Next 内蔵の [Zygisk](https://github.com/topjohnwu/Magisk) 実装です。[ReZygisk](https://github.com/PerformanC/ReZygisk) をフォークし、MuSu Next 向けに再ビルド・改名したものです。別途 Zygisk プロバイダーを導入せずに Zygisk モジュールを利用できます。
 

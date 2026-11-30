@@ -148,6 +148,7 @@
 - 冲突区正文必须出现**具体名字 + 版本号**（`%1$s` 取模块名，`%2$s` 取版本），不许写"存在冲突的模块"。
 - 处理建议必须是**用户能点的或能照着做的一步**（"停用某模块 + 重启"），不许写"请检查模块冲突"。
 - 冲突卡只有 1 个动作。两个动作（"去模块列表"+"查看日志"）会让卡片变成工具栏。
+- S6 的「强制开启」按钮放在**区块 A 的开关卡内**（开关下方），冲突卡仍只保留「去模块列表」一个动作——强制是高风险逃生口，不与“推荐做法”并列。
 - S7 用 Notice 不用 Error：它不是错误，是"你正占着位置"。用红色会让用户以为坏了。
 
 ### 4.4 区块 D：详情区（组标题「详情」/ Details）
@@ -196,7 +197,7 @@
 | S3 | 待重启 | true | true | `tertiaryContainer` / `onTertiaryContainer` | `已启用 · 重启后开始接管 Zygisk 模块` | 无 | 状态区「立即重启」 |
 | S4 | 运行中 | true | true | `primary` / `onPrimary` | `运行中 · 已接管 3 个 Zygisk 模块` | 无 | 无 |
 | S5 | 启动失败 | true | true | `error` / `onError` | `启动失败 · 点状态区查看原因` | Error 卡 +「查看日志」 | 看日志→关闭或重试 |
-| S6 | 被占用 | false | **false** | `errorContainer` / `onErrorContainer` | `被「Zygisk Next」占用 · 需先在模块列表停用它` | Error 卡 +「去模块列表」 | 停用对方→重启→再开 |
+| S6 | 被占用 | false | **false** | `errorContainer` / `onErrorContainer` | `被「Zygisk Next」占用 · 需先在模块列表停用它` | 开关卡内「强制开启」按钮 + Error 卡 +「去模块列表」 | 先停用对方→重启；确认可担风险则强制开启（先弹警告框） |
 | S7 | 运行中 | true | true | `primary` / `onPrimary` | `运行中 · 已接管 3 个 Zygisk 模块`（同 S4） | Notice 卡（无动作） | 想用对方：关本开关→重启 |
 | S8 | 待重启 | false | true | `tertiaryContainer` / `onTertiaryContainer` | `已关闭 · 重启后彻底停止`（元模块：`已关闭 · 完整重启后停止挂载`） | 无 | 状态区「立即重启」 |
 | S9 | 未知 | 上次值 | **false** | `surfaceVariant` / `onSurfaceVariant` | `读不到运行状态 · 点状态区重试` | Error 卡 +「重试」 | 重试；仍失败看日志 |
@@ -361,9 +362,11 @@ Material 16dp、Miuix 12dp（+ 卡内 16dp）。**无最大内容宽度**——�
 
 开关点击后立即 `enabled = false` 直到下层返回（≤ 3s 超时转 S9）。**不做乐观更新**：这两个开关会真的改变模块行为，先翻绿再翻回来，用户会认为"开了又坏了"。
 
-### 9.6 无对话框
+### 9.6 无对话框（强制开启除外）
 
-开启/关闭都不弹确认框。状态全部可逆（再点一次或重启），且操作后果在副标题与冲突区已经写清。加确认框只会让"试一下"的成本变高。
+普通开启/关闭都不弹确认框。**唯一例外是 S6 的「强制开启」**：它会越过互斥检查，两个实现同时运行可能导致无法开机，
+因此必须先弹一个警告确认框，写明对方模块名与版本、后果（无法开机 / 模块失效）和退出路径。确认后才调用
+`builtin enable <id> --force`。取消则什么都不做。强制开启成功后，警告卡常驻（S3/S4 也显示），并保留可关闭的开关。
 
 ---
 
@@ -429,6 +432,12 @@ Material 16dp、Miuix 12dp（+ 卡内 16dp）。**无最大内容宽度**——�
 | `builtin_conflict_blocked_by` | 「%1$s %2$s」正在提供 Zygisk 功能，MuZygisk 无法同时运行。要使用 MuZygisk，请先在模块列表停用 %1$s，然后重启设备。 | "%1$s %2$s" already provides Zygisk. MuZygisk cannot run at the same time. Disable %1$s in the module list, then reboot. |
 | `builtin_conflict_blocking` | MuZygisk 正在运行，因此「%1$s」在模块列表里无法启用。要使用它，请先关闭 MuZygisk 并重启。 | MuZygisk is running, so "%1$s" cannot be enabled in the module list. Turn MuZygisk off and reboot to use it. |
 | `builtin_conflict_goto_modules` | 去模块列表 | Open module list |
+| `builtin_conflict_force_enable` | 仍然强制开启 | Force enable anyway |
+| `builtin_force_dialog_title` | 强制开启警告 | Force-enable warning |
+| `builtin_force_dialog_message` | 检测到「%1$s」正在占用。强制开启会让两者同时运行，可能导致无法开机或模块失效。只有在你愿意承担该风险时才继续。 | "%1$s" currently occupies this slot. Force-enabling runs both at once and may prevent the device from booting or break modules. Continue only if you accept that risk. |
+| `builtin_force_dialog_confirm` | 确认强制开启 | Force enable |
+| `builtin_force_dialog_cancel` | 取消 | Cancel |
+| `builtin_forced_notice` | 已强制开启，可能与「%1$s」冲突。若出现异常，请关闭并重启。 | Force-enabled despite a conflict with "%1$s". If anything goes wrong, turn this off and reboot. |
 | `builtin_failed` | %1$s 启动失败（错误码 %2$d）。 | %1$s failed to start (error %2$d). |
 | `builtin_view_log` | 查看日志 | View log |
 | `builtin_read_failed` | 读不到运行状态。 | Status unavailable. |
