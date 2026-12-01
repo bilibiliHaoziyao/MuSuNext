@@ -11,6 +11,10 @@ Download MuSu Next manager from [GitHub Releases](https://github.com/bilibiliHao
 - If the app shows `Unsupported`, it means that **you should compile the kernel yourself**, MuSu Next won't and will never provide a boot.img file for you to flash.
 - If the app shows `Not installed`, then your device is officially supported by MuSu Next.
 
+::: tip
+`Not installed` does not mean the manager is useless: you can already reach Settings, set the interface style, theme and language, and keep them once the kernel is flashed. See [Settings Without a Kernel](../features/no-root-mode.md).
+:::
+
 ::: info
 For devices showing `Unsupported`, you can check the list of [Unofficially supported devices](unofficially-support-devices.md). You can compile the kernel yourself.
 :::

@@ -79,6 +79,8 @@ function sidebarFeatures() {
     {
       text: '特色功能',
       items: [
+        { text: '界面风格', link: '/zh_CN/features/ui-styles' },
+        { text: '未安装也能进设置页', link: '/zh_CN/features/no-root-mode' },
         { text: 'Root 访问审计', link: '/zh_CN/features/root-access-audit' },
         { text: 'MuZygisk（内建 Zygisk）', link: '/zh_CN/features/muzygisk' },
         { text: 'MuMount（内建元模块）', link: '/zh_CN/features/mumount' },

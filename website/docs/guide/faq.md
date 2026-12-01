@@ -4,6 +4,14 @@ description: Answers to common MuSu Next questions about device support, bootloa
 
 # FAQ
 
+## Can I open the manager without flashing MuSu Next?
+
+Yes. Since 0.0.14 the manager reaches Settings on a device with no kernel: interface style, dark mode, language, About and sending logs all work. Root-only sections (Superuser, Security audit, Snapshots, Sulog, Built-in components) are hidden or replaced by an "MuSu Next is not installed" explanation with an install entry point. See [Settings Without a Kernel](../features/no-root-mode.md).
+
+## How do I change the interface style?
+
+**Settings → UI Style**, pick one of four: Miuix, Material, Life Design (Beta), COUI (Beta). It applies immediately, needs no restart, and does not affect dark / light / AMOLED mode. See [Interface Styles](../features/ui-styles.md).
+
 ## Does MuSu Next support my device?
 
 MuSu Next supports devices running Android with an unlocked bootloader. However, official support is only for GKI Linux Kernels 5.10+ (in practice, this means your device needs to have Android 12 out-of-the-box to be supported).

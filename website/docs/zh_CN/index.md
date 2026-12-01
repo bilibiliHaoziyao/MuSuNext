@@ -26,4 +26,8 @@ features:
     details: MuSu Next 可以自定义 `su` 的 uid, gid, groups, capabilities 和 SELinux 规则：把 root 权限关进笼子里。
   - title: Metamodule 模块系统
     details: 可插拔的模块基础架构，支持无系统修改。安装 meta-overlayfs 等 metamodule 来启用模块挂载。
+  - title: 四套界面风格
+    details: Miuix、Material、Life Design、COUI 四套原生界面，设置里随时切换，不影响深色模式。
+  - title: 没刷内核也能先进设置页
+    details: 未安装时仍可换界面风格、改语言、看关于；需要 root 的页面如实说明，不显示无效开关。
 

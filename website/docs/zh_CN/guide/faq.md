@@ -1,5 +1,13 @@
 # 常见问题
 
+## 没有刷入 MuSu Next，能打开管理器吗？
+
+可以。自 0.0.14 起，未安装内核的设备也能进入设置页：界面风格、深色模式、语言、关于、发送日志都可正常使用。需要 root 的部分（超级用户、安全审计、快照、Sulog、内置组件）会隐藏，或显示「未安装 MuSu Next」的说明与安装入口。详见[未安装也能先进设置页](../features/no-root-mode.md)。
+
+## 界面风格怎么换？
+
+「设置 → 界面风格」，四选一：Miuix、Material、Life Design（Beta）、COUI（Beta）。点一下立即生效，不需要重启，也不影响深色 / 浅色 / AMOLED 模式。详见[界面风格](../features/ui-styles.md)。
+
 ## MuSu Next 是否支持我的设备？
 
 首先，您的设备应该能够解锁 bootloader。 如果不能，则不支持。
