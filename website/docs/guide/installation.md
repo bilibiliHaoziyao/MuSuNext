@@ -12,7 +12,7 @@ Download MuSu Next manager from [GitHub Releases](https://github.com/bilibiliHao
 - If the app shows `Not installed`, then your device is officially supported by MuSu Next.
 
 ::: tip
-`Not installed` does not mean the manager is useless: you can already reach Settings, set the interface style, theme and language, and keep them once the kernel is flashed. See [Settings Without a Kernel](../features/no-root-mode.md).
+`Not installed` does not mean the manager is useless: you can already reach Settings, set the interface style, theme and language, and keep them once the kernel is flashed.
 :::
 
 ::: info

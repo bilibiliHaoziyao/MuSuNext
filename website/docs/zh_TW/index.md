@@ -28,6 +28,4 @@ features:
     details: 可插拔的模組基礎架構,允許 systemless 方式修改 /system。安裝 metamodule(如 meta-overlayfs)以啟用模組掛載功能。
   - title: 四套介面風格
     details: Miuix、Material、Life Design、COUI 四套原生介面，設定裡隨時切換，不影響深色模式。
-  - title: 沒刷核心也能先進設定頁
-    details: 未安裝時仍可換介面風格、改語言、看關於；需要 root 的頁面如實說明，不顯示無效開關。
 

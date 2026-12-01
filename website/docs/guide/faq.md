@@ -6,7 +6,7 @@ description: Answers to common MuSu Next questions about device support, bootloa
 
 ## Can I open the manager without flashing MuSu Next?
 
-Yes. Since 0.0.14 the manager reaches Settings on a device with no kernel: interface style, dark mode, language, About and sending logs all work. Root-only sections (Superuser, Security audit, Snapshots, Sulog, Built-in components) are hidden or replaced by an "MuSu Next is not installed" explanation with an install entry point. See [Settings Without a Kernel](../features/no-root-mode.md).
+Yes. Since 0.0.14 the manager reaches Settings on a device with no kernel: interface style, dark mode, language, About and sending logs all work. Root-only sections (Superuser, Security audit, Snapshots, Sulog, Built-in components) are hidden or replaced by an "MuSu Next is not installed" explanation with an install entry point.
 
 ## How do I change the interface style?
 
