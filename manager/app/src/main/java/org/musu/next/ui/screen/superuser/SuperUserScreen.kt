@@ -11,7 +11,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import org.musu.next.R
+import org.musu.next.ui.component.RootRequiredHint
 import org.musu.next.ui.component.SearchStatus
+import org.musu.next.ui.component.isKernelSuAvailable
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
 import org.musu.next.ui.navigation3.Navigator
@@ -24,6 +28,16 @@ fun SuperUserPager(
     bottomInnerPadding: Dp,
     isCurrentPage: Boolean = true,
 ) {
+    // 未安装态：整页只说明「为什么这里没有记录」并给安装入口。
+    // 不跑本页数据加载 —— 否则会渲染出「暂无授权记录」这种既成事实文案，等于告诉用户审计跑过。
+    if (!isKernelSuAvailable()) {
+        RootRequiredHint(
+            title = stringResource(R.string.superuser),
+            onInstallClick = { navigator.push(Route.Install) },
+        )
+        return
+    }
+
     val viewModel = viewModel<SuperUserViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val latestIsCurrentPage by rememberUpdatedState(isCurrentPage)
@@ -81,6 +95,11 @@ fun SuperUserPager(
     )
 
     when (LocalUiMode.current) {
+        UiMode.Coui -> SuperUserPagerCoui(
+            uiState = uiState,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
         UiMode.Life -> SuperUserPagerLife(
             uiState = uiState,
             actions = actions,

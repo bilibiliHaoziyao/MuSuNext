@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.data.repository.SettingsRepositoryImpl
 import org.musu.next.ui.LocalMainPagerState
@@ -49,9 +48,6 @@ fun NavigationRailMaterial(
     navigationBadge: NavigationBadgeState,
     modifier: Modifier = Modifier,
 ) {
-    val fullFeatured = Natives.isFullFeatured()
-    if (!fullFeatured) return
-
     val mainPagerState = LocalMainPagerState.current
 
     val items = listOf(

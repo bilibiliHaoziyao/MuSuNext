@@ -151,5 +151,16 @@ private fun LoadingContent() {
                 androidx.compose.material3.LoadingIndicator()
             }
         }
+
+        UiMode.Coui -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(org.musu.next.ui.theme.LocalCouiPalette.current.background),
+                contentAlignment = Alignment.Center
+            ) {
+                org.musu.next.ui.component.coui.CouiLoadingIndicator()
+            }
+        }
     }
 }

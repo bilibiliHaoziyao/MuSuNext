@@ -9,6 +9,10 @@
     <string name="home_lkm_custom">自訂</string>
     <string name="home_unsupported">未受支援</string>
     <string name="home_unsupported_reason">MuSu Next 目前僅支援 GKI 核心</string>
+    <string name="home_probing">正在讀取狀態</string>
+    <string name="home_probing_summary">請稍候</string>
+    <string name="home_probe_failed">無法讀取裝置狀態</string>
+    <string name="home_probe_failed_summary">請重新進入首頁再試一次</string>
     <string name="home_device_model">裝置型號</string>
     <string name="home_kernel">核心版本</string>
     <string name="home_manager_version">管理工具</string>
@@ -22,6 +26,11 @@
     <string name="module_failed_to_enable">無法啟用模組：%s</string>
     <string name="module_failed_to_disable">無法停用模組：%s</string>
     <string name="module_empty">查無已安裝的模組</string>
+    <string name="module_load_failed">模組清單讀取失敗</string>
+    <string name="module_load_failed_detail">讀不到模組清單：%1$s</string>
+    <string name="root_required_title">需要安裝 KernelSU</string>
+    <string name="root_required_desc">目前未偵測到可用的 KernelSU 核心，安裝後可在此管理模組、授權與稽核。</string>
+    <string name="root_required_action">了解如何安裝</string>
     <string name="module">模組</string>
     <string name="uninstall">解除安裝</string>
     <string name="module_install">安裝</string>
@@ -165,6 +174,8 @@
     <string name="settings_ui_mode_material">Material</string>
     <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
     <string name="settings_ui_mode_life_design_summary">獨立於 Miuix 與 Material 的視覺風格。</string>
+    <string name="settings_ui_mode_coui">COUI（Beta）</string>
+    <string name="settings_ui_mode_coui_summary">ColorOS 17 風格，獨立於其他介面風格。</string>
     <string name="settings_sucompat">傳統 su 命令支援</string>
     <string name="settings_sucompat_summary">允許透過 /system/bin/su 獲取 Root 權限，僅對新行程生效。</string>
     <string name="settings_kernel_umount">核心處理解除掛載模組</string>
@@ -331,4 +342,7 @@
     <string name="snapshot_settings_group">備份與還原</string>
     <string name="snapshot_settings_entry">快照備份與還原</string>
     <string name="snapshot_settings_entry_summary">建立設定快照，或還原現有快照</string>
+    <string name="install_partition_unknown">無法辨識裝置分區方案，為避免寫錯分區，已停用安裝入口。</string>
+    <string name="settings_load_failed">部分設定讀取失敗：%1$s</string>
+    <string name="action_back">返回</string>
 </resources>

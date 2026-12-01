@@ -162,6 +162,7 @@ fun SettingPagerMiuix(
                                 stringResource(id = R.string.settings_ui_mode_miuix),
                                 stringResource(id = R.string.settings_ui_mode_material),
                                 stringResource(id = R.string.settings_ui_mode_life_design),
+                                stringResource(id = R.string.settings_ui_mode_coui),
                             ),
                             startAction = {
                                 Icon(

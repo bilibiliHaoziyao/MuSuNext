@@ -4,6 +4,10 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,13 +19,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.musu.next.R
 import org.musu.next.getKernelVersion
 import org.musu.next.ui.LocalUiMode
@@ -39,8 +47,11 @@ import org.musu.next.ui.util.getDefaultPartition
 import org.musu.next.ui.util.getSlotSuffix
 import org.musu.next.ui.util.isAbDevice
 import org.musu.next.ui.util.probeRemoteBootPartitions
-import org.musu.next.ui.util.rootAvailable
+import org.musu.next.ui.util.queryRootAvailable
 import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
+
+/** A/B partition scheme as reported by ksud. [Unknown] means the answer could not be read. */
+private enum class PartitionScheme { Loading, Ab, NonAb, Unknown }
 
 @Composable
 fun InstallScreen() {
@@ -69,29 +80,49 @@ fun InstallScreen() {
 
     val currentKmi by produceState(initialValue = "") { value = getCurrentKmi() }
     val partitions by produceState(initialValue = emptyList()) { value = getAvailablePartitions() }
-    val defaultPartition by produceState(initialValue = "") { value = getDefaultPartition() }
-    val rootAvailable by produceState(initialValue = false) { value = rootAvailable() }
-    val isAbDevice by produceState(initialValue = false) { value = isAbDevice() }
+    // null = ksud could not answer. Callers must not treat "empty string" as a valid value.
+    val defaultPartition by produceState<String?>(initialValue = null) { value = getDefaultPartition() }
+    // rootAvailable() reads a cache only; the probe spawns `su` and must stay off the main thread.
+    val rootAvailable by produceState(initialValue = false) {
+        value = withContext(Dispatchers.IO) { queryRootAvailable() }
+    }
+    val partitionScheme by produceState(initialValue = PartitionScheme.Loading) {
+        value = when (isAbDevice()) {
+            true -> PartitionScheme.Ab
+            false -> PartitionScheme.NonAb
+            null -> PartitionScheme.Unknown
+        }
+    }
     val isGkiDevice by produceState(initialValue = false) { value = getKernelVersion().isGKI() }
+    // A non-root device legitimately has no answer from ksud, and that must not block the
+    // file-based install path (it never did). Only a device that *does* have root, but where
+    // ksud still could not name the scheme, is unsafe to flash on.
+    val partitionSchemeUnknown = rootAvailable && partitionScheme == PartitionScheme.Unknown
 
-    val selectFileTip = stringResource(id = R.string.select_file_tip, defaultPartition)
+    val selectFileTip = stringResource(id = R.string.select_file_tip, defaultPartition.orEmpty())
     val selectFileTipNoGki = stringResource(id = R.string.select_file_tip_nogki)
     val downloadFileMsg = stringResource(id = R.string.download_dialog_msg)
-    val installMethodOptions = remember(rootAvailable, isAbDevice, isGkiDevice, selectFileTip, selectFileTipNoGki, downloadFileMsg) {
+    val partitionUnknownMsg = stringResource(id = R.string.install_partition_unknown)
+    val installMethodOptions = remember(rootAvailable, partitionScheme, isGkiDevice, selectFileTip, selectFileTipNoGki, downloadFileMsg) {
         buildList {
             add(InstallMethod.SelectFile(summary = if (isGkiDevice) selectFileTip else selectFileTipNoGki))
             add(InstallMethod.DownloadFile(summary = downloadFileMsg))
             if (rootAvailable && isGkiDevice) {
                 add(InstallMethod.DirectInstall)
-                if (isAbDevice) add(InstallMethod.DirectInstallToInactiveSlot)
+                // Flashing the inactive slot only makes sense on an A/B device, and only when
+                // ksud actually confirmed the scheme.
+                if (partitionScheme == PartitionScheme.Ab) {
+                    add(InstallMethod.DirectInstallToInactiveSlot)
+                }
             }
         }
     }
 
     val isOta = installMethod is InstallMethod.DirectInstallToInactiveSlot
-    val slotSuffix by produceState(initialValue = "", isOta) { value = getSlotSuffix(isOta) }
+    // null = ksud answered nothing; it must never be displayed or used as a real slot suffix.
+    val slotSuffix by produceState<String?>(initialValue = null, isOta) { value = getSlotSuffix(isOta) }
     val defaultIndex = remember(partitions, defaultPartition) {
-        partitions.indexOf(defaultPartition).coerceAtLeast(0)
+        defaultPartition?.let { partitions.indexOf(it) }?.coerceAtLeast(0) ?: 0
     }
 
     LaunchedEffect(partitions, defaultIndex, hasCustomSelected) {
@@ -112,15 +143,22 @@ fun InstallScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackbarHost.showSnackbar(message)
-            } else {
+            // Miuix 变体在自己的 Scaffold 里渲染 miuixSnackbarHost；
+            // Material 变体与 Life/COUI 共用下面那层风格无关的 SnackbarHost。
+            if (uiMode == UiMode.Miuix) {
                 miuixSnackbarHost.showSnackbar(message)
+            } else {
+                snackbarHost.showSnackbar(message)
             }
         }
     }
 
-    val onInstall = {
+    val onInstall = install@{
+        if (partitionSchemeUnknown) {
+            // Last line of defence: every install entry point funnels through here.
+            showMessage(partitionUnknownMsg)
+            return@install
+        }
         installMethod?.let { method ->
             navigator.push(
                 Route.Flash(
@@ -171,7 +209,9 @@ fun InstallScreen() {
                     if (result.partitions.isEmpty()) {
                         showMessage(resources.getString(R.string.download_no_boot_partition))
                     } else {
-                        val defaultIdx = result.partitions.indexOf(defaultPartition).coerceAtLeast(0)
+                        val defaultIdx = defaultPartition
+                            ?.let { result.partitions.indexOf(it) }
+                            ?.coerceAtLeast(0) ?: 0
                         remotePartitions = result.partitions
                         remotePartitionSelectionIndex = defaultIdx
                         installMethod = InstallMethod.DownloadFile(
@@ -226,7 +266,7 @@ fun InstallScreen() {
         remoteDisplayPartitions = remoteDisplayPartitions,
         remotePartitionSelectionIndex = remotePartitionSelectionIndex,
         currentKmi = currentKmi,
-        slotSuffix = slotSuffix,
+        slotSuffix = slotSuffix.orEmpty(),
         installMethodOptions = installMethodOptions,
         canSelectPartition = installMethod is InstallMethod.DirectInstall ||
             installMethod is InstallMethod.DirectInstallToInactiveSlot ||
@@ -239,8 +279,21 @@ fun InstallScreen() {
     )
     val actions = InstallScreenActions(
         onBack = dropUnlessResumed { navigator.pop() },
-        onSelectMethod = { method -> installMethod = method },
-        onDownloadFile = { downloadDialogShown = true },
+        onSelectMethod = { method ->
+            if (partitionSchemeUnknown) {
+                // No scheme means we cannot know which partition/slot is safe to write.
+                showMessage(partitionUnknownMsg)
+            } else {
+                installMethod = method
+            }
+        },
+        onDownloadFile = {
+            if (partitionSchemeUnknown) {
+                showMessage(partitionUnknownMsg)
+            } else {
+                downloadDialogShown = true
+            }
+        },
         onSelectBootImage = {
             selectImageLauncher.launch(Intent(Intent.ACTION_GET_CONTENT).apply { type = "application/octet-stream" })
         },
@@ -259,19 +312,27 @@ fun InstallScreen() {
             }
         },
         onNext = {
-            val isLkmSelected = lkmSelection != LkmSelection.KmiNone
-            val isKmiUnknown = currentKmi.isBlank()
-            val isKmiUnresolved = when (installMethod) {
-                // The download flow extracts the KMI itself; no manual
-                // selection needed.
-                is InstallMethod.DownloadFile -> false
-                is InstallMethod.SelectFile -> true
-                else -> isKmiUnknown
-            }
-            if (!isLkmSelected && isKmiUnresolved) {
-                showChooseKmiDialog.value = true
-            } else {
-                onInstall()
+            when {
+                // Unknown scheme, or an OTA flash whose slot suffix ksud never reported: both
+                // would write a partition we cannot name, so refuse to start.
+                partitionSchemeUnknown -> showMessage(partitionUnknownMsg)
+                isOta && slotSuffix == null -> showMessage(partitionUnknownMsg)
+                else -> {
+                    val isLkmSelected = lkmSelection != LkmSelection.KmiNone
+                    val isKmiUnknown = currentKmi.isBlank()
+                    val isKmiUnresolved = when (installMethod) {
+                        // The download flow extracts the KMI itself; no manual
+                        // selection needed.
+                        is InstallMethod.DownloadFile -> false
+                        is InstallMethod.SelectFile -> true
+                        else -> isKmiUnknown
+                    }
+                    if (!isLkmSelected && isKmiUnresolved) {
+                        showChooseKmiDialog.value = true
+                    } else {
+                        onInstall()
+                    }
+                }
             }
         },
         onAdvancedOptionsClicked = {
@@ -288,9 +349,24 @@ fun InstallScreen() {
         }
     )
 
-    when (LocalUiMode.current) {
-        UiMode.Life -> InstallScreenLife(state, actions, snackbarHost)
-        UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
-        UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (LocalUiMode.current) {
+            UiMode.Life -> InstallScreenLife(state, actions, snackbarHost)
+            UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
+            UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
+            UiMode.Coui -> InstallScreenCoui(state, actions, snackbarHost)
+        }
+
+        // Life / COUI 变体只收 snackbarHost 参数、函数体内不渲染宿主（SnackbarHost( 命中 0），
+        // 于是安装失败 / 保存日志在这两套风格下完全静默。这里在分发外层统一挂一个风格无关的宿主。
+        // Material 变体已在自己的 Scaffold 内渲染同一个 state，故这里不重复渲染（否则同一条提示会显示两次）。
+        if (uiMode == UiMode.Life || uiMode == UiMode.Coui) {
+            SnackbarHost(
+                hostState = snackbarHost,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding(),
+            )
+        }
     }
 }

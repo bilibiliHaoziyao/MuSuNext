@@ -20,6 +20,10 @@
     <string name="home_lkm_custom">Custom</string>
     <string name="home_unsupported">Unsupported</string>
     <string name="home_unsupported_reason">MuSu Next only supports GKI kernels now, but you can patch the image for GKI devices.</string>
+    <string name="home_probing">Checking status</string>
+    <string name="home_probing_summary">Please wait</string>
+    <string name="home_probe_failed">Couldn\'t read device status</string>
+    <string name="home_probe_failed_summary">Reopen the home page to try again</string>
     <string name="home_device_model">Device model</string>
     <string name="home_kernel">Kernel version</string>
     <string name="home_manager_version">Manager version</string>
@@ -50,6 +54,11 @@
     <string name="module_failed_to_enable">Failed to enable module: %s</string>
     <string name="module_failed_to_disable">Failed to disable module: %s</string>
     <string name="module_empty">No module installed</string>
+    <string name="module_load_failed">Failed to load modules</string>
+    <string name="module_load_failed_detail">The module list could not be read: %1$s</string>
+    <string name="root_required_title">KernelSU required</string>
+    <string name="root_required_desc">No usable KernelSU kernel was detected on this device. Install it, then come back here to manage everything from this app.</string>
+    <string name="root_required_action">How to install</string>
     <string name="module">Module</string>
     <string name="module_install_prompt_with_name">The following modules will be installed: %1$s</string>
     <string name="module_sort_action_first">Action first</string>
@@ -190,6 +199,7 @@
     <string name="home_pr_build_warning">This is a PR debug build. Do NOT use it in production!</string>
     <string name="home_pr_kernel_warning">The kernel was built with PR signature support. This is not a production kernel!</string>
     <string name="action">Action</string>
+    <string name="action_back">Back</string>
     <string name="open">Open</string>
     <string name="close">Close</string>
     <string name="external_link_open_failed">Unable to open link</string>
@@ -268,6 +278,8 @@
     <string name="settings_ui_mode_material">Material</string>
     <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
     <string name="settings_ui_mode_life_design_summary">An independent visual style, distinct from Miuix and Material.</string>
+    <string name="settings_ui_mode_coui">COUI（Beta）</string>
+    <string name="settings_ui_mode_coui_summary">ColorOS 17 style, independent of other styles.</string>
     <string name="settings_page_scale">Page Scale</string>
     <string name="settings_page_scale_summary">Adjust the global display scale.</string>
     <string name="settings_module_description_max_lines">Module description max lines</string>
@@ -536,4 +548,6 @@
     <string name="snapshot_settings_group">Backup and restore</string>
     <string name="snapshot_settings_entry">Snapshot backup and restore</string>
     <string name="snapshot_settings_entry_summary">Create a configuration snapshot or restore an existing one</string>
+    <string name="install_partition_unknown">Could not detect the device partition layout. Installing is disabled to avoid writing the wrong partition.</string>
+    <string name="settings_load_failed">Some settings could not be loaded: %1$s</string>
 </resources>

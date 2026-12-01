@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.musu.next.Natives
 import org.musu.next.ui.LocalMainPagerState
 import org.musu.next.ui.component.bottombar.BottomBarDestination
 import org.musu.next.ui.component.bottombar.NavigationBadgeState
@@ -37,7 +36,6 @@ fun LifeSideRail(
     navigationBadge: NavigationBadgeState,
     modifier: Modifier = Modifier,
 ) {
-    if (!Natives.isFullFeatured()) return
     val palette = LocalLifePalette.current
     val mainState = LocalMainPagerState.current
 

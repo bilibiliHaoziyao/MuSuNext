@@ -198,6 +198,13 @@ fun ModulePager(
     )
 
     when (uiMode) {
+        UiMode.Coui -> ModulePagerCoui(
+            uiState = rawUiState,
+            confirmDialogState = rawUiState.confirmDialogState,
+            moduleEvent = viewModel.moduleEvent,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
         UiMode.Life -> ModulePagerLife(
             uiState = rawUiState,
             confirmDialogState = rawUiState.confirmDialogState,

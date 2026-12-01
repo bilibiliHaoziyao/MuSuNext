@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
@@ -239,6 +241,42 @@ private fun StatusCard(
 ) {
     Column {
         when {
+            // First frames: nothing probed yet, so no verdict may be rendered. Same for a probe
+            // that threw — "couldn't read" is not "unsupported". Neither card is clickable.
+            !state.isProbed -> {
+                Card {
+                    BasicComponent(
+                        title = stringResource(R.string.home_probing),
+                        summary = stringResource(R.string.home_probing_summary),
+                        startAction = {
+                            Icon(
+                                Icons.Outlined.HourglassEmpty,
+                                stringResource(R.string.home_probing),
+                                modifier = Modifier.padding(end = 16.dp),
+                                tint = colorScheme.onBackground,
+                            )
+                        }
+                    )
+                }
+            }
+
+            state.probeError != null -> {
+                Card {
+                    BasicComponent(
+                        title = stringResource(R.string.home_probe_failed),
+                        summary = stringResource(R.string.home_probe_failed_summary),
+                        startAction = {
+                            Icon(
+                                Icons.Outlined.ErrorOutline,
+                                stringResource(R.string.home_probe_failed),
+                                modifier = Modifier.padding(end = 16.dp),
+                                tint = colorScheme.onBackground,
+                            )
+                        }
+                    )
+                }
+            }
+
             state.ksuVersion != null -> {
                 val workingState = buildString {
                     if (state.isSafeMode) {
@@ -553,6 +591,15 @@ private fun StatusCardActivatedPreview() {
     )
 }
 
+@Preview(name = "Probing")
+@Composable
+private fun StatusCardProbingPreview() {
+    StatusCard(
+        state = previewHomeScreenState(ksuVersion = null, lkmMode = null, isProbed = false),
+        actions = HomeActions({}, {})
+    )
+}
+
 @Preview(name = "Not Activated")
 @Composable
 private fun StatusCardNotActivatedPreview() {
@@ -657,7 +704,9 @@ private fun previewHomeScreenState(
     isSafeMode: Boolean = false,
     isLateLoadMode: Boolean = false,
     selinuxStatus: String = "Enforcing",
+    isProbed: Boolean = true,
 ) = HomeUiState(
+    isProbed = isProbed,
     kernelVersion = KernelVersion(6, 1, 0),
     ksuVersion = ksuVersion,
     lkmMode = lkmMode,

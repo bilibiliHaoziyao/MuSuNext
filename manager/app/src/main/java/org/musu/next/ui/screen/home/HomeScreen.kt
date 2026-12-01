@@ -55,6 +55,11 @@ fun HomePager(
     )
 
     when (LocalUiMode.current) {
+        UiMode.Coui -> HomeCoui(
+            state = uiState,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
         UiMode.Life -> HomePagerLife(
             state = uiState,
             actions = actions,

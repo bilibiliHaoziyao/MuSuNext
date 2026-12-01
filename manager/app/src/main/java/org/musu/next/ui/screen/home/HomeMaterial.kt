@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
@@ -191,25 +193,37 @@ private fun StatusCard(
     Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
         val ksuActive = state.ksuVersion != null
         val notInstalled = !ksuActive && state.kernelVersion.isGKI()
+        // First frames: nothing probed yet, so no verdict may be rendered. Same for a probe that
+        // threw — "couldn't read" is not "unsupported".
+        val probing = !state.isProbed
+        val probeFailed = !probing && state.probeError != null
+        val actionable = !probing && !probeFailed
 
-        val containerColor = if (ksuActive) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.errorContainer
+        val containerColor = when {
+            probing -> MaterialTheme.colorScheme.surfaceVariant
+            probeFailed -> MaterialTheme.colorScheme.errorContainer
+            ksuActive -> MaterialTheme.colorScheme.secondaryContainer
+            else -> MaterialTheme.colorScheme.errorContainer
         }
         val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor)
 
         val statusIcon = when {
+            probing -> Icons.Outlined.HourglassEmpty
+            probeFailed -> Icons.Outlined.ErrorOutline
             ksuActive -> Icons.Rounded.CheckCircle
             notInstalled -> Icons.Rounded.Warning
             else -> Icons.Rounded.Block
         }
         val statusTitle = when {
+            probing -> stringResource(R.string.home_probing)
+            probeFailed -> stringResource(R.string.home_probe_failed)
             ksuActive -> stringResource(R.string.home_working)
             notInstalled -> stringResource(R.string.home_not_installed)
             else -> stringResource(R.string.home_unsupported)
         }
         val statusSummary = when {
+            probing -> stringResource(R.string.home_probing_summary)
+            probeFailed -> stringResource(R.string.home_probe_failed_summary)
             ksuActive -> stringResource(R.string.home_working_version, "${state.ksuVersion}-${state.kernelUAPIVersion}")
             notInstalled -> stringResource(R.string.home_click_to_install)
             else -> stringResource(R.string.home_unsupported_reason)
@@ -233,17 +247,7 @@ private fun StatusCard(
             }
         } else null
 
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = containerColor,
-            contentColor = contentColor,
-            shape = MaterialTheme.shapes.large,
-            onClick = {
-                if (!state.isLateLoadMode) {
-                    actions.onInstallClick()
-                }
-            }
-        ) {
+        val cardContent: @Composable () -> Unit = {
             ListItem(
                 modifier = Modifier,
                 leadingContent = {
@@ -302,6 +306,33 @@ private fun StatusCard(
                     }
                 },
             )
+        }
+
+        // Loading / failed-probe cards must not be tappable: there is no install action to run
+        // and a ripple would claim otherwise.
+        if (actionable) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = containerColor,
+                contentColor = contentColor,
+                shape = MaterialTheme.shapes.large,
+                onClick = {
+                    if (!state.isLateLoadMode) {
+                        actions.onInstallClick()
+                    }
+                }
+            ) {
+                cardContent()
+            }
+        } else {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = containerColor,
+                contentColor = contentColor,
+                shape = MaterialTheme.shapes.large,
+            ) {
+                cardContent()
+            }
         }
     }
 }
@@ -460,6 +491,15 @@ private fun StatusCardActivatedPreview() {
     )
 }
 
+@Preview(name = "Probing")
+@Composable
+private fun StatusCardProbingPreview() {
+    StatusCard(
+        state = previewHomeScreenState(ksuVersion = null, lkmMode = null, isProbed = false),
+        actions = HomeActions({}, {})
+    )
+}
+
 @Preview(name = "Not Activated")
 @Composable
 private fun StatusCardNotActivatedPreview() {
@@ -557,7 +597,9 @@ private fun previewHomeScreenState(
     isSafeMode: Boolean = false,
     isLateLoadMode: Boolean = false,
     selinuxStatus: String = "Enforcing",
+    isProbed: Boolean = true,
 ) = HomeUiState(
+    isProbed = isProbed,
     kernelVersion = KernelVersion(6, 1, 0),
     ksuVersion = ksuVersion,
     lkmMode = lkmMode,

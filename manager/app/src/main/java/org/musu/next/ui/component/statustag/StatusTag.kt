@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.coui.CouiStatusTagShared
 import org.musu.next.ui.component.life.LifeText
 import org.musu.next.ui.theme.LifeRadius
 import org.musu.next.ui.theme.LifeSpace
@@ -28,6 +29,7 @@ fun StatusTag(
 ) {
     when (LocalUiMode.current) {
         UiMode.Life -> StatusTagLife(label, modifier, backgroundColor, contentColor)
+        UiMode.Coui -> CouiStatusTagShared(label, modifier, backgroundColor, contentColor)
         UiMode.Miuix -> StatusTagMiuix(label, modifier, backgroundColor, contentColor)
         UiMode.Material -> StatusTagMaterial(label, modifier, backgroundColor, contentColor)
     }

@@ -1,9 +1,11 @@
 package org.musu.next.ui.viewmodel
 
 import android.system.OsConstants
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +30,10 @@ class SettingsViewModel(
     private val builtinRepo: BuiltinRepository = BuiltinRepositoryImpl(),
 ) : ViewModel() {
 
+    private companion object {
+        const val TAG = "SettingsViewModel"
+    }
+
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
@@ -36,113 +42,130 @@ class SettingsViewModel(
     }
 
     fun refresh() {
-        viewModelScope.launch {
-            val checkUpdate = repo.checkUpdate
-            val checkModuleUpdate = repo.checkModuleUpdate
-            val themeMode = repo.themeMode
-            val miuixMonet = repo.miuixMonet
-            val keyColor = repo.keyColor
-            val enablePredictiveBack = repo.enablePredictiveBack
-            val enableSwipeDismiss = repo.enableSwipeDismiss
-            val pagerInterceptionMode = repo.pagerInterceptionMode
-            val enableBlur = repo.enableBlur
-            val enableFloatingBottomBar = repo.enableFloatingBottomBar
-            val enableFloatingBottomBarBlur = repo.enableFloatingBottomBarBlur
-            val enableNavigationBadge = repo.enableNavigationBadge
-            val pageScale = repo.pageScale
-            val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
-            val enableWebDebugging = repo.enableWebDebugging
-            val colorStyle = repo.colorStyle
-            val colorSpec = repo.colorSpec
-            val isLkmMode = repo.isLkmMode()
+        // The body below reads 20+ settings, most of which cross the root shell, and used to run
+        // on the main thread with no error handling at all: one throw blanked the settings page
+        // (or crashed it). Keep the defaults on failure and tell the user; a dedicated error field
+        // is tracked separately.
+        viewModelScope.launch(Dispatchers.IO) {
+            val loaded = runCatching {
+                val checkUpdate = repo.checkUpdate
+                val checkModuleUpdate = repo.checkModuleUpdate
+                val themeMode = repo.themeMode
+                val miuixMonet = repo.miuixMonet
+                val keyColor = repo.keyColor
+                val enablePredictiveBack = repo.enablePredictiveBack
+                val enableSwipeDismiss = repo.enableSwipeDismiss
+                val pagerInterceptionMode = repo.pagerInterceptionMode
+                val enableBlur = repo.enableBlur
+                val enableFloatingBottomBar = repo.enableFloatingBottomBar
+                val enableFloatingBottomBarBlur = repo.enableFloatingBottomBarBlur
+                val enableNavigationBadge = repo.enableNavigationBadge
+                val pageScale = repo.pageScale
+                val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
+                val enableWebDebugging = repo.enableWebDebugging
+                val colorStyle = repo.colorStyle
+                val colorSpec = repo.colorSpec
+                val isLkmMode = repo.isLkmMode()
 
-            // Async loading for natives/features
-            val suCompatStatus = repo.getSuCompatStatus()
-            val suCompatPersistValue = repo.getSuCompatPersistValue()
-            val isSuEnabled = repo.isSuEnabled()
+                // Async loading for natives/features
+                val suCompatStatus = repo.getSuCompatStatus()
+                val suCompatPersistValue = repo.getSuCompatPersistValue()
+                val isSuEnabled = repo.isSuEnabled()
 
-            // Forced features show the value in effect, the persisted one is ignored
-            val suCompatMode = when {
-                suCompatStatus == "forced" -> if (isSuEnabled) 0 else 2
-                suCompatPersistValue == 0L -> 2
-                !isSuEnabled -> 1
-                else -> 0
-            }
+                // Forced features show the value in effect, the persisted one is ignored
+                val suCompatMode = when {
+                    suCompatStatus == "forced" -> if (isSuEnabled) 0 else 2
+                    suCompatPersistValue == 0L -> 2
+                    !isSuEnabled -> 1
+                    else -> 0
+                }
 
-            val kernelUmountStatus = repo.getKernelUmountStatus()
-            val isKernelUmountEnabled = repo.isKernelUmountEnabled()
-            val selinuxHideStatus = repo.getSelinuxHideStatus()
-            val isSelinuxHideEnabled = repo.isSelinuxHideEnabled()
-            val sulogStatus = repo.getSulogStatus()
-            val isSulogEnabled = if (sulogStatus == "forced") {
-                repo.getSulogValue() == 1L
-            } else {
-                repo.getSulogPersistValue() == 1L
-            }
-            val adbRootStatus = repo.getAdbRootStatus()
-            val isAdbRootEnabled = if (adbRootStatus == "forced") {
-                repo.getAdbRootValue() == 1L
-            } else {
-                repo.getAdbRootPersistValue() == 1L
-            }
-            val shellSuAdbOnlyStatus = repo.getShellSuAdbOnlyStatus()
-            val isShellSuAdbOnlyEnabled = if (shellSuAdbOnlyStatus == "forced") {
-                repo.getShellSuAdbOnlyValue() == 1L
-            } else {
-                repo.getShellSuAdbOnlyPersistValue() == 1L
-            }
-            val isDefaultUmountModules = repo.isDefaultUmountModules()
-            val uiMode = repo.uiMode
-            val autoJailbreak = repo.autoJailbreak
-            val useSoftReboot = repo.useSoftReboot
-            val isLateLoadMode = Natives.isLateLoadMode
+                val kernelUmountStatus = repo.getKernelUmountStatus()
+                val isKernelUmountEnabled = repo.isKernelUmountEnabled()
+                val selinuxHideStatus = repo.getSelinuxHideStatus()
+                val isSelinuxHideEnabled = repo.isSelinuxHideEnabled()
+                val sulogStatus = repo.getSulogStatus()
+                val isSulogEnabled = if (sulogStatus == "forced") {
+                    repo.getSulogValue() == 1L
+                } else {
+                    repo.getSulogPersistValue() == 1L
+                }
+                val adbRootStatus = repo.getAdbRootStatus()
+                val isAdbRootEnabled = if (adbRootStatus == "forced") {
+                    repo.getAdbRootValue() == 1L
+                } else {
+                    repo.getAdbRootPersistValue() == 1L
+                }
+                val shellSuAdbOnlyStatus = repo.getShellSuAdbOnlyStatus()
+                val isShellSuAdbOnlyEnabled = if (shellSuAdbOnlyStatus == "forced") {
+                    repo.getShellSuAdbOnlyValue() == 1L
+                } else {
+                    repo.getShellSuAdbOnlyPersistValue() == 1L
+                }
+                val isDefaultUmountModules = repo.isDefaultUmountModules()
+                val uiMode = repo.uiMode
+                val autoJailbreak = repo.autoJailbreak
+                val useSoftReboot = repo.useSoftReboot
+                val isLateLoadMode = Natives.isLateLoadMode
 
-            // Two arrow entries: they only carry a state prefix, the switches live on their own pages.
-            val builtin = builtinRepo.list().fold(
-                onSuccess = { BuiltinUiState(snapshot = it) },
-                onFailure = { BuiltinUiState(loadFailed = true) },
-            )
-
-            _uiState.update {
-                it.copy(
-                    uiMode = uiMode,
-                    checkUpdate = checkUpdate,
-                    checkModuleUpdate = checkModuleUpdate,
-                    themeMode = themeMode,
-                    miuixMonet = miuixMonet,
-                    keyColor = keyColor,
-                    enablePredictiveBack = enablePredictiveBack,
-                    enableSwipeDismiss = enableSwipeDismiss,
-                    pagerInterceptionMode = pagerInterceptionMode,
-                    enableBlur = enableBlur,
-                    enableFloatingBottomBar = enableFloatingBottomBar,
-                    enableFloatingBottomBarBlur = enableFloatingBottomBarBlur,
-                    enableNavigationBadge = enableNavigationBadge,
-                    pageScale = pageScale,
-                    moduleDescriptionMaxLines = moduleDescriptionMaxLines,
-                    enableWebDebugging = enableWebDebugging,
-                    colorStyle = colorStyle,
-                    colorSpec = colorSpec,
-                    suCompatStatus = suCompatStatus,
-                    suCompatMode = suCompatMode,
-                    isSuEnabled = isSuEnabled,
-                    adbRootStatus = adbRootStatus,
-                    isAdbRootEnabled = isAdbRootEnabled,
-                    shellSuAdbOnlyStatus = shellSuAdbOnlyStatus,
-                    isShellSuAdbOnlyEnabled = isShellSuAdbOnlyEnabled,
-                    kernelUmountStatus = kernelUmountStatus,
-                    isKernelUmountEnabled = isKernelUmountEnabled,
-                    selinuxHideStatus = selinuxHideStatus,
-                    isSelinuxHideEnabled = isSelinuxHideEnabled,
-                    sulogStatus = sulogStatus,
-                    isSulogEnabled = isSulogEnabled,
-                    isDefaultUmountModules = isDefaultUmountModules,
-                    isLkmMode = isLkmMode,
-                    autoJailbreak = autoJailbreak,
-                    useSoftReboot = useSoftReboot,
-                    isLateLoadMode = isLateLoadMode,
-                    builtin = builtin,
+                // Two arrow entries: they only carry a state prefix, the switches live on their own pages.
+                val builtin = builtinRepo.list().fold(
+                    onSuccess = { BuiltinUiState(snapshot = it) },
+                    onFailure = { BuiltinUiState(loadFailed = true) },
                 )
+
+                _uiState.update {
+                    it.copy(
+                        uiMode = uiMode,
+                        checkUpdate = checkUpdate,
+                        checkModuleUpdate = checkModuleUpdate,
+                        themeMode = themeMode,
+                        miuixMonet = miuixMonet,
+                        keyColor = keyColor,
+                        enablePredictiveBack = enablePredictiveBack,
+                        enableSwipeDismiss = enableSwipeDismiss,
+                        pagerInterceptionMode = pagerInterceptionMode,
+                        enableBlur = enableBlur,
+                        enableFloatingBottomBar = enableFloatingBottomBar,
+                        enableFloatingBottomBarBlur = enableFloatingBottomBarBlur,
+                        enableNavigationBadge = enableNavigationBadge,
+                        pageScale = pageScale,
+                        moduleDescriptionMaxLines = moduleDescriptionMaxLines,
+                        enableWebDebugging = enableWebDebugging,
+                        colorStyle = colorStyle,
+                        colorSpec = colorSpec,
+                        suCompatStatus = suCompatStatus,
+                        suCompatMode = suCompatMode,
+                        isSuEnabled = isSuEnabled,
+                        adbRootStatus = adbRootStatus,
+                        isAdbRootEnabled = isAdbRootEnabled,
+                        shellSuAdbOnlyStatus = shellSuAdbOnlyStatus,
+                        isShellSuAdbOnlyEnabled = isShellSuAdbOnlyEnabled,
+                        kernelUmountStatus = kernelUmountStatus,
+                        isKernelUmountEnabled = isKernelUmountEnabled,
+                        selinuxHideStatus = selinuxHideStatus,
+                        isSelinuxHideEnabled = isSelinuxHideEnabled,
+                        sulogStatus = sulogStatus,
+                        isSulogEnabled = isSulogEnabled,
+                        isDefaultUmountModules = isDefaultUmountModules,
+                        isLkmMode = isLkmMode,
+                        autoJailbreak = autoJailbreak,
+                        useSoftReboot = useSoftReboot,
+                        isLateLoadMode = isLateLoadMode,
+                        builtin = builtin,
+                    )
+                }
+            }
+            loaded.onFailure { e ->
+                if (e is CancellationException) throw e
+                Log.e(TAG, "failed to load settings", e)
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        ksuApp,
+                        ksuApp.getString(R.string.settings_load_failed, e.message ?: e.javaClass.simpleName),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
             }
         }
     }
@@ -325,17 +348,29 @@ class SettingsViewModel(
 
     fun setSelinuxHideEnabled(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
+            // Natives.kt 的契约：返回值 >= 0 为成功，负值为 errno（见 setSelinuxHideEnabled 的 KDoc）。
+            // 与旁边 6 个开关（setSuEnabled / setKernelUmountEnabled / setSulogEnabled …）一致：
+            // 只有内核真的接受了新值，才落盘并回显开关状态。
             val status = repo.setSelinuxHideEnabled(enabled)
-            repo.execKsudFeatureSave()
-            _uiState.update { it.copy(isSelinuxHideEnabled = enabled) }
-            when (status) {
-                0 -> {}
-                -OsConstants.EAGAIN -> {
+            when {
+                status >= 0 -> {
+                    repo.execKsudFeatureSave()
+                    _uiState.update { it.copy(isSelinuxHideEnabled = enabled) }
+                }
+
+                // -EAGAIN：内核还没拿到 sepolicy 备份，本次启用不可能立刻成功，但配置本身是有效的，
+                // 保存后下次开机由 ksu_feature_apply_forced() 重试（kernel/feature/selinux_hide.c:522）。
+                // 因此这里落盘 + 回显，并明确告知需要重启，不给“已生效”的错觉。
+                status == -OsConstants.EAGAIN -> {
+                    repo.execKsudFeatureSave()
+                    _uiState.update { it.copy(isSelinuxHideEnabled = enabled) }
                     withContext(Dispatchers.Main) {
                         Toast.makeText(ksuApp, R.string.settings_selinux_hide_reboot_required,
                             Toast.LENGTH_LONG).show()
                     }
                 }
+
+                // 真失败：不落盘（否则把没生效的配置持久化）、不动 state（开关留在原值，不回显假状态）。
                 else -> {
                     withContext(Dispatchers.Main) {
                         Toast.makeText(ksuApp, ksuApp.getString(R.string.settings_selinux_hide_failed, status),

@@ -508,8 +508,18 @@ fun ModulePagerMiuix(
                     ) {
                         // The refresh indicator doubles as the first-load hint;
                         // only announce emptiness once loading has finished.
-                        if (uiState.hasLoaded) {
-                            Text(
+                        // 读取失败优先于「空」：列表为空但 error 非空时说明是读不到，不是没装。
+                        when {
+                            uiState.error != null -> ModuleLoadErrorState(
+                                message = uiState.error,
+                                onRetry = {
+                                    actions.onRefresh()
+                                    refreshTick.intValue++
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
+
+                            uiState.hasLoaded -> Text(
                                 stringResource(R.string.module_empty),
                                 textAlign = TextAlign.Center,
                                 color = Color.Gray,

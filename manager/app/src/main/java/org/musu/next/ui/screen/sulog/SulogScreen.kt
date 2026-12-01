@@ -14,7 +14,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.RootRequiredHint
+import org.musu.next.ui.component.isKernelSuAvailable
 import org.musu.next.ui.navigation3.LocalNavigator
+import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.util.SulogEntry
 import org.musu.next.ui.util.SulogEventFilter
 import org.musu.next.ui.util.SulogEventType
@@ -26,6 +29,16 @@ import org.musu.next.ui.viewmodel.SulogViewModel
 fun SulogScreen() {
     val navigator = LocalNavigator.current
     val uiMode = LocalUiMode.current
+    // 未安装态：sulog 由内核产出，没有内核时永远不会有点；整页只给说明 + 安装入口，
+    // 不渲染「暂无审计记录」（那是在陈述一个没发生过的审计事实）。
+    if (!isKernelSuAvailable()) {
+        RootRequiredHint(
+            title = stringResource(R.string.settings_sulog),
+            onInstallClick = { navigator.push(Route.Install) },
+            onBack = dropUnlessResumed { navigator.pop() },
+        )
+        return
+    }
     val viewModel = viewModel<SulogViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -60,6 +73,7 @@ fun SulogScreen() {
         UiMode.Life -> SulogScreenLife(state, actions)
         UiMode.Material -> SulogScreenMaterial(state, actions)
         UiMode.Miuix -> SulogScreenMiuix(state, actions)
+        UiMode.Coui -> SulogScreenCoui(state, actions)
     }
 }
 

@@ -22,13 +22,22 @@ public class BootCompletedReceiver extends BroadcastReceiver {
                 && !"org.musu.next.magica.LAUNCH".equals(action)) {
             return;
         }
-        if (KsuCliKt.rootAvailable()) return;
-        try {
-            context.startService(new Intent(context, MagicaService.class));
-            Log.i(TAG, "MagicaService started from boot action: " + action);
-        } catch (Throwable e) {
-
-            Log.e(TAG, "Failed to start MagicaService from boot action: " + action, e);
-        }
+        // Determining the root state spawns `su`, which can block for as long as the grant prompt
+        // is on screen. A receiver has a few seconds and must never block its main thread on that,
+        // so the whole check runs on a worker thread via goAsync().
+        final var pending = goAsync();
+        new Thread(() -> {
+            try {
+                if (KsuCliKt.queryRootAvailable()) {
+                    return;
+                }
+                context.startService(new Intent(context, MagicaService.class));
+                Log.i(TAG, "MagicaService started from boot action: " + action);
+            } catch (Throwable e) {
+                Log.e(TAG, "Failed to start MagicaService from boot action: " + action, e);
+            } finally {
+                pending.finish();
+            }
+        }, "magica-boot-check").start();
     }
 }

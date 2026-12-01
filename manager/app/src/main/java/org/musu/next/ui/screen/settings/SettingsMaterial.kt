@@ -137,6 +137,7 @@ fun SettingPagerMaterial(
                                 stringResource(id = R.string.settings_ui_mode_miuix),
                                 stringResource(id = R.string.settings_ui_mode_material),
                                 stringResource(id = R.string.settings_ui_mode_life_design),
+                                stringResource(id = R.string.settings_ui_mode_coui),
                             ),
                             selectedIndex = UiMode.entries.indexOfFirst { it.value == uiState.uiMode }.coerceAtLeast(0),
                             onItemSelected = actions.onSetUiModeIndex

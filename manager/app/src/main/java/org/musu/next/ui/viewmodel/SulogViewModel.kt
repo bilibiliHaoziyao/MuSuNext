@@ -1,7 +1,9 @@
 package org.musu.next.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -44,6 +46,10 @@ data class SulogUiState(
 class SulogViewModel(
     private val repo: SettingsRepository = SettingsRepositoryImpl(),
 ) : ViewModel() {
+    private companion object {
+        const val TAG = "SulogViewModel"
+    }
+
     private val _uiState = MutableStateFlow(SulogUiState())
     val uiState: StateFlow<SulogUiState> = _uiState.asStateFlow()
     private val entriesFlow = MutableStateFlow<List<SulogEntry>>(emptyList())
@@ -128,10 +134,27 @@ class SulogViewModel(
         val preferredFilePath = _uiState.value.selectedFilePath
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            if (repo.setSulogEnabled(true)) {
-                repo.execKsudFeatureSave()
+            // Both repo calls go through the root shell; a throw here used to leave
+            // isLoading = true forever and take the process down with it.
+            val result = runCatching {
+                if (repo.setSulogEnabled(true)) {
+                    repo.execKsudFeatureSave()
+                }
             }
-            refresh(preferredFilePath)
+            result.onSuccess {
+                refresh(preferredFilePath)
+            }.onFailure { error ->
+                if (error is CancellationException) {
+                    throw error
+                }
+                Log.e(TAG, "failed to enable su log", error)
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Failed to enable su log",
+                    )
+                }
+            }
         }
     }
 

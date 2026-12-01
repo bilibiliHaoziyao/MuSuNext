@@ -157,5 +157,11 @@ fun AppProfileScreen(uid: Int) {
             actions = actions,
             snackBarHost = snackbarHost,
         )
+
+        UiMode.Coui -> AppProfileScreenCoui(
+            state = state,
+            actions = actions,
+            snackBarHost = snackbarHost,
+        )
     }
 }

@@ -23,6 +23,14 @@ fun AppProfileConfig(
             onProfileChange = onProfileChange
         )
 
+        UiMode.Coui -> AppProfileConfigCoui(
+            modifier = modifier,
+            fixedName = fixedName,
+            enabled = enabled,
+            profile = profile,
+            onProfileChange = onProfileChange
+        )
+
         UiMode.Miuix -> AppProfileConfigMiuix(
             modifier = modifier,
             fixedName = fixedName,
@@ -57,6 +65,13 @@ fun RootProfileConfig(
             onProfileChange = onProfileChange
         )
 
+        UiMode.Coui -> RootProfileConfigCoui(
+            modifier = modifier,
+            enabled = enabled,
+            profile = profile,
+            onProfileChange = onProfileChange
+        )
+
         UiMode.Miuix -> RootProfileConfigMiuix(
             modifier = modifier,
             fixedName = fixedName,
@@ -84,6 +99,13 @@ fun TemplateConfig(
 ) {
     when (LocalUiMode.current) {
         UiMode.Life -> TemplateConfigLife(
+            profile = profile,
+            onViewTemplate = onViewTemplate,
+            onManageTemplate = onManageTemplate,
+            onProfileChange = onProfileChange
+        )
+
+        UiMode.Coui -> TemplateConfigCoui(
             profile = profile,
             onViewTemplate = onViewTemplate,
             onManageTemplate = onManageTemplate,

@@ -5,6 +5,7 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.Parcelable
+import android.util.Log
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Adb
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -155,10 +157,22 @@ fun flashIt(
     }
 }
 
+/**
+ * Runs [flashIt] exactly once per flash session and reports the outcome through
+ * [onFlashingStatusChange].
+ *
+ * [flashingStatus] is threaded in on purpose: it (and [text]) are `rememberSaveable`, so after an
+ * activity recreation they come back as "FLASHING + non-empty text" while the coroutine that did
+ * the work is already dead. Keying the start on `text.isEmpty()` therefore used to leave the
+ * screen reporting "flashing" forever, which also kept the back button disabled. A restored
+ * non-empty text with a still-FLASHING status now means the session was interrupted, and that is
+ * reported as FAILED instead of being silently ignored or, worse, re-flashed.
+ */
 @Composable
 fun FlashEffect(
     flashIt: FlashIt,
     text: String,
+    flashingStatus: FlashingStatus,
     logContent: StringBuilder,
     onTextUpdate: (String) -> Unit,
     onShowRebootChange: (Boolean) -> Unit,
@@ -166,46 +180,79 @@ fun FlashEffect(
     enabled: Boolean = true
 ) {
     LaunchedEffect(enabled) {
-        if (!enabled || text.isNotEmpty()) {
+        if (!enabled) {
             return@LaunchedEffect
         }
+        // Already finished (covers the rotation case where a terminal status was restored).
+        if (flashingStatus != FlashingStatus.FLASHING) {
+            return@LaunchedEffect
+        }
+        // Restored output without a running job: the previous composition was torn down and its
+        // coroutine cancelled with it. Report a failure so the user gets the back button back.
+        if (text.isNotEmpty()) {
+            Log.w(TAG_FLASH, "flash session restored without a running job, reporting failure")
+            onFlashingStatusChange(FlashingStatus.FAILED)
+            return@LaunchedEffect
+        }
+
         var currentText = text
         val mainHandler = Handler(Looper.getMainLooper())
-        withContext(Dispatchers.IO) {
-            flashIt(flashIt, onStdout = {
-                val tempText = "$it\n"
-                if (tempText.startsWith("[H[J")) { // clear command
-                    currentText = tempText.substring(6)
-                } else {
-                    currentText += tempText
+        // Anything that is not an explicit success must end up FAILED, including whatever
+        // escapes flashIt() (SecurityException from openInputStream, IOException from
+        // createTempFile, a missing shell in withNewRootShell, ...). Leaving the status at
+        // FLASHING locks the user on this screen because back stays disabled.
+        var outcome = FlashingStatus.FAILED
+        try {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    flashIt(flashIt, onStdout = {
+                        val tempText = "$it\n"
+                        if (tempText.startsWith("\u001B[H\u001B[J")) { // clear command
+                            currentText = tempText.substring(6)
+                        } else {
+                            currentText += tempText
+                        }
+                        mainHandler.post {
+                            onTextUpdate(currentText)
+                        }
+                        logContent.append(it).append("\n")
+                    }, onStderr = {
+                        logContent.append(it).append("\n")
+                    })
+                }.getOrElse { e ->
+                    if (e is CancellationException) throw e
+                    Log.e(TAG_FLASH, "flashIt threw", e)
+                    val message = e.message ?: e.javaClass.simpleName
+                    logContent.append(message).append("\n")
+                    FlashResult(-1, message, false)
                 }
+            }
+
+            if (result.code != 0) {
+                currentText += "Error code: ${result.code}.\n ${result.err} Please save and check the log.\n"
                 mainHandler.post {
                     onTextUpdate(currentText)
                 }
-                logContent.append(it).append("\n")
-            }, onStderr = {
-                logContent.append(it).append("\n")
-            }).apply {
-                if (code != 0) {
-                    currentText += "Error code: $code.\n $err Please save and check the log.\n"
-                    mainHandler.post {
-                        onTextUpdate(currentText)
-                    }
-                }
-                if (showReboot) {
-                    currentText += "\n\n\n"
-                    mainHandler.post {
-                        onTextUpdate(currentText)
-                        onShowRebootChange(true)
-                    }
-                }
+            }
+            if (result.showReboot) {
+                currentText += "\n\n\n"
                 mainHandler.post {
-                    onFlashingStatusChange(if (code == 0) FlashingStatus.SUCCESS else FlashingStatus.FAILED)
+                    onTextUpdate(currentText)
+                    onShowRebootChange(true)
                 }
+            }
+            outcome = if (result.code == 0) FlashingStatus.SUCCESS else FlashingStatus.FAILED
+        } finally {
+            // Single exit point: the status is published exactly once and never stays FLASHING.
+            val finalStatus = outcome
+            mainHandler.post {
+                onFlashingStatusChange(finalStatus)
             }
         }
     }
 }
+
+private const val TAG_FLASH = "FlashEffect"
 
 fun saveLog(
     logContent: StringBuilder,
@@ -213,15 +260,30 @@ fun saveLog(
     showMessage: (String) -> Unit
 ): () -> Unit {
     return {
+        // Snapshot on the calling (main) thread: the builder is still being appended to from the
+        // flash IO thread, so it must not be read from a second thread later.
+        val content = logContent.toString()
         scope.launch {
-            val format = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
-            val date = format.format(Date())
-            val file = File(
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                "MuSuNext_install_log_${date}.log"
-            )
-            file.writeText(logContent.toString())
-            showMessage("Log saved to ${file.absolutePath}")
+            // Downloads/ is often unwritable without storage permission; the old code ran
+            // writeText on the main thread and let that IOException crash the app.
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    val format = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
+                    val date = format.format(Date())
+                    val file = File(
+                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                        "MuSuNext_install_log_${date}.log"
+                    )
+                    file.writeText(content)
+                    file.absolutePath
+                }
+            }
+            saved.onSuccess { path ->
+                showMessage("Log saved to $path")
+            }.onFailure { e ->
+                Log.e(TAG_FLASH, "failed to save flash log", e)
+                showMessage("Failed to save log: ${e.message ?: e.javaClass.simpleName}")
+            }
         }
     }
 }

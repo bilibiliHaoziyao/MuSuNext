@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -38,6 +39,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -63,10 +66,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.ui.component.bottombar.BottomBar
+import org.musu.next.ui.component.coui.CouiBottomBar
+import org.musu.next.ui.component.coui.CouiSideRail
 import org.musu.next.ui.component.life.LifeBottomBar
 import org.musu.next.ui.component.life.LifeSideRail
 import org.musu.next.ui.component.bottombar.MainPagerState
@@ -108,9 +114,11 @@ import org.musu.next.ui.theme.LocalEnableFloatingBottomBarBlur
 import org.musu.next.ui.theme.LocalEnableNavigationBadge
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
 import org.musu.next.ui.theme.LifeScaffold
+import org.musu.next.ui.theme.CouiScaffold
 import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.util.getSuperuserCount
 import org.musu.next.ui.util.install
+import org.musu.next.ui.util.queryRootAvailable
 import org.musu.next.ui.util.rememberBlurBackdrop
 import org.musu.next.ui.util.rememberContentReady
 import org.musu.next.ui.viewmodel.MainActivityViewModel
@@ -130,6 +138,8 @@ import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
 
+private const val TAG = "MainActivity"
+
 class MainActivity : ComponentActivity() {
 
     private val intentChannel = Channel<Intent>(capacity = Channel.BUFFERED)
@@ -148,7 +158,19 @@ class MainActivity : ComponentActivity() {
         }
 
         val isManager = Natives.isManager
-        if (isManager && Natives.kernelUAPIVersion == Natives.managerUAPIVersion) install()
+        val needsInstall = isManager && Natives.kernelUAPIVersion == Natives.managerUAPIVersion
+        // install() and the root probe both spawn `su`/ksud. They used to run synchronously in
+        // onCreate, so the splash screen stayed up for as long as the shell took to start (and
+        // ANR'd outright when the su grant prompt was waiting for the user). The splash screen is
+        // released by `contentReady`, which no longer depends on them.
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { queryRootAvailable() }
+                .onFailure { Log.e(TAG, "root probe failed", it) }
+            if (needsInstall) {
+                runCatching { install() }
+                    .onFailure { Log.e(TAG, "ksud install failed", it) }
+            }
+        }
 
         if (savedInstanceState == null) intent?.let { intentChannel.trySend(it) }
 
@@ -299,6 +321,7 @@ class MainActivity : ComponentActivity() {
                         UiMode.Miuix -> Scaffold { navDisplay() }
 
                         UiMode.Life -> LifeScaffold { navDisplay() }
+                        UiMode.Coui -> CouiScaffold { navDisplay() }
                     }
                     SideEffect { contentReady = true }
                 }
@@ -332,12 +355,22 @@ fun MainScreen(
         pagerState = pagerState,
         animatePageChanges = !useNavigationRail,
     )
-    val isFullFeatured = Natives.isFullFeatured()
+    // Natives.isFullFeatured() consults the root state; keeping the probe off the composition and
+    // out of every recomposition, then publishing it as state, is what makes the pager/badges
+    // settle correctly instead of re-running JNI + shell work on each frame.
+    val isFullFeatured by produceState(initialValue = false) {
+        value = withContext(Dispatchers.IO) {
+            if (Natives.isManager) queryRootAvailable()
+            Natives.isFullFeatured()
+        }
+    }
     val pagerMode = PagerInterceptionMode.entries.getOrElse(pagerInterceptionMode) {
         PagerInterceptionMode.Native
     }
     val interceptPagerGestures = pagerMode == PagerInterceptionMode.CrossAxisInterceptor
-    var userScrollEnabled by remember(isFullFeatured) { mutableStateOf(isFullFeatured) }
+    // Even without a full root install the user must be able to reach page 4 (Settings).
+    // Root-only sections stay gated inside their pages; do not gate the whole pager.
+    val userScrollEnabled = true
 
     val enableNavigationBadge = LocalEnableNavigationBadge.current
     val badgeEnabled = enableNavigationBadge && isFullFeatured
@@ -398,6 +431,7 @@ fun MainScreen(
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
         UiMode.Life -> LocalLifePalette.current.surface
+        UiMode.Coui -> org.musu.next.ui.theme.LocalCouiPalette.current.surface
     }
     val blurBackdrop = rememberBlurBackdrop(enableBlur)
 
@@ -507,6 +541,19 @@ fun MainScreen(
                         }
                     }
                 }
+
+                UiMode.Coui -> CouiScaffold {
+                    Row {
+                        CouiSideRail(navigationBadge)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .consumeWindowInsets(startInsets)
+                        ) {
+                            pagerContent(navBarBottomPadding)
+                        }
+                    }
+                }
             }
         } else {
             val bottomBar = @Composable {
@@ -533,6 +580,18 @@ fun MainScreen(
                     )
                 }
             }
+            val couiBottomBar = @Composable {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                ) {
+                    CouiBottomBar(
+                        navigationBadge = navigationBadge,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
 
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
@@ -547,6 +606,10 @@ fun MainScreen(
                 }
 
                 UiMode.Life -> LifeScaffold(bottomBar = lifeBottomBar) {
+                    pagerContent(0.dp)
+                }
+
+                UiMode.Coui -> CouiScaffold(bottomBar = couiBottomBar) {
                     pagerContent(0.dp)
                 }
             }

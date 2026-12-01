@@ -1,9 +1,11 @@
 package org.musu.next.ui.viewmodel
 
 import android.os.Build
+import android.util.Log
 import android.system.Os
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,21 +29,54 @@ import org.musu.next.ui.util.download
 import org.musu.next.ui.util.getSELinuxStatusRaw
 import org.musu.next.ui.util.module.LatestVersionInfo
 import org.musu.next.ui.util.resolveDeviceName
-import org.musu.next.ui.util.rootAvailable
+import org.musu.next.ui.util.queryRootAvailable
 
 class HomeViewModel(
     private val settingsRepo: SettingsRepository = SettingsRepositoryImpl()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(buildState())
+    private companion object {
+        const val TAG = "HomeViewModel"
+    }
+
+    // The initial value used to be `buildState()` straight in the constructor, which ran SELinux
+    // probes, `getprop` and the root shell on the main thread before the first frame. Start from a
+    // neutral state instead; [refresh] fills it in from an IO thread and the UI triggers it on the
+    // first composition.
+    private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     fun refresh() {
         viewModelScope.launch {
-            val baseState = withContext(Dispatchers.IO) { buildState() }
+            val baseState = runCatching { withContext(Dispatchers.IO) { buildState() } }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    Log.e(TAG, "failed to build home state", it)
+                    // Never leave the UI in "not probed" forever: the loading state would spin
+                    // indefinitely on a device where the probe always throws. Mark as probed and
+                    // hand the failure reason to the UI, which renders an explicit error card
+                    // instead of the (wrong) "unsupported" conclusion.
+                    _uiState.update { current ->
+                        if (current.isProbed) {
+                            current
+                        } else {
+                            current.copy(
+                                isProbed = true,
+                                probeError = it.message?.takeIf(String::isNotBlank)
+                                    ?: it.javaClass.simpleName,
+                            )
+                        }
+                    }
+                }
+                .getOrNull() ?: return@launch
             _uiState.update { baseState }
             if (baseState.checkUpdateEnabled) {
-                val latestVersionInfo = withContext(Dispatchers.IO) { checkNewVersion() }
+                val latestVersionInfo = runCatching { withContext(Dispatchers.IO) { checkNewVersion() } }
+                    .onFailure {
+                        if (it is CancellationException) throw it
+                        Log.w(TAG, "update check failed", it)
+                    }
+                    .getOrNull() ?: return@launch
                 _uiState.update { it.copy(latestVersionInfo = latestVersionInfo) }
             }
         }
@@ -75,6 +110,7 @@ class HomeViewModel(
         }
     }
 
+    /** Must only be called from a background thread: it probes the root state and the shell. */
     private fun buildState(): HomeUiState {
         val kernelVersion = getKernelVersion()
         val isManager = Natives.isManager
@@ -82,10 +118,11 @@ class HomeViewModel(
         val kernelUAPIVersion = if (isManager) Natives.kernelUAPIVersion else null
         val managerUAPIVersion = Natives.managerUAPIVersion
         val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
-        val isRootAvailable = rootAvailable()
+        val isRootAvailable = queryRootAvailable()
         val managerVersion = getManagerVersion(ksuApp)
 
         return HomeUiState(
+            isProbed = true,
             kernelVersion = kernelVersion,
             ksuVersion = ksuVersion,
             lkmMode = lkmMode,

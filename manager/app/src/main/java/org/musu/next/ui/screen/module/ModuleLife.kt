@@ -204,9 +204,8 @@ fun ModulePagerLife(
                 }
             } else {
                 val isSearching = uiState.searchStatus.searchText.isNotBlank()
-                val latestList = rememberUpdatedState(
-                    if (isSearching) uiState.searchResults else uiState.moduleList
-                )
+                val displayModules = if (isSearching) uiState.searchResults else uiState.moduleList
+                val latestList = rememberUpdatedState(displayModules)
                 val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
                 ScrollToTopOnChange(
                     if (isSearching) searchListState else listState,
@@ -215,14 +214,32 @@ fun ModulePagerLife(
                     refreshTick.intValue,
                     isBusy = { latestRefreshing.value },
                 ) { latestList.value }
-                ModuleListLife(
-                    bottomInnerPadding = bottomInnerPadding,
-                    listState = if (isSearching) searchListState else listState,
-                    displayModules = if (isSearching) uiState.searchResults else uiState.moduleList,
-                    updateInfoMap = uiState.updateInfo,
-                    actions = actions,
-                    onModuleAddShortcut = { module, type -> onModuleAddShortcut(module, type) },
-                )
+                // 读取失败（error 非空且列表为空）不是「没有模块」：渲染错误态 + 重试，不冒充空态。
+                if (uiState.error != null && uiState.moduleList.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = LifeSpace.gutter),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ModuleLoadErrorState(
+                            message = uiState.error,
+                            onRetry = {
+                                actions.onRefresh()
+                                refreshTick.intValue++
+                            },
+                        )
+                    }
+                } else {
+                    ModuleListLife(
+                        bottomInnerPadding = bottomInnerPadding,
+                        listState = if (isSearching) searchListState else listState,
+                        displayModules = displayModules,
+                        updateInfoMap = uiState.updateInfo,
+                        actions = actions,
+                        onModuleAddShortcut = { module, type -> onModuleAddShortcut(module, type) },
+                    )
+                }
             }
 
             if (uiState.installButtonVisible) {

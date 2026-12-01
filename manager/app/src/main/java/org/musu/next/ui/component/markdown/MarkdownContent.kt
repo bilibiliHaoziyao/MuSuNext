@@ -46,6 +46,8 @@ fun MarkdownContent(
         UiMode.Material -> MaterialTheme.colorScheme.surfaceContainerHigh
         UiMode.Miuix -> null
         UiMode.Life -> null
+        // COUI 走自绘 token，不借用 M3 tonal 容器（下方 loading 用 CouiIndeterminateBar）。
+        UiMode.Coui -> null
     }
     Box(
         modifier = Modifier
@@ -76,6 +78,10 @@ fun MarkdownContent(
                 when (LocalUiMode.current) {
                     UiMode.Life -> Box(modifier = Modifier.width(120.dp)) {
                         org.musu.next.ui.component.life.LifeIndeterminateBar()
+                    }
+
+                    UiMode.Coui -> Box(modifier = Modifier.width(120.dp)) {
+                        org.musu.next.ui.component.coui.CouiIndeterminateBar()
                     }
 
                     UiMode.Material -> LoadingIndicator()

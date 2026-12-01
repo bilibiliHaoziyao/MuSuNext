@@ -440,6 +440,24 @@ fun ModulePagerMaterial(
                 }
                 return@PullToRefreshBox
             }
+            // 读取失败（error 非空且列表为空）不是「没有模块」：渲染错误态 + 重试，不冒充空态。
+            if (uiState.error != null && uiState.moduleList.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    ModuleLoadErrorState(
+                        message = uiState.error,
+                        onRetry = {
+                            actions.onRefresh()
+                            refreshTick.intValue++
+                        },
+                    )
+                }
+                return@PullToRefreshBox
+            }
             val latestModuleList = rememberUpdatedState(uiState.moduleList)
             val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
             ScrollToTopOnChange(

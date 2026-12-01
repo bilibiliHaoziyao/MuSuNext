@@ -20,7 +20,9 @@ import org.musu.next.data.model.BuiltinComponentId
 import org.musu.next.data.model.BuiltinPendingReboot
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.RootRequiredHint
 import org.musu.next.ui.component.bottombar.BottomBarDestination
+import org.musu.next.ui.component.isKernelSuAvailable
 import org.musu.next.ui.component.rebootlistpopup.rememberRebootAction
 import org.musu.next.ui.navigation3.LocalNavigator
 import org.musu.next.ui.navigation3.Route
@@ -33,7 +35,17 @@ import org.musu.next.ui.viewmodel.MainActivityViewModel
 @Composable
 fun BuiltinScreen(componentId: String) {
     val id = BuiltinComponentId.fromWire(componentId) ?: return
+    val uiMode = LocalUiMode.current
     val navigator = LocalNavigator.current
+    // 未安装态：内建组件（MuZygisk / MuMount）是内核侧能力，没有内核时整页只给说明 + 安装入口。
+    if (!isKernelSuAvailable()) {
+        RootRequiredHint(
+            title = builtinTitleText(id),
+            onInstallClick = { navigator.push(Route.Install) },
+            onBack = dropUnlessResumed { navigator.pop() },
+        )
+        return
+    }
     val mainViewModel = viewModel<MainActivityViewModel>()
     val viewModel = viewModel<BuiltinViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,21 +82,32 @@ fun BuiltinScreen(componentId: String) {
         onOpenLink = uriHandler::openUri,
     )
 
-    when (LocalUiMode.current) {
+    when (uiMode) {
         UiMode.Life -> BuiltinScreenLife(component, actions)
         UiMode.Miuix -> BuiltinScreenMiuix(component, actions)
         UiMode.Material -> BuiltinScreenMaterial(component, actions)
+        UiMode.Coui -> BuiltinScreenCoui(component, actions)
     }
 
     if (showForceDialog) {
-        BuiltinForceDialog(
-            component = component,
-            onConfirm = {
-                showForceDialog = false
-                viewModel.setEnabled(id, true, force = true)
-            },
-            onDismiss = { showForceDialog = false },
-        )
+        val onConfirm = {
+            showForceDialog = false
+            viewModel.setEnabled(id, true, force = true)
+        }
+        val onDismiss = { showForceDialog = false }
+        if (uiMode == UiMode.Coui) {
+            BuiltinForceDialogCoui(
+                component = component,
+                onConfirm = onConfirm,
+                onDismiss = onDismiss,
+            )
+        } else {
+            BuiltinForceDialog(
+                component = component,
+                onConfirm = onConfirm,
+                onDismiss = onDismiss,
+            )
+        }
     }
 }
 

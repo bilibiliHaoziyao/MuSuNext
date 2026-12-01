@@ -48,6 +48,12 @@ sealed interface ModuleEffect {
 data class ModuleUiState(
     val isRefreshing: Boolean = false,
     val hasLoaded: Boolean = false,
+    /**
+     * 上一次读取模块列表的失败原因（模块列表读取失败时非空）。
+     * 「读不到」与「没有模块」是两件事：modules 为空但 error 非空时必须渲染错误态 + 重试，
+     * 不能让用户以为自己的模块全丢了。
+     */
+    val error: String? = null,
     val modules: List<Module> = emptyList(),
     val moduleList: List<Module> = emptyList(),
     val updateInfo: Map<String, ModuleUpdateInfo> = emptyMap(),

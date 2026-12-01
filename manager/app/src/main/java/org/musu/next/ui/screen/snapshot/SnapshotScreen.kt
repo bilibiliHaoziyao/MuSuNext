@@ -10,7 +10,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.RootRequiredHint
+import org.musu.next.ui.component.isKernelSuAvailable
 import org.musu.next.ui.navigation3.LocalNavigator
+import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.viewmodel.SnapshotViewModel
 
 data class SnapshotActions(
@@ -25,6 +28,15 @@ data class SnapshotActions(
 @Composable
 fun SnapshotScreen() {
     val navigator = LocalNavigator.current
+    // 未安装态：快照要读写内核的模块/配置目录，没有内核时整页只给说明 + 安装入口。
+    if (!isKernelSuAvailable()) {
+        RootRequiredHint(
+            title = stringResource(R.string.snapshot_title),
+            onInstallClick = { navigator.push(Route.Install) },
+            onBack = dropUnlessResumed { navigator.pop() },
+        )
+        return
+    }
     val viewModel = viewModel<SnapshotViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -45,6 +57,7 @@ fun SnapshotScreen() {
         UiMode.Life -> SnapshotScreenLife(uiState, actions)
         UiMode.Material -> SnapshotScreenMaterial(uiState, actions)
         UiMode.Miuix -> SnapshotScreenMiuix(uiState, actions)
+        UiMode.Coui -> SnapshotScreenCoui(uiState, actions)
     }
 }
 

@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.musu.next.BuildConfig
 import org.musu.next.R
+import org.musu.next.ui.component.coui.CouiSendLogSheet
 import org.musu.next.ui.component.dialog.rememberLoadingDialog
 import org.musu.next.ui.util.getBugreportFile
 import java.time.LocalDateTime
@@ -68,7 +69,12 @@ fun SendLogBottomSheet(
             snackbarHostState = snackbarHostState,
         )
 
-        else -> SendLogBottomSheetImpl(onDismiss, snackbarHostState)
+        org.musu.next.ui.UiMode.Coui -> CouiSendLogSheet(
+            onDismiss = onDismiss,
+            snackbarHostState = snackbarHostState,
+        )
+
+        org.musu.next.ui.UiMode.Miuix, org.musu.next.ui.UiMode.Material -> SendLogBottomSheetImpl(onDismiss, snackbarHostState)
     }
 }
 

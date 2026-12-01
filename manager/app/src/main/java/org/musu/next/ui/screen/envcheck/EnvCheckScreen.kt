@@ -33,6 +33,7 @@ fun EnvCheckScreen() {
         UiMode.Life -> EnvCheckScreenLife(uiState, actions)
         UiMode.Material -> EnvCheckScreenMaterial(uiState, actions)
         UiMode.Miuix -> EnvCheckScreenMiuix(uiState, actions)
+        UiMode.Coui -> EnvCheckScreenCoui(uiState, actions)
     }
 }
 

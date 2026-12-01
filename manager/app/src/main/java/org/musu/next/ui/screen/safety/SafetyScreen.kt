@@ -13,6 +13,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.RootRequiredHint
+import org.musu.next.ui.component.isKernelSuAvailable
 import org.musu.next.ui.navigation3.LocalNavigator
 import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.screen.envcheck.EnvCheckUiState
@@ -81,11 +83,21 @@ fun SafetyPager(
     bottomInnerPadding: Dp,
     isCurrentPage: Boolean = true,
 ) {
+    val navigator = LocalNavigator.current
+    // 未安装态：审计与 EnvCheck 都需要内核，整页只给「为什么空」+ 安装入口。
+    // 不跑 sulog/env 读取 —— 否则会渲染出「审计未开启」「暂无审计记录」，暗示审计真的跑过。
+    if (!isKernelSuAvailable()) {
+        RootRequiredHint(
+            title = stringResource(R.string.safety),
+            onInstallClick = { navigator.push(Route.Install) },
+        )
+        return
+    }
+
     val sulogViewModel = viewModel<SulogViewModel>()
     val sulogState by sulogViewModel.uiState.collectAsStateWithLifecycle()
     val envViewModel = viewModel<EnvCheckViewModel>()
     val envState by envViewModel.uiState.collectAsStateWithLifecycle()
-    val navigator = LocalNavigator.current
     val uiMode = LocalUiMode.current
     val latestIsCurrentPage by rememberUpdatedState(isCurrentPage)
 
@@ -108,6 +120,12 @@ fun SafetyPager(
     )
 
     when (uiMode) {
+        UiMode.Coui -> SafetyEntryCoui(
+            auditStatus = auditStatus,
+            envStatus = envStatus,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
         UiMode.Life -> SafetyEntryLife(
             auditStatus = auditStatus,
             envStatus = envStatus,
@@ -153,6 +171,7 @@ fun SafetyAuditScreen() {
         UiMode.Life -> SafetyAuditLife(uiState, actions)
         UiMode.Material -> SafetyAuditMaterial(uiState, actions)
         UiMode.Miuix -> SafetyAuditMiuix(uiState, actions)
+        UiMode.Coui -> SafetyAuditCoui(uiState, actions)
     }
 }
 

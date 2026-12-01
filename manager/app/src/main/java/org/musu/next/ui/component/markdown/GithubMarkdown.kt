@@ -32,6 +32,7 @@ import org.musu.next.data.registry.RegistryUrls
 import org.musu.next.ksuApp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.theme.LocalCouiPalette
 import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.theme.isInDarkTheme
 import org.musu.next.ui.util.adjustLightnessArgb
@@ -523,6 +524,17 @@ private fun getMarkdownColors(containerColor: androidx.compose.ui.graphics.Color
             val palette = LocalLifePalette.current
             MarkdownColors(
                 bgCode = cssColorFromArgb(palette.surfaceAlt.toArgb()),
+                bgRowAlt = cssColorFromArgb(palette.surface.toArgb()),
+                fgDefault = cssColorFromArgb(palette.text.toArgb()),
+                fgLink = cssColorFromArgb(palette.accent.toArgb())
+            )
+        }
+
+        UiMode.Coui -> {
+            // COUI：码块用 bar 底成组、正文 90% 灰阶、链接用派生动作蓝（小字 5:1+）。
+            val palette = LocalCouiPalette.current
+            MarkdownColors(
+                bgCode = cssColorFromArgb(palette.bar.toArgb()),
                 bgRowAlt = cssColorFromArgb(palette.surface.toArgb()),
                 fgDefault = cssColorFromArgb(palette.text.toArgb()),
                 fgLink = cssColorFromArgb(palette.accent.toArgb())

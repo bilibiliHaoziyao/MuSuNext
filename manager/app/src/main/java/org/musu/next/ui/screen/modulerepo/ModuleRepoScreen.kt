@@ -102,6 +102,7 @@ fun ModuleRepoScreen() {
         UiMode.Life -> ModuleRepoScreenLife(state, actions)
         UiMode.Miuix -> ModuleRepoScreenMiuix(state, actions)
         UiMode.Material -> ModuleRepoScreenMaterial(state, actions)
+        UiMode.Coui -> ModuleRepoScreenCoui(state, actions)
     }
 }
 
@@ -162,6 +163,7 @@ fun ModuleRepoDetailScreen(module: RepoModuleArg) {
         UiMode.Life -> ModuleRepoDetailScreenLife(state, actions)
         UiMode.Miuix -> ModuleRepoDetailScreenMiuix(state, actions)
         UiMode.Material -> ModuleRepoDetailScreenMaterial(state, actions)
+        UiMode.Coui -> ModuleRepoDetailScreenCoui(state, actions)
     }
 }
 

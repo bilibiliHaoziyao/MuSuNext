@@ -7,6 +7,10 @@
     <string name="home_working_version">バージョン: %s</string>
     <string name="home_unsupported">非対応</string>
     <string name="home_unsupported_reason">MuSu Next は現在 GKI カーネルのみをサポートしています。ただし、GKI デバイス向けにイメージにパッチを適用することは可能です。</string>
+    <string name="home_probing">状態を確認中</string>
+    <string name="home_probing_summary">しばらくお待ちください</string>
+    <string name="home_probe_failed">端末の状態を取得できません</string>
+    <string name="home_probe_failed_summary">ホーム画面を開き直して再試行してください</string>
     <string name="home_kernel">カーネル</string>
     <string name="home_manager_version">アプリのバージョン</string>
     <string name="home_fingerprint">Fingerprint</string>
@@ -19,6 +23,11 @@
     <string name="module_failed_to_enable">モジュールの有効化に失敗しました: %s</string>
     <string name="module_failed_to_disable">モジュールの無効化に失敗しました: %s</string>
     <string name="module_empty">モジュールがインストールされていません</string>
+    <string name="module_load_failed">モジュールの読み込みに失敗しました</string>
+    <string name="module_load_failed_detail">モジュール一覧を読み込めませんでした: %1$s</string>
+    <string name="root_required_title">KernelSU が必要です</string>
+    <string name="root_required_desc">この端末には利用可能な KernelSU カーネルが検出されませんでした。インストールすると、ここでモジュール・権限・監査を管理できます。</string>
+    <string name="root_required_action">インストール方法を見る</string>
     <string name="module">モジュール</string>
     <string name="uninstall">アンインストール</string>
     <string name="module_install">インストール</string>
@@ -173,6 +182,8 @@
     <string name="settings_ui_mode_material">Material</string>
     <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
     <string name="settings_ui_mode_life_design_summary">Miuix や Material とは独立したビジュアルスタイルです。</string>
+    <string name="settings_ui_mode_coui">COUI（Beta）</string>
+    <string name="settings_ui_mode_coui_summary">ColorOS 17 スタイル。他の UI スタイルとは独立しています。</string>
     <string name="settings_key_color">キーカラー</string>
     <string name="settings_key_color_default">デフォルト</string>
     <string name="color_blue">ブルー</string>
@@ -358,4 +369,7 @@
     <string name="snapshot_settings_group">バックアップと復元</string>
     <string name="snapshot_settings_entry">スナップショットのバックアップと復元</string>
     <string name="snapshot_settings_entry_summary">設定のスナップショットを作成、または既存のものを復元</string>
+    <string name="install_partition_unknown">この端末のパーティション構成を判別できませんでした。誤ったパーティションへの書き込みを避けるため、インストールは無効化されています。</string>
+    <string name="settings_load_failed">一部の設定を読み込めませんでした: %1$s</string>
+    <string name="action_back">戻る</string>
 </resources>

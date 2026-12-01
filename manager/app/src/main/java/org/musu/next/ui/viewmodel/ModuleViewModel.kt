@@ -127,8 +127,12 @@ class ModuleViewModel(
 
     fun refreshEnvironmentState() {
         viewModelScope.launch {
-            val magiskInstalled = withContext(Dispatchers.IO) { hasMagisk() }
-            val isSafeMode = Natives.isSafeMode
+            // hasMagisk() runs `which magisk` through a global-mount root shell; a failed or
+            // missing shell must not take the module page down with it.
+            val magiskInstalled = runCatching { withContext(Dispatchers.IO) { hasMagisk() } }
+                .onFailure { Log.e(TAG, "failed to check magisk", it) }
+                .getOrDefault(false)
+            val isSafeMode = runCatching { Natives.isSafeMode }.getOrDefault(false)
             _uiState.update {
                 it.copy(
                     magiskInstalled = magiskInstalled,
@@ -239,15 +243,19 @@ class ModuleViewModel(
     }
 
     suspend fun loadModuleList(resort: Boolean = true) {
-        val parsedModules = withContext(Dispatchers.IO) {
+        val (parsedModules, loadError) = withContext(Dispatchers.IO) {
             // A running built-in component blocks some modules (§6.4); their switch must be grey,
             // never clickable-but-ineffective.
             val builtin = builtinRepo.list().getOrNull()
             val blockedByZygisk = builtin?.blockedModuleIds.orEmpty()
             val blockedByMetamodule = builtin?.blockedMetamoduleIds.orEmpty()
 
-            repo.getModules().getOrElse {
+            var error: String? = null
+            val modules = repo.getModules().getOrElse {
                 Log.e(TAG, "fetchModuleList: ", it)
+                // 「读不到」不等于「没有装」：异常被吞成空列表会让有 KernelSU 但 ksud 异常的设备
+                // 显示「暂无模块」，用户会以为自己模块全丢了。把原因带到 UI 上渲染错误态。
+                error = it.message ?: it.javaClass.simpleName
                 emptyList()
             }.map { module ->
                 module.copy(
@@ -258,12 +266,14 @@ class ModuleViewModel(
                     }
                 )
             }
+            modules to error
         }
 
         withContext(Dispatchers.Main) {
             _uiState.update {
                 it.copy(
                     modules = parsedModules,
+                    error = loadError,
                 )
             }
             // Trigger recalculation of moduleList

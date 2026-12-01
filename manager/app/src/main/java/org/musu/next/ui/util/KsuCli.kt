@@ -53,9 +53,21 @@ data class FlashResult(val code: Int, val err: String, val showReboot: Boolean) 
     constructor(result: Shell.Result) : this(result, result.isSuccess)
 }
 
+/**
+ * Both shells used to be plain fields of the `object`, so the very first touch of [KsuCli] — from
+ * any thread, the main thread included — synchronously spawned two `su` processes. On a device
+ * where KernelSU is installed but not yet authorised, `su` blocks on the grant prompt, which means
+ * an ANR. `by lazy` keeps the initialiser free of subprocesses; callers that must not block pass
+ * through [ensureShell] or run on [Dispatchers.IO].
+ */
 object KsuCli {
-    val SHELL: Shell = createRootShell()
-    val GLOBAL_MNT_SHELL: Shell = createRootShell(true)
+    val SHELL: Shell by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { createRootShell() }
+    val GLOBAL_MNT_SHELL: Shell by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { createRootShell(true) }
+}
+
+/** Builds the root shell off the calling thread, so a slow `su` prompt cannot block the caller. */
+suspend fun ensureShell(globalMnt: Boolean = false): Shell = withContext(Dispatchers.IO) {
+    if (globalMnt) KsuCli.GLOBAL_MNT_SHELL else KsuCli.SHELL
 }
 
 fun getRootShell(globalMnt: Boolean = false): Shell {
@@ -412,15 +424,36 @@ fun installBoot(
 ): FlashResult {
     val resolver = ksuApp.contentResolver
 
-    val bootFile = bootUri?.let { uri ->
-        with(resolver.openInputStream(uri)) {
-            val bootFile = File(ksuApp.cacheDir, "boot.img")
-            bootFile.outputStream().use { output ->
-                this?.copyTo(output)
-            }
-
-            bootFile
+    // A null stream used to be skipped silently by `this?.copyTo(output)`, leaving a 0-byte
+    // boot.img that was still handed to ksud via `-b`: the user believed their own image was
+    // being flashed while an empty file was. Every failure path now aborts before ksud runs.
+    var bootFile: File? = null
+    if (bootUri != null) {
+        val target = File(ksuApp.cacheDir, "boot.img")
+        val input = runCatching { resolver.openInputStream(bootUri) }
+            .onFailure { Log.e(TAG, "open boot image failed: $bootUri", it) }
+            .getOrNull()
+        if (input == null) {
+            val message = "Cannot read the selected image"
+            onStderr("! $message")
+            return FlashResult(-1, message, false)
         }
+        try {
+            input.use { source -> target.outputStream().use { output -> source.copyTo(output) } }
+        } catch (e: IOException) {
+            Log.e(TAG, "copy boot image failed: $bootUri", e)
+            target.delete()
+            val message = "Failed to read the selected image: ${e.message ?: e.javaClass.simpleName}"
+            onStderr("! $message")
+            return FlashResult(-1, message, false)
+        }
+        if (target.length() <= 0L) {
+            target.delete()
+            val message = "The selected image is empty"
+            onStderr("! $message")
+            return FlashResult(-1, message, false)
+        }
+        bootFile = target
     }
 
     var cmd = "boot-patch"
@@ -454,18 +487,23 @@ fun installBoot(
         cmd += " --partition $part"
     }
 
-    val result = flashWithIO("${getKsuDaemonPath()} $cmd", onStdout, onStderr)
-    Log.i("MuSu Next", "install boot result: ${result.isSuccess}")
+    try {
+        val result = flashWithIO("${getKsuDaemonPath()} $cmd", onStdout, onStderr)
+        Log.i("MuSu Next", "install boot result: ${result.isSuccess}")
 
-    bootFile?.delete()
-    lkmFile?.delete()
-
-    // if boot uri is empty, it is direct install, when success, we should show reboot button
-    val showReboot = bootUri == null && result.isSuccess // we create a temporary val here, to avoid calc showReboot double
-    if (showReboot) { // because we decide do not update ksud when startActivity
-        install() // install ksud here
+        // if boot uri is empty, it is direct install, when success, we should show reboot button
+        val showReboot = bootUri == null && result.isSuccess // we create a temporary val here, to avoid calc showReboot double
+        if (showReboot) { // because we decide do not update ksud when startActivity
+            // A failure here must not turn a successful patch into a reported failure.
+            runCatching { install() }
+                .onFailure { Log.e(TAG, "post-flash ksud install failed", it) }
+        }
+        return FlashResult(result, showReboot)
+    } finally {
+        // Temp copies must go away on every path, including the ones that throw.
+        bootFile?.delete()
+        lkmFile?.delete()
     }
-    return FlashResult(result, showReboot)
 }
 
 fun downloadBoot(
@@ -608,9 +646,34 @@ fun reboot(reason: String = "") {
     ShellUtils.fastCmd(shell, "/system/bin/svc power reboot $reason || /system/bin/reboot $reason")
 }
 
-fun rootAvailable(): Boolean {
-    val shell = getRootShell()
-    return shell.isRoot
+/**
+ * Cached root state. [rootAvailable] is called from composition (through
+ * `Natives.isFullFeatured()`), so it must never spawn a shell: the first `su` of the process can
+ * block on the grant prompt. The cache is filled by [queryRootAvailable] from an IO thread.
+ */
+@Volatile
+private var cachedRootAvailable: Boolean = false
+
+/** True once [queryRootAvailable] has actually asked the shell, i.e. the cache is meaningful. */
+@Volatile
+private var rootStateProbed: Boolean = false
+
+fun rootAvailable(): Boolean = cachedRootAvailable
+
+/** Whether [rootAvailable] has been filled yet (false on a cold start until the warm-up runs). */
+fun isRootStateProbed(): Boolean = rootStateProbed
+
+/**
+ * Reads the real root state and refreshes the cache. The first call spawns a root shell and can
+ * block on the `su` prompt, so this must **not** run on the main thread.
+ */
+fun queryRootAvailable(): Boolean {
+    val root = runCatching { getRootShell().isRoot }
+        .onFailure { Log.e(TAG, "failed to query root state", it) }
+        .getOrDefault(false)
+    cachedRootAvailable = root
+    rootStateProbed = true
+    return root
 }
 
 suspend fun getCurrentKmi(): String = withContext(Dispatchers.IO) {
@@ -663,30 +726,59 @@ suspend fun getSupportedKmis(): List<String> = withContext(Dispatchers.IO) {
     (if (reported.isEmpty()) BUNDLED_KMIS else reported).sortedBy { kmiSortKey(it) }
 }
 
-suspend fun isAbDevice(): Boolean = withContext(Dispatchers.IO) {
+/**
+ * `null` means the partition scheme could not be determined (no root shell, ksud missing, empty
+ * output). Callers must treat that as "unknown" and refuse to flash: `"".toBoolean()` is false,
+ * which silently classified every A/B device as non-A/B and could write the wrong slot.
+ */
+suspend fun isAbDevice(): Boolean? = withContext(Dispatchers.IO) {
     val shell = getRootShell()
+    if (!shell.isRoot) return@withContext null
     val cmd = "boot-info is-ab-device"
-    ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd").trim().toBoolean()
+    val raw = runCatching { ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd") }
+        .onFailure { Log.w(TAG, "is-ab-device failed", it) }
+        .getOrNull()
+        ?.trim()
+        .orEmpty()
+    when {
+        raw.isEmpty() -> null
+        raw.equals("true", ignoreCase = true) -> true
+        raw.equals("false", ignoreCase = true) -> false
+        else -> {
+            Log.w(TAG, "is-ab-device returned an unexpected value: $raw")
+            null
+        }
+    }
 }
 
-suspend fun getDefaultPartition(): String = withContext(Dispatchers.IO) {
+/** `null` when ksud answered nothing — callers must abort instead of passing `--partition ""`. */
+suspend fun getDefaultPartition(): String? = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     if (shell.isRoot) {
         val cmd = "boot-info default-partition"
-        ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd").trim()
+        runCatching { ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd") }
+            .onFailure { Log.w(TAG, "default-partition failed", it) }
+            .getOrNull()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
     } else {
         if (!Os.uname().release.contains("android12-")) "init_boot" else "boot"
     }
 }
 
-suspend fun getSlotSuffix(ota: Boolean): String = withContext(Dispatchers.IO) {
+/** `null` when ksud answered nothing — callers must abort instead of flashing an empty slot. */
+suspend fun getSlotSuffix(ota: Boolean): String? = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val cmd = if (ota) {
         "boot-info slot-suffix --ota"
     } else {
         "boot-info slot-suffix"
     }
-    ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd").trim()
+    runCatching { ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd") }
+        .onFailure { Log.w(TAG, "slot-suffix failed", it) }
+        .getOrNull()
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
 }
 
 suspend fun getAvailablePartitions(): List<String> = withContext(Dispatchers.IO) {

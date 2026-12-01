@@ -71,5 +71,6 @@ fun SettingPager(
         UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
         UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
         UiMode.Life -> SettingPagerLife(uiState, actions, bottomInnerPadding)
+        UiMode.Coui -> SettingPagerCoui(uiState, actions, bottomInnerPadding)
     }
 }

@@ -34,6 +34,7 @@ import org.musu.next.ui.navigation3.LocalNavigator
 import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.screen.executemoduleaction.ActionResultKind
 import org.musu.next.ui.screen.executemoduleaction.ActionResultNotice
+import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenCoui
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenActions
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenLife
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreenMaterial
@@ -120,6 +121,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
             UiMode.Life -> ExecuteModuleActionScreenLife(outputState, outputActions, snackbarHost)
             UiMode.Miuix -> ExecuteModuleActionScreenMiuix(outputState, outputActions)
             UiMode.Material -> ExecuteModuleActionScreenMaterial(outputState, outputActions, snackbarHost)
+            UiMode.Coui -> ExecuteModuleActionScreenCoui(outputState, outputActions, snackbarHost)
         }
         return
     }
@@ -145,6 +147,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
         UiMode.Life -> ScriptRunScreenLife(state, actions)
         UiMode.Miuix -> ScriptRunScreenMiuix(state, actions)
         UiMode.Material -> ScriptRunScreenMaterial(state, actions)
+        UiMode.Coui -> ScriptRunScreenCoui(state, actions)
     }
 }
 

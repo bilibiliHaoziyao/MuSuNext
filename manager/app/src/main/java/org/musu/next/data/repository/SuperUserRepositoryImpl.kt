@@ -15,6 +15,7 @@ import com.topjohnwu.superuser.ipc.RootService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.musu.next.IKsuInterface
 import org.musu.next.Natives
 import org.musu.next.data.model.AppInfo
@@ -23,12 +24,17 @@ import org.musu.next.data.model.WEBVIEW_ZYGOTE_UID
 import org.musu.next.ksuApp
 import org.musu.next.ui.KsuService
 import org.musu.next.ui.util.KsuCli
+import org.musu.next.ui.util.ensureShell
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 class SuperUserRepositoryImpl : SuperUserRepository {
 
     companion object {
         private const val TAG = "SuperUserRepository"
+
+        /** The binder handshake is local IPC; anything slower than this is a broken service. */
+        private const val CONNECT_TIMEOUT_MS = 8_000L
     }
 
     override suspend fun getAppList(): Result<Pair<List<AppInfo>, List<Int>>> = withContext(Dispatchers.IO) {
@@ -127,41 +133,63 @@ class SuperUserRepositoryImpl : SuperUserRepository {
         }
     }
 
-    private suspend inline fun connectKsuService(
-        crossinline onDisconnect: () -> Unit = {}
-    ): Pair<IBinder, ServiceConnection> = withContext(Dispatchers.Main) {
-        suspendCancellableCoroutine { cont ->
-            val connection = object : ServiceConnection {
-                override fun onServiceDisconnected(name: ComponentName?) {
-                    onDisconnect()
-                }
+    private suspend fun connectKsuService(
+        onDisconnect: () -> Unit = {}
+    ): Pair<IBinder, ServiceConnection> {
+        // Resolve (and on first use build) the shell on IO: `su` can block for as long as the
+        // grant prompt is on screen, while the bind itself has to happen on the main thread.
+        val shell = ensureShell()
+        return withContext(Dispatchers.Main) {
+            // A service that never reports back used to suspend this coroutine forever. That kept
+            // SuperUserViewModel inside its refresh mutex, so `isRefreshing` stayed true and both
+            // the superuser page and MainActivity's `uiState.first { it.hasLoaded }` hung with it.
+            val connected = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
+                suspendCancellableCoroutine<Pair<IBinder, ServiceConnection>> { cont ->
+                    val connection = object : ServiceConnection {
+                        override fun onServiceDisconnected(name: ComponentName?) {
+                            onDisconnect()
+                        }
 
-                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                    if (cont.isActive) {
-                        cont.resume(binder as IBinder to this)
+                        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                            if (!cont.isActive) {
+                                return
+                            }
+                            if (binder == null) {
+                                // `binder` is nullable by contract. Casting it threw an NPE
+                                // inside a framework callback, i.e. a crash with no recovery.
+                                cont.resumeWithException(
+                                    IllegalStateException("KsuService connected without a binder")
+                                )
+                            } else {
+                                cont.resume(binder to this)
+                            }
+                        }
                     }
+
+                    cont.invokeOnCancellation {
+                        if (Looper.myLooper() == Looper.getMainLooper()) {
+                            RootService.unbind(connection)
+                        } else {
+                            Handler(Looper.getMainLooper()).post {
+                                RootService.unbind(connection)
+                            }
+                        }
+                    }
+
+                    val intent = Intent(ksuApp, KsuService::class.java)
+
+                    val task = RootService.bindOrTask(
+                        intent,
+                        Shell.EXECUTOR,
+                        connection,
+                    )
+                    task?.let { shell.execTask(it) }
                 }
             }
 
-            cont.invokeOnCancellation {
-                if (Looper.myLooper() == Looper.getMainLooper()) {
-                    RootService.unbind(connection)
-                } else {
-                    Handler(Looper.getMainLooper()).post {
-                        RootService.unbind(connection)
-                    }
-                }
-            }
-
-            val intent = Intent(ksuApp, KsuService::class.java)
-
-            val task = RootService.bindOrTask(
-                intent,
-                Shell.EXECUTOR,
-                connection,
+            connected ?: throw IllegalStateException(
+                "Timed out after ${CONNECT_TIMEOUT_MS}ms connecting to KsuService"
             )
-            val shell = KsuCli.SHELL
-            task?.let { shell.execTask(it) }
         }
     }
 }

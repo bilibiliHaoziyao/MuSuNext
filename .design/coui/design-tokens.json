@@ -1,0 +1,534 @@
+{
+  "$schema": "coui-design-tokens-v1",
+  "name": "COUI",
+  "version": "0.0.14",
+  "mode": "Operate",
+  "description": "MuSu Next 第四种界面风格：ColorOS 17 蓝 #0080FF + 大圆角卡片组（Card 24dp 身份）+ 层次化标签灰阶。方案乙自绘，不引入真实 COUI 依赖库。唯一颜色数据源。",
+  "source": {
+    "spec": "docs/specs/coui-design.md §3（官方 token §3.1 原值逐项采信）",
+    "officialColors": "https://suqi8.github.io/coui/zh_CN/guide/colors",
+    "officialTheme": "https://suqi8.github.io/coui/zh_CN/guide/theme",
+    "structureReference": ".design/life-design/DESIGN.md",
+    "adoptedValues": "§3.1 的 13 个 token 全部逐字采信官方值，未改；派生可达层单独放 derivedA11y，不冒充官方"
+  },
+  "knobs": {
+    "variance": 3,
+    "motion": 3,
+    "density": 6
+  },
+  "official": {
+    "_note": "官方原值（§3.1），逐字采信勿编造。前端不得改写这些值；如小字场景不达标，走 derivedA11y。",
+    "light": {
+      "primary": {
+        "value": "#0080FF",
+        "source": "spec §3 / guide/colors"
+      },
+      "onPrimary": {
+        "value": "#FFFFFF",
+        "source": "spec §3 / guide/colors"
+      },
+      "pageBg": {
+        "value": "#F0F1F2",
+        "source": "spec §3 · backgroundWithCard"
+      },
+      "surface": {
+        "value": "#FFFFFF",
+        "source": "spec §3 / guide/theme"
+      },
+      "bar": {
+        "value": "#FAFAFA",
+        "source": "spec §3 / guide/theme"
+      },
+      "labelPrimary": {
+        "value": "#E6000000",
+        "source": "spec §3 · ≈90% 黑"
+      },
+      "labelSecondary": {
+        "value": "#8A000000",
+        "source": "spec §3 · ≈54% 黑"
+      },
+      "labelTertiary": {
+        "value": "#42000000",
+        "source": "spec §3 · ≈26% 黑"
+      },
+      "success": {
+        "value": "#00BD13",
+        "source": "spec §3 / guide/colors"
+      },
+      "error": {
+        "value": "#DB382C",
+        "source": "spec §3 / guide/colors"
+      },
+      "divider": {
+        "value": "#1F000000",
+        "source": "spec §3"
+      },
+      "cardPressed": {
+        "value": "#E6E6E6",
+        "source": "spec §3"
+      },
+      "focus": {
+        "value": "#1F0080FF",
+        "source": "spec §3"
+      }
+    },
+    "dark": {
+      "primary": {
+        "value": "#1A8CFF",
+        "source": "spec §3 / guide/colors"
+      },
+      "onPrimary": {
+        "value": "#FFFFFF",
+        "source": "spec §3 / guide/colors"
+      },
+      "pageBg": {
+        "value": "#000000",
+        "source": "spec §3 · backgroundWithCard"
+      },
+      "surface": {
+        "value": "#1E1E1E",
+        "source": "spec §3 / guide/theme"
+      },
+      "bar": {
+        "value": "#1E1E1E",
+        "source": "spec §3 / guide/theme"
+      },
+      "labelPrimary": {
+        "value": "#E6FFFFFF",
+        "source": "spec §3 · ≈90% 白"
+      },
+      "labelSecondary": {
+        "value": "#8AFFFFFF",
+        "source": "spec §3 · ≈54% 白"
+      },
+      "labelTertiary": {
+        "value": "#4DFFFFFF",
+        "source": "spec §3 · ≈30% 白"
+      },
+      "success": {
+        "value": "#24B232",
+        "source": "spec §3 / guide/colors"
+      },
+      "error": {
+        "value": "#FF6C61",
+        "source": "spec §3 / guide/colors"
+      },
+      "divider": {
+        "value": "#33FFFFFF",
+        "source": "spec §3"
+      },
+      "cardPressed": {
+        "value": "#33FFFFFF",
+        "source": "spec §3"
+      },
+      "focus": {
+        "value": "#331A8CFF",
+        "source": "spec §3"
+      }
+    }
+  },
+  "light": {
+    "_note": "可达性生效值：bg/surface/bar/primary/onPrimary/success/error/cardPressed/focus 为官方原值；text/textMuted/textTertiary/divider 为官方 ARGB 的合成显示色；accent/muted 走 derivedA11y。",
+    "background": "#F0F1F2",
+    "surface": "#FFFFFF",
+    "bar": "#FAFAFA",
+    "divider": "#D3D4D5",
+    "dividerOnSurface": "#E0E0E0",
+    "text": "#181818",
+    "textOnSurface": "#191919",
+    "textMuted": "#6E6F6F",
+    "textMutedOnSurface": "#757575",
+    "textTertiary": "#B2B3B3",
+    "primary": "#0080FF",
+    "onPrimary": "#FFFFFF",
+    "accent": "#0066CC",
+    "onAccent": "#FFFFFF",
+    "success": "#00BD13",
+    "successText": "#007F0D",
+    "error": "#DB382C",
+    "errorText": "#C22E24",
+    "info": "#0066CC",
+    "warning": "#8A5300",
+    "cardPressed": "#E6E6E6",
+    "focus": "#D3E3F4",
+    "focusOnSurface": "#E0F0FF"
+  },
+  "dark": {
+    "_note": "可达性生效值：bg/surface/bar/primary/onPrimary/success/error 为官方原值；text/textMuted/textTertiary/divider/cardPressed/focus 为官方 ARGB 的合成显示色。",
+    "background": "#000000",
+    "surface": "#1E1E1E",
+    "bar": "#1E1E1E",
+    "divider": "#333333",
+    "dividerOnSurface": "#4B4B4B",
+    "text": "#E6E6E6",
+    "textOnSurface": "#E9E9E9",
+    "textMuted": "#8A8A8A",
+    "textMutedOnSurface": "#989898",
+    "textTertiary": "#4D4D4D",
+    "primary": "#1A8CFF",
+    "onPrimary": "#FFFFFF",
+    "accent": "#1A8CFF",
+    "onAccent": "#0A0A0A",
+    "success": "#24B232",
+    "successText": "#24B232",
+    "error": "#FF6C61",
+    "errorText": "#FF6C61",
+    "info": "#1A8CFF",
+    "warning": "#FFD08A",
+    "cardPressed": "#333333",
+    "focus": "#051C33",
+    "focusOnSurface": "#1D344B"
+  },
+  "semanticTint": {
+    "_note": "§3.3 语义四件套：官方仅给 success/error 填充色，info/warning/tint 底为派生并实测；文字一律深一档，≥4.5:1。",
+    "light": {
+      "alpha": 0.1,
+      "infoBg": "#E6F2FF",
+      "infoText": "#0066CC",
+      "infoTint": "#0080FF",
+      "contrast": "4.69:1",
+      "warningBg": "#FEF6E9",
+      "warningText": "#8A5300",
+      "warningTint": "#F5A623",
+      "dangerBg": "#FBEBEA",
+      "dangerText": "#B42A20",
+      "dangerTint": "#DB382C",
+      "successBg": "#E6F8E7",
+      "successText": "#007F0D",
+      "successTint": "#00BD13"
+    },
+    "dark": {
+      "alpha": 0.12,
+      "infoBg": "#1E2B39",
+      "infoText": "#7CC0FF",
+      "infoTint": "#1A8CFF",
+      "contrast": "7.84:1",
+      "warningBg": "#39301E",
+      "warningText": "#FFD08A",
+      "warningTint": "#FFB020",
+      "dangerBg": "#392726",
+      "dangerText": "#FF9A92",
+      "dangerTint": "#FF6C61",
+      "successBg": "#1F3020",
+      "successText": "#6FD879",
+      "successTint": "#24B232"
+    }
+  },
+  "derivedA11y": {
+    "_note": "派生可达层，非官方值。每条给出官方值、派生值、实测对比度与理由（DESIGN.md §3.5）。官方值不改，小字场景按此表选色。",
+    "light": {
+      "actionBlueFill": {
+        "value": "#0066CC",
+        "from": "#0080FF",
+        "reason": "白字 on 官方蓝仅 3.80:1；派生后白字 5.57:1",
+        "whiteText": "5.57:1",
+        "textOnPageBg": "4.92:1"
+      },
+      "secondaryTextOnBg": {
+        "value": "#6B6C6C",
+        "from": "#8A000000",
+        "reason": "官方 54% 黑叠底 4.46:1 临界；派生 4.66:1",
+        "onPageBg": "4.66:1"
+      },
+      "errorText": {
+        "value": "#C22E24",
+        "from": "#DB382C",
+        "reason": "官方红作文字 on 底 4.02:1；派生 5.01:1",
+        "onPageBg": "5.01:1"
+      },
+      "successText": {
+        "value": "#007F0D",
+        "from": "#00BD13",
+        "reason": "官方绿作文字 on 底 2.24:1；派生 4.59:1",
+        "onPageBg": "4.59:1"
+      }
+    },
+    "dark": {
+      "onPrimaryForSmallText": {
+        "value": "#0A0A0A",
+        "from": "#FFFFFF",
+        "reason": "白字 on #1A8CFF 仅 3.37:1；深底近黑字 5.88:1",
+        "onPrimary": "5.88:1"
+      }
+    },
+    "tertiaryUsageRule": "官方 labelTertiary（浅 1.86:1 / 深 2.48:1）严禁承载正文，仅限占位/禁用/不可逆完成态，且必须附图标或文字第二信号；需要被读到的三级信息升为 labelSecondary。"
+  },
+  "spacing": {
+    "unit": "dp",
+    "scale": [
+      4,
+      8,
+      12,
+      16,
+      24
+    ],
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "cardHorizontalPadding": 16,
+    "pageGutter": 16,
+    "listItemHorizontalPadding": 24,
+    "gutter": [
+      8,
+      12
+    ],
+    "touchTarget": 48,
+    "containerMaxWidthTablet": 600,
+    "source": "spec §3：卡片横向16 / 页面默认24 / gutter8·12 / 卡片特殊内距16 / 列表特殊内距24"
+  },
+  "fontSize": {
+    "unit": "sp",
+    "scale": [
+      12,
+      14,
+      16,
+      20,
+      28
+    ],
+    "caption": 12,
+    "body": 14,
+    "content": 16,
+    "title": 20,
+    "display": 28
+  },
+  "fontWeight": {
+    "scale": [
+      400,
+      500
+    ],
+    "regular": 400,
+    "medium": 500,
+    "forbidden": [
+      600,
+      700
+    ],
+    "reason": "ui-judgment §3 + 本团红线：功能界面靠字号和色深做层级，不用 600/700"
+  },
+  "typography": {
+    "fontFamily": "system sans (FontFamily.Default / PingFang SC / Noto Sans SC / Microsoft YaHei)",
+    "fontFamilyCount": 1,
+    "monoFont": null,
+    "lineHeight": {
+      "caption": 1.4,
+      "body": 1.6,
+      "content": 1.6,
+      "title": 1.3,
+      "display": 1.3
+    },
+    "letterSpacing": {
+      "cjk": 0,
+      "latinCaps": "0.08em"
+    }
+  },
+  "radius": {
+    "unit": "dp",
+    "scale": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "r4": 4,
+    "r8": 8,
+    "r12": 12,
+    "r16": 16,
+    "r20": 20,
+    "r24": 24,
+    "identity": "r24",
+    "identityReason": "spec §3：Card 默认 24dp（COUI 身份）",
+    "usage": {
+      "micro": "r4",
+      "tag": "r8",
+      "switchTrack": "r8",
+      "smallPanel": "r12",
+      "buttonCompact": "r16",
+      "button": "r20",
+      "card": "r24",
+      "cardListGroup": "r24",
+      "dialog": "r24"
+    },
+    "officialExtraAvailableButUnused": [
+      28,
+      32,
+      72
+    ],
+    "forbidden": "full-capsule for containers (only switch thumb / status dot are circles)"
+  },
+  "components": {
+    "topBar": {
+      "height": 56,
+      "background": "{colors.surface}",
+      "text": "{colors.ink}",
+      "titleSize": "title",
+      "radius": 0,
+      "divider": false
+    },
+    "card": {
+      "background": "{colors.surface}",
+      "text": "{colors.ink}",
+      "radius": "r24",
+      "padding": 16,
+      "gap": 12,
+      "border": false,
+      "shadow": false
+    },
+    "cardListGroup": {
+      "background": "{colors.bg}",
+      "text": "{colors.ink}",
+      "radius": "r24",
+      "divider": "1dp divider",
+      "groupTitleSize": "body"
+    },
+    "listItem": {
+      "background": "{colors.surface}",
+      "text": "{colors.ink}",
+      "minHeight": 56,
+      "paddingVertical": 12,
+      "paddingHorizontal": 24,
+      "pressed": "cardPressed",
+      "focus": "focus"
+    },
+    "switch": {
+      "trackSize": "40x22",
+      "trackOff": "{colors.outline}",
+      "trackOn": "{colors.primary}",
+      "thumb": 18,
+      "touchTarget": 48
+    },
+    "button": {
+      "height": 44,
+      "radius": "r20",
+      "radiusCompact": "r16",
+      "textSize": "body",
+      "fill": "{colors.accent}",
+      "text": "{colors.on-accent}",
+      "destructiveFill": "{colors.error}",
+      "reason": "小字不用官方 #0080FF（白字3.80:1），用派生 #0066CC（5.57:1）"
+    },
+    "bottomBar": {
+      "height": 56,
+      "background": "{colors.bar}",
+      "selected": "{colors.primary}",
+      "indicatorHeight": 2,
+      "divider": "1dp divider",
+      "maxItems": 5,
+      "touchTarget": 48
+    },
+    "tag": {
+      "radius": "r8",
+      "height": 20,
+      "paddingHorizontal": 8,
+      "textSize": "caption",
+      "background": "semanticTint bg",
+      "text": "semanticTint text"
+    },
+    "dialog": {
+      "radius": "r24",
+      "background": "{colors.surface}",
+      "text": "{colors.ink}",
+      "titleSize": "title",
+      "bodySize": "content",
+      "buttonRadius": "r20"
+    },
+    "scaffold": {
+      "background": "{colors.bg}",
+      "topBarHeight": 56,
+      "bottomBarHeight": 56,
+      "contentGutter": 16,
+      "sharedAcross19Pages": true
+    }
+  },
+  "motion": {
+    "press": {
+      "overlay": "cardPressed",
+      "inMs": 100,
+      "outMs": 80,
+      "property": "alpha"
+    },
+    "focus": {
+      "overlay": "focus",
+      "width": 2,
+      "offset": 2,
+      "trigger": "keyboard"
+    },
+    "hover": {
+      "overlay": "primary @6%",
+      "inMs": 120,
+      "trigger": "pointer only",
+      "derived": true
+    },
+    "priority": "press > focus > hover (never stacked)",
+    "curve": {
+      "name": "ColorOS Ease",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "compose": "CubicBezierEasing(0.2f, 0f, 0f, 1f)",
+      "derived": true,
+      "reason": "设计侧对 ColorOS 平滑减速观感的选择，非官方数值声明"
+    },
+    "durationMs": {
+      "instant": 100,
+      "confirm": 150,
+      "enter": 200,
+      "exit": 200
+    },
+    "exitCurve": "LinearOutSlowIn",
+    "forbidden": [
+      "overshoot",
+      "rotation",
+      "scale-bounce",
+      "blur-flicker",
+      "stagger-all-cards"
+    ],
+    "reducedMotion": "MotionDurationScale = 0f"
+  },
+  "elevation": {
+    "policy": "flat surfaces: no shadow, no outline on cards; depth via bg->surface lightness gap; only dialog/scrim uses overlay",
+    "dividerWidth": 1,
+    "focusRingWidth": 2,
+    "focusRingOffset": 2
+  },
+  "states5": [
+    "Loading",
+    "Empty",
+    "Error",
+    "Populated",
+    "Edge"
+  ],
+  "contrastVerified": {
+    "light": {
+      "textOnBackground": "15.70:1",
+      "textOnSurface": "17.58:1",
+      "mutedOnBackground": "4.46:1 (临界→派生 #6B6C6C 4.66:1)",
+      "mutedOnSurface": "4.61:1",
+      "tertiaryOnBackground": "1.86:1 (仅非关键/禁用)",
+      "whiteOnOfficialPrimary": "3.80:1 (仅≥3:1场景)",
+      "whiteOnDerivedAccent": "5.57:1",
+      "errorTextOnBackground": "4.02:1 (→派生 #C22E24 5.01:1)",
+      "successTextOnBackground": "2.24:1 (→派生 #007F0D 4.59:1)"
+    },
+    "dark": {
+      "textOnBackground": "16.83:1",
+      "textOnSurface": "13.73:1",
+      "mutedOnBackground": "6.08:1",
+      "mutedOnSurface": "5.78:1",
+      "tertiaryOnBackground": "2.48:1 (仅非关键/禁用)",
+      "whiteOnOfficialPrimary": "3.37:1 (仅≥3:1场景)",
+      "nearBlackOnOfficialPrimary": "5.88:1",
+      "successOnSurface": "5.95:1",
+      "errorOnSurface": "6.01:1"
+    },
+    "method": "WCAG 相对亮度公式；ARGB alpha 按合成后显示色实测；见 DESIGN.md §3.4"
+  },
+  "p0Guard": {
+    "emojiAsIcon": false,
+    "purplePinkGradient": false,
+    "placeholderCopy": false,
+    "bareHexInComponentProse": false,
+    "iconLibrary": "Compose Icons.* Outlined，统一 16/20/24dp，全项目不混用",
+    "note": "主题色族由用户选择的 seed 决定（Blue/Green/Red/Orange/Yellow，Spec §3）；COUI 自身 chrome 恒为官方蓝，不产生紫粉渐变"
+  }
+}

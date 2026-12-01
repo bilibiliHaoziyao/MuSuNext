@@ -71,19 +71,20 @@ internal fun UpdateSection(uiState: SettingsUiState, actions: SettingsScreenActi
     }
 }
 
-/** UI mode selector + theme entry. The three-mode selector mirrors the SegmentedDropdownItem logic. */
+/** UI mode selector + theme entry. The four-mode selector mirrors the SegmentedDropdownItem logic. */
 @Composable
 internal fun AppearanceSection(uiState: SettingsUiState, actions: SettingsScreenActions) {
     val items = listOf(
         stringResource(R.string.settings_ui_mode_miuix),
         stringResource(R.string.settings_ui_mode_material),
         stringResource(R.string.settings_ui_mode_life_design),
+        stringResource(R.string.settings_ui_mode_coui),
     )
     val selectedIndex = UiMode.entries.indexOfFirst { it.value == uiState.uiMode }.coerceAtLeast(0)
-    val currentSummary = if (selectedIndex == UiMode.Life.ordinal) {
-        stringResource(R.string.settings_ui_mode_life_design_summary)
-    } else {
-        stringResource(R.string.settings_ui_mode_summary)
+    val currentSummary = when (UiMode.entries.getOrNull(selectedIndex)) {
+        UiMode.Life -> stringResource(R.string.settings_ui_mode_life_design_summary)
+        UiMode.Coui -> stringResource(R.string.settings_ui_mode_coui_summary)
+        else -> stringResource(R.string.settings_ui_mode_summary)
     }
 
     LifeModeSelector(

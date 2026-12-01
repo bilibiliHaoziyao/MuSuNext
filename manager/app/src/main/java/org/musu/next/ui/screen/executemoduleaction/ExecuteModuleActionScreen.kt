@@ -80,5 +80,6 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean = false) {
         UiMode.Life -> ExecuteModuleActionScreenLife(state, actions, snackbarHost)
         UiMode.Miuix -> ExecuteModuleActionScreenMiuix(state, actions)
         UiMode.Material -> ExecuteModuleActionScreenMaterial(state, actions, snackbarHost)
+        UiMode.Coui -> ExecuteModuleActionScreenCoui(state, actions, snackbarHost)
     }
 }

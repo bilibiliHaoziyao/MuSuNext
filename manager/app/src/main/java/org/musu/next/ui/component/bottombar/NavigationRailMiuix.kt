@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.data.repository.SettingsRepositoryImpl
 import org.musu.next.ui.LocalMainPagerState
@@ -20,9 +19,6 @@ fun NavigationRailMiuix(
     navigationBadge: NavigationBadgeState,
     modifier: Modifier = Modifier,
 ) {
-    val fullFeatured = Natives.isFullFeatured()
-    if (!fullFeatured) return
-
     val mainState = LocalMainPagerState.current
 
     val items = BottomBarDestination.entries.map { destination ->

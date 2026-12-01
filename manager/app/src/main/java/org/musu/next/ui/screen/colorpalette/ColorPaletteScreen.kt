@@ -66,5 +66,6 @@ fun ColorPaletteScreen() {
         UiMode.Life -> ColorPaletteScreenLife(state, actions)
         UiMode.Miuix -> ColorPaletteScreenMiuix(state, actions)
         UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
+        UiMode.Coui -> ColorPaletteScreenCoui(state, actions)
     }
 }

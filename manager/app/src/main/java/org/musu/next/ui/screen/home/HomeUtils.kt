@@ -12,12 +12,12 @@ data class ManagerVersion(
 
 @Immutable
 data class SystemInfo(
-    val kernelVersion: String,
-    val managerVersion: String,
-    val deviceModel: String,
-    val fingerprint: String,
-    val selinuxStatus: String,
-    val seccompStatus: Int
+    val kernelVersion: String = "",
+    val managerVersion: String = "",
+    val deviceModel: String = "",
+    val fingerprint: String = "",
+    val selinuxStatus: String = "",
+    val seccompStatus: Int = -1,
 )
 
 fun getManagerVersion(context: Context): ManagerVersion {

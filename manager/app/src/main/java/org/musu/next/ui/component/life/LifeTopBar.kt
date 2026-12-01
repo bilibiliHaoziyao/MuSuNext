@@ -4,11 +4,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +28,9 @@ import org.musu.next.ui.theme.LocalLifePalette
 /**
  * Life 顶栏（DESIGN.md §6.1）：高度 56dp、背景 surface、底部 1dp outline 发丝线、
  * 标题 title 20sp/600 左对齐、点击盒 48dp。无折叠、无大标题动画。
+ *
+ * 状态栏：内容经 windowInsetsPadding 下移，发丝线仍画在内容区底边，
+ * 保证边缘到边缘模式下标题不压时钟/挖孔。总高 = 状态栏 + 56dp。
  *
  * @param title 标题文案。
  * @param navigationIcon 返回/导航矢量图标（Icons.*），为 null 时不显示。
@@ -42,7 +50,8 @@ fun LifeTopBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
+            .heightIn(min = 56.dp)
             .drawBehind {
                 drawLine(
                     color = palette.outline,

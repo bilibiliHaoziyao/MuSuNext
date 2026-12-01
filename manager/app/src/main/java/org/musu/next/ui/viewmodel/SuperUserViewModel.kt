@@ -363,27 +363,33 @@ class SuperUserViewModel(
         refreshMutex.withLock {
             _uiState.update { it.copy(isRefreshing = true, error = null) }
 
-            loadApps(useCache = false, repo = repo).onSuccess { (newApps, ids) ->
-                val (cachedGroups, grouped) = withContext(Dispatchers.IO) {
-                    val cached = buildCachedGroups(newApps)
-                    val umountByUid = cached.associate { it.uid to it.shouldUmount }
-                    cached to buildGroups(filterApps(newApps)) { umountByUid[it] ?: Natives.uidShouldUmount(it) }
-                }
+            try {
+                loadApps(useCache = false, repo = repo).onSuccess { (newApps, ids) ->
+                    val (cachedGroups, grouped) = withContext(Dispatchers.IO) {
+                        val cached = buildCachedGroups(newApps)
+                        val umountByUid = cached.associate { it.uid to it.shouldUmount }
+                        cached to buildGroups(filterApps(newApps)) { umountByUid[it] ?: Natives.uidShouldUmount(it) }
+                    }
 
-                updateCachedGroupedApps(cachedGroups)
-                updateVisibleApps(grouped)
-                _uiState.update { it.copy(userIds = ids, isRefreshing = false, hasLoaded = true) }
-            }.onFailure { e ->
-                _uiState.update {
-                    it.copy(
-                        isRefreshing = false,
-                        hasLoaded = true,
-                        error = e
-                    )
+                    updateCachedGroupedApps(cachedGroups)
+                    updateVisibleApps(grouped)
+                    _uiState.update { it.copy(userIds = ids, isRefreshing = false, hasLoaded = true) }
+                }.onFailure { e ->
+                    _uiState.update {
+                        it.copy(
+                            isRefreshing = false,
+                            hasLoaded = true,
+                            error = e
+                        )
+                    }
                 }
+            } finally {
+                // Whatever escapes (cancellation while holding the lock, an unexpected throw
+                // inside a repo call) must not leave the page spinning forever or hang the
+                // `uiState.first { it.hasLoaded }` waiters. Idempotent on the normal paths.
+                _uiState.update { it.copy(isRefreshing = false, hasLoaded = true) }
+                isNeedRefresh = false
             }
-
-            isNeedRefresh = false
         }
     }
 
@@ -416,6 +422,12 @@ class SuperUserViewModel(
 
                 updateVisibleApps(grouped, resort = resort)
                 _uiState.update { it.copy(isRefreshing = false) }
+                isNeedRefresh = false
+            }.onFailure { e ->
+                // Previously only the success path reset isRefreshing, so a failed profile
+                // refresh left the page spinning until it was recreated.
+                Log.e(TAG, "refresh profiles failed", e)
+                _uiState.update { it.copy(isRefreshing = false, error = e) }
                 isNeedRefresh = false
             }
         }

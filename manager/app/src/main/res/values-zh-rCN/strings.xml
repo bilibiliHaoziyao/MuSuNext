@@ -20,6 +20,10 @@
     <string name="home_lkm_custom">自定义</string>
     <string name="home_unsupported">不支持</string>
     <string name="home_unsupported_reason">MuSu Next 现在只支持 GKI 内核，但是你可以为 GKI 设备补丁镜像</string>
+    <string name="home_probing">正在读取状态</string>
+    <string name="home_probing_summary">请稍候</string>
+    <string name="home_probe_failed">无法读取设备状态</string>
+    <string name="home_probe_failed_summary">请重新进入首页再试一次</string>
     <string name="home_device_model">设备型号</string>
     <string name="home_kernel">内核版本</string>
     <string name="home_manager_version">管理器版本</string>
@@ -39,6 +43,11 @@
     <string name="module_failed_to_enable">无法启用模块：%s</string>
     <string name="module_failed_to_disable">无法禁用模块：%s</string>
     <string name="module_empty">没有安装模块</string>
+    <string name="module_load_failed">模块列表读取失败</string>
+    <string name="module_load_failed_detail">读不到模块列表：%1$s</string>
+    <string name="root_required_title">需要安装 KernelSU</string>
+    <string name="root_required_desc">当前未检测到可用的 KernelSU 内核，安装后可在此管理模块、授权与审计。</string>
+    <string name="root_required_action">了解如何安装</string>
     <string name="module">模块</string>
     <string name="module_sort_action_first">可执行优先</string>
     <string name="module_sort_enabled_first">已启用优先</string>
@@ -174,6 +183,7 @@
     <string name="home_pr_build_warning">当前为 PR 调试构建，请勿在生产环境中使用！</string>
     <string name="home_pr_kernel_warning">当前内核包含 PR 签名支持，这不是一个生产内核！</string>
     <string name="action">执行</string>
+    <string name="action_back">返回</string>
     <string name="open">打开</string>
     <string name="close">关闭</string>
     <string name="external_link_open_failed">无法打开链接</string>
@@ -243,6 +253,8 @@
     <string name="settings_ui_mode_material">Material</string>
     <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
     <string name="settings_ui_mode_life_design_summary">独立于 Miuix 和 Material 的视觉风格</string>
+    <string name="settings_ui_mode_coui">COUI（Beta）</string>
+    <string name="settings_ui_mode_coui_summary">ColorOS 17 风格，独立于其他界面风格</string>
     <string name="settings_page_scale">界面缩放</string>
     <string name="settings_page_scale_summary">调整全局显示比例</string>
     <string name="settings_module_description_max_lines">模块描述最大行数</string>
@@ -524,4 +536,6 @@
     <string name="snapshot_settings_group">备份与恢复</string>
     <string name="snapshot_settings_entry">快照备份与恢复</string>
     <string name="snapshot_settings_entry_summary">创建配置快照，或恢复已有快照</string>
+    <string name="install_partition_unknown">无法识别设备分区方案，为避免写错分区，已禁用安装入口。</string>
+    <string name="settings_load_failed">部分设置读取失败：%1$s</string>
 </resources>

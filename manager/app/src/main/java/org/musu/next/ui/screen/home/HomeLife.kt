@@ -24,6 +24,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
@@ -145,18 +147,29 @@ private fun StatusCard(state: HomeUiState, actions: HomeActions) {
     val palette = LocalLifePalette.current
     val ksuActive = state.ksuVersion != null
     val notInstalled = !ksuActive && state.kernelVersion.isGKI()
+    // First frames: nothing probed yet, so no verdict may be rendered. Same for a probe that
+    // threw — "couldn't read" is not "unsupported". Neither card is clickable.
+    val probing = !state.isProbed
+    val probeFailed = !probing && state.probeError != null
+    val actionable = !probing && !probeFailed
 
     val statusIcon = when {
+        probing -> Icons.Outlined.HourglassEmpty
+        probeFailed -> Icons.Outlined.ErrorOutline
         ksuActive -> Icons.Rounded.CheckCircle
         notInstalled -> Icons.Rounded.Warning
         else -> Icons.Rounded.Block
     }
     val statusTitle = when {
+        probing -> stringResource(R.string.home_probing)
+        probeFailed -> stringResource(R.string.home_probe_failed)
         ksuActive -> stringResource(R.string.home_working)
         notInstalled -> stringResource(R.string.home_not_installed)
         else -> stringResource(R.string.home_unsupported)
     }
     val statusSummary = when {
+        probing -> stringResource(R.string.home_probing_summary)
+        probeFailed -> stringResource(R.string.home_probe_failed_summary)
         ksuActive -> stringResource(R.string.home_working_version, "${state.ksuVersion}-${state.kernelUAPIVersion}")
         notInstalled -> stringResource(R.string.home_click_to_install)
         else -> stringResource(R.string.home_unsupported_reason)
@@ -170,10 +183,15 @@ private fun StatusCard(state: HomeUiState, actions: HomeActions) {
     } else {
         ""
     }
-    val statusTone = if (ksuActive) palette.success else palette.danger
+    val statusTone = when {
+        probing -> palette.textMuted
+        probeFailed -> palette.danger
+        ksuActive -> palette.success
+        else -> palette.danger
+    }
 
     LifeCard(
-        onClick = if (!state.isLateLoadMode) actions.onInstallClick else null,
+        onClick = if (actionable && !state.isLateLoadMode) actions.onInstallClick else null,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LifeIcon(statusIcon, statusTitle, statusTone, Modifier.size(24.dp))

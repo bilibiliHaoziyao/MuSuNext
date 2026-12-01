@@ -143,5 +143,10 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
             state = uiState,
             actions = actions,
         )
+
+        UiMode.Coui -> TemplateEditorScreenCoui(
+            state = uiState,
+            actions = actions,
+        )
     }
 }

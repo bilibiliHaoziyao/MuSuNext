@@ -122,6 +122,11 @@ fun MuSuNextTheme(
             appSettings = appSettings,
             content = content
         )
+
+        UiMode.Coui -> CouiMuSuNextTheme(
+            appSettings = appSettings,
+            content = content
+        )
     }
 }
 
