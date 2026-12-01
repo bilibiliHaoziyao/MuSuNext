@@ -9,7 +9,7 @@ All notable changes to MuSu Next will be documented in this file.
   三级标签灰阶，全量 19 页覆盖（含对话框、底部导航、WebUI），与 Miuix / Material / Life Design
   同级独立。COUI 由 Compose Foundation 自绘，不引入第三方组件库，配色全部走 `CouiTokens` 单一来源；
   切换风格不改写主题模式，四套风格互切不会丢 ColorMode 状态
-- 新增「即使未安装 KernelSU 也能进入设置页」：界面风格切换、主题、语言、关于、发送日志等
+- 新增「即使未安装 MuSu Next 也能进入设置页」：界面风格切换、主题、语言、关于、发送日志等
   无需 root 的选项在未安装态照常可用；需要 root 的分区（模板、内置组件、快照、高级）隐藏，
   不显示假状态、不伪造成功回执
 - 五个需要内核的页面（超级用户、安全审计、快照、Sulog、内置组件）在未安装时显示「未安装 MuSu Next」
