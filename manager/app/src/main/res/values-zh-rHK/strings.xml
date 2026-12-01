@@ -41,8 +41,8 @@
     <string name="module_empty">未安裝模組</string>
     <string name="module_load_failed">模組清單讀取失敗</string>
     <string name="module_load_failed_detail">讀不到模組清單：%1$s</string>
-    <string name="root_required_title">需要安裝 KernelSU</string>
-    <string name="root_required_desc">目前未偵測到可用的 KernelSU 核心，安裝後可在此管理模組、授權與稽核。</string>
+    <string name="root_required_title">未安裝 MuSu Next</string>
+    <string name="root_required_desc">目前未偵測到可用的 MuSu Next 核心，安裝後可在此管理模組、授權與稽核。</string>
     <string name="root_required_action">了解如何安裝</string>
     <string name="module">模組</string>
     <string name="module_install_prompt_with_name">將安裝以下模組：%1$s</string>

@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.musu.next.Natives
 import org.musu.next.R
+import org.musu.next.ui.component.ScreenSurface
 import org.musu.next.ui.component.bottombar.BottomBar
 import org.musu.next.ui.component.coui.CouiBottomBar
 import org.musu.next.ui.component.coui.CouiSideRail
@@ -270,46 +271,52 @@ class MainActivity : ComponentActivity() {
                                     else -> navigator.pop()
                                 }
                             }) {
-                            entry<Route.Main>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
-                            entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
-                            entry<Route.Sulog>(swipeDismiss = swipeDismiss) { SulogScreen() }
-                            entry<Route.SafetyAudit>(swipeDismiss = swipeDismiss) { SafetyAuditScreen() }
-                            entry<Route.EnvCheck>(swipeDismiss = swipeDismiss) { EnvCheckScreen() }
-                            entry<Route.Snapshot>(swipeDismiss = swipeDismiss) { SnapshotScreen() }
-                            entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
-                            entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { AppProfileTemplateScreen() }
-                            entry<Route.Builtin>(swipeDismiss = swipeDismiss) { key -> BuiltinScreen(key.id) }
-                            entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> TemplateEditorScreen(key.template, key.readOnly) }
-                            entry<Route.AppProfile>(swipeDismiss = swipeDismiss) { key -> AppProfileScreen(key.uid) }
-                            entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss) { ModuleRepoScreen() }
-                            entry<Route.ModuleRepoDetail>(swipeDismiss = swipeDismiss) { key -> ModuleRepoDetailScreen(key.module) }
-                            entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen() }
+                            entry<Route.Main>(swipeDismiss = swipeDismiss) { ScreenSurface { mainScreenEntry() } }
+                            entry<Route.About>(swipeDismiss = swipeDismiss) { ScreenSurface { AboutScreen() } }
+                            entry<Route.Sulog>(swipeDismiss = swipeDismiss) { ScreenSurface { SulogScreen() } }
+                            entry<Route.SafetyAudit>(swipeDismiss = swipeDismiss) { ScreenSurface { SafetyAuditScreen() } }
+                            entry<Route.EnvCheck>(swipeDismiss = swipeDismiss) { ScreenSurface { EnvCheckScreen() } }
+                            entry<Route.Snapshot>(swipeDismiss = swipeDismiss) { ScreenSurface { SnapshotScreen() } }
+                            entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ScreenSurface { ColorPaletteScreen() } }
+                            entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { ScreenSurface { AppProfileTemplateScreen() } }
+                            entry<Route.Builtin>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { BuiltinScreen(key.id) } }
+                            entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { TemplateEditorScreen(key.template, key.readOnly) } }
+                            entry<Route.AppProfile>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { AppProfileScreen(key.uid) } }
+                            entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss) { ScreenSurface { ModuleRepoScreen() } }
+                            entry<Route.ModuleRepoDetail>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { ModuleRepoDetailScreen(key.module) } }
+                            entry<Route.Install>(swipeDismiss = swipeDismiss) { ScreenSurface { InstallScreen() } }
                             entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None) { key ->
-                                FlashScreen(
-                                    key.flashIt,
-                                    onBackEnabledChange = { enabled ->
-                                        if (navigator.current() == key) flashBackEnabled = enabled
-                                    },
-                                )
+                                ScreenSurface {
+                                    FlashScreen(
+                                        key.flashIt,
+                                        onBackEnabledChange = { enabled ->
+                                            if (navigator.current() == key) flashBackEnabled = enabled
+                                        },
+                                    )
+                                }
                             }
                             entry<Route.ExecuteModuleAction>(swipeDismiss = swipeDismiss) { key ->
-                                ExecuteModuleActionScreen(
-                                    key.moduleId,
-                                    key.fromShortcut
-                                )
+                                ScreenSurface {
+                                    ExecuteModuleActionScreen(
+                                        key.moduleId,
+                                        key.fromShortcut
+                                    )
+                                }
                             }
                             entry<Route.ScriptRun>(swipeDismiss = scriptRunSwipeDismiss) { key ->
-                                ScriptRunScreen(
-                                    key.arg,
-                                    onBackEnabledChange = { enabled ->
-                                        if (navigator.current() == key) scriptRunBackEnabled = enabled
-                                    },
-                                )
+                                ScreenSurface {
+                                    ScriptRunScreen(
+                                        key.arg,
+                                        onBackEnabledChange = { enabled ->
+                                            if (navigator.current() == key) scriptRunBackEnabled = enabled
+                                        },
+                                    )
+                                }
                             }
-                            entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
-                            entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
-                            entry<Route.Module>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
-                            entry<Route.Settings>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
+                            entry<Route.Home>(swipeDismiss = swipeDismiss) { ScreenSurface { mainScreenEntry() } }
+                            entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { ScreenSurface { mainScreenEntry() } }
+                            entry<Route.Module>(swipeDismiss = swipeDismiss) { ScreenSurface { mainScreenEntry() } }
+                            entry<Route.Settings>(swipeDismiss = swipeDismiss) { ScreenSurface { mainScreenEntry() } }
                         }
                     }
 

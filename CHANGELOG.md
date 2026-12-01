@@ -12,7 +12,7 @@ All notable changes to MuSu Next will be documented in this file.
 - 新增「即使未安装 KernelSU 也能进入设置页」：界面风格切换、主题、语言、关于、发送日志等
   无需 root 的选项在未安装态照常可用；需要 root 的分区（模板、内置组件、快照、高级）隐藏，
   不显示假状态、不伪造成功回执
-- 五个需要内核的页面（超级用户、安全审计、快照、Sulog、内置组件）在未安装时显示「需要安装 KernelSU」
+- 五个需要内核的页面（超级用户、安全审计、快照、Sulog、内置组件）在未安装时显示「未安装 MuSu Next」
   说明与安装入口，替代此前的空白页与误导性空态
 
 ### Changed
@@ -32,6 +32,8 @@ All notable changes to MuSu Next will be documented in this file.
 - 修复 SELinux 隐藏开关写入失败时仍显示「已开启」并持久化未生效配置
 - 修复模块列表读取失败被显示为「暂无模块」，现渲染具体原因与重试入口
 - 修复 Life / COUI / Material 下安装页与模板页的操作提示静默（Snackbar 宿主未渲染）
+- 修复 Life Design 与 COUI 风格下进入二级页面（关于、安装、快照、模板等）时页面背景透明，
+  下层设置页内容直接透出、两层界面叠在一起的问题；导航层统一补齐页面底色，后续新增页面不会再漏
 
 ## [0.0.13] - 2026-11-30
 

@@ -56,8 +56,8 @@
     <string name="module_empty">No module installed</string>
     <string name="module_load_failed">Failed to load modules</string>
     <string name="module_load_failed_detail">The module list could not be read: %1$s</string>
-    <string name="root_required_title">KernelSU required</string>
-    <string name="root_required_desc">No usable KernelSU kernel was detected on this device. Install it, then come back here to manage everything from this app.</string>
+    <string name="root_required_title">MuSu Next not installed</string>
+    <string name="root_required_desc">No usable MuSu Next kernel was detected on this device. Install it, then come back to manage modules, permissions and audits here.</string>
     <string name="root_required_action">How to install</string>
     <string name="module">Module</string>
     <string name="module_install_prompt_with_name">The following modules will be installed: %1$s</string>
