@@ -100,6 +100,8 @@ data class BuiltinComponent(
     val conflictName: String? = null,
     val conflictVersion: String? = null,
     val errorCode: Int? = null,
+    /** ksud 附带的具体原因（如 monitor 日志尾部）；只有失败码存在时才有值。 */
+    val errorDetail: String? = null,
     /** zygisk: `metrics.zygote64_injected`, null when ksud did not report it. */
     val zygote64Injected: Boolean? = null,
     val modulesLoaded: Int = 0,
@@ -230,6 +232,7 @@ internal fun BuiltinComponentDto.toComponent(
     conflictName = conflict?.name?.takeIf { it.isNotBlank() },
     conflictVersion = conflict?.version?.takeIf { it.isNotBlank() },
     errorCode = error?.code,
+    errorDetail = error?.message?.takeIf { it.isNotBlank() && it != error.code?.toString() },
     zygote64Injected = metrics?.zygote64Injected,
     modulesLoaded = metrics?.modulesLoaded ?: 0,
     modulesTotal = metrics?.modulesTotal ?: 0,

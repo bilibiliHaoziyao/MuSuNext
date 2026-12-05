@@ -514,10 +514,24 @@ mod platform {
             } else {
                 let attempts = runtime::read_attempts(attempts_path).saturating_add(1);
                 runtime::write_attempts(attempts_path, attempts);
-                zygisk.last_error = Some(ErrorInfo::new(
-                    MONITOR_SPAWN_FAILED,
-                    String::from("MuZygisk monitor 未存活"),
-                ));
+                // monitor 已退出时把日志尾部带进 last_error：用户点"查看日志"就能
+                // 看到根因（exec 失败 / SELinux 拒绝 / state.json 写入失败），
+                // 不必靠 adb logcat。
+                let detail = match fs::read_to_string(defs::BUILTIN_ZYGISK_LOG_PATH) {
+                    Ok(log) => {
+                        let tail: Vec<&str> = log.lines().rev().take(8).collect();
+                        if tail.is_empty() {
+                            String::from("MuZygisk monitor 未存活（日志为空）")
+                        } else {
+                            format!(
+                                "MuZygisk monitor 未存活；日志尾部：{}",
+                                tail.into_iter().rev().collect::<Vec<_>>().join(" | ")
+                            )
+                        }
+                    }
+                    Err(err) => format!("MuZygisk monitor 未存活（日志不可读: {err}）"),
+                };
+                zygisk.last_error = Some(ErrorInfo::new(MONITOR_SPAWN_FAILED, detail));
                 zygisk.applied_boot_id = None;
                 zygisk.consecutive_boot_failures = attempts;
                 if attempts >= 3 {

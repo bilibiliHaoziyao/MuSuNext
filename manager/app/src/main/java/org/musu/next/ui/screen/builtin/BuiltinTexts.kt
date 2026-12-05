@@ -278,12 +278,13 @@ fun builtinNotice(component: BuiltinComponent): BuiltinNotice? {
 
     BuiltinPhase.Failed -> BuiltinNotice(
         level = WarningLevel.Error,
-        message = component.errorCode?.let {
-            stringResource(
+        message = component.errorCode?.let { code ->
+            val base = stringResource(
                 R.string.builtin_failed,
                 builtinTitleText(component.id),
-                it,
+                code,
             )
+            component.errorDetail?.let { detail -> "$base\n$detail" } ?: base
         } ?: stringResource(R.string.builtin_summary_failed),
         actionLabel = stringResource(R.string.builtin_view_log),
         action = BuiltinRowAction.ViewLog,

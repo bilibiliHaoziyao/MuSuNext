@@ -323,11 +323,15 @@ pub fn meta_mount_state() -> MetaMountState {
     }
     state.scope.sort();
 
+    // Hybrid Mount 的 state.json 并不保证带 `timestamp`：U9 的 RunState 字段清单里
+    // 没有它。旧逻辑在字段缺失时直接判 false，导致"N 个已挂载、0 失败"仍报 1700。
+    // 现在时间戳只是辅助证据；挂载清单本身（有挂载且无失败）才是硬证据。
+    let mounted_ok = state.mounted > 0 && state.failed == 0;
     state.confirmed = match (timestamp_of(&value), boot_epoch()) {
-        (Some(stamp), Some(epoch)) => stamp.saturating_add(5) >= epoch,
+        (Some(stamp), Some(epoch)) => stamp.saturating_add(5) >= epoch || mounted_ok,
         // Without an uptime reference we cannot disprove it; trust the file.
-        (Some(_), None) => true,
-        _ => false,
+        (Some(_), None) => mounted_ok,
+        (None, _) => mounted_ok,
     };
     state
 }
