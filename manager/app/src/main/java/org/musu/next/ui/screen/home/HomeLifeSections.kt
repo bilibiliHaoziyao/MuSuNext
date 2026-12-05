@@ -67,7 +67,7 @@ internal fun WarningCardLife(
 }
 
 @Composable
-internal fun SupportLinks(onOpenUrl: (String) -> Unit) {
+internal fun LifeSupportLinks(onOpenUrl: (String) -> Unit) {
     val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
     LifeCard {
         LifeListItem(
@@ -82,7 +82,7 @@ internal fun SupportLinks(onOpenUrl: (String) -> Unit) {
 }
 
 @Composable
-internal fun InfoCard(systemInfo: SystemInfo) {
+internal fun LifeInfoCard(systemInfo: SystemInfo) {
     val selinuxDisplay = when (systemInfo.selinuxStatus) {
         "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
         "Permissive" -> stringResource(R.string.selinux_status_permissive)

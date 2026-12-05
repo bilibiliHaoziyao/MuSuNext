@@ -96,8 +96,8 @@ fun HomePagerLife(
                 WarningCardLife(stringResource(R.string.grant_root_failed))
             }
             StatusCard(state = state, actions = actions)
-            InfoCard(systemInfo = state.systemInfo)
-            SupportLinks(onOpenUrl = actions.onOpenUrl)
+            LifeInfoCard(systemInfo = state.systemInfo)
+            LifeSupportLinks(onOpenUrl = actions.onOpenUrl)
             Spacer(
                 Modifier.height(
                     bottomInnerPadding + if (!Natives.isFullFeatured()) {
