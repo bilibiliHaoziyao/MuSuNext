@@ -23,6 +23,15 @@ void ksu_dynamic_manager_load(void);
 int ksu_dynamic_manager_set(struct ksu_manager_cmd *cmd);
 int ksu_dynamic_manager_get(struct ksu_manager_cmd *cmd);
 
+/*
+ * Manager identity, SukiSU-compatible. is_manager()/is_uid_manager() forward
+ * to ksu_manager_uid_authorized(); ksu_manager_package_authorized() is the
+ * strict (signature-verified) form used before crowning.
+ */
+bool ksu_manager_enabled(void);
+bool ksu_manager_uid_authorized(uid_t uid);
+bool ksu_manager_package_authorized(const char *package, uid_t uid);
+
 /* Static built-in manager package or any registered dynamic manager package. */
 bool ksu_is_manager_package(const char *package);
 

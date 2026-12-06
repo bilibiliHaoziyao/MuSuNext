@@ -38,10 +38,16 @@ static inline void ksu_invalidate_manager_uid()
 }
 #else
 extern uid_t ksu_manager_appid; // DO NOT DIRECT USE
-/* Implemented in manager/dynamic_manager.c: true when uid belongs to a
- * registered-and-verified dynamic manager. Declared here to keep this
- * header free of manager/ dependencies. */
-extern bool ksu_dynamic_manager_uid_authorized(uid_t uid);
+
+/*
+ * Manager identity is decided by manager/dynamic_manager.c, mirroring SukiSU:
+ * the built-in (compile-time) manager is matched by uid, dynamic entries by
+ * registration only. Signature verification gates whether an entry may be
+ * crowned as the static manager, not whether its uid counts as a manager.
+ */
+bool ksu_manager_enabled(void);
+bool ksu_manager_uid_authorized(uid_t uid);
+bool ksu_manager_package_authorized(const char *package, uid_t uid);
 
 static inline bool ksu_is_manager_appid_valid()
 {
@@ -50,13 +56,12 @@ static inline bool ksu_is_manager_appid_valid()
 
 static inline bool is_manager()
 {
-    uid_t uid = current_uid().val;
-    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE) || ksu_dynamic_manager_uid_authorized(uid);
+    return unlikely(ksu_manager_uid_authorized(current_uid().val));
 }
 
 static inline bool is_uid_manager(uid_t uid)
 {
-    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE) || ksu_dynamic_manager_uid_authorized(uid);
+    return ksu_manager_uid_authorized(uid);
 }
 
 static inline uid_t ksu_get_manager_appid()

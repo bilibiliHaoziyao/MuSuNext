@@ -145,29 +145,46 @@ bool ksu_dynamic_manager_uid_registered(uid_t uid)
     return found;
 }
 
+bool ksu_manager_enabled(void)
+{
+    return READ_ONCE(dynamic_manager_enabled);
+}
+
 /*
  * Hot path: called from is_manager()/is_uid_manager() for every su request.
- * The feature is off by default, so the READ_ONCE short-circuits before
- * taking the read lock.
+ * Mirrors SukiSU: a dynamic entry counts as a manager as soon as it is
+ * registered and the feature is enabled. The on-disk signature check decides
+ * whether an APK may be crowned as the *static* manager (see
+ * ksu_manager_package_authorized), not whether its uid is a manager.
  */
-bool ksu_dynamic_manager_uid_authorized(uid_t uid)
+bool ksu_manager_uid_authorized(uid_t uid)
 {
-    unsigned int i;
-    bool authorized = false;
     uid_t appid = uid % KSU_PER_USER_RANGE;
 
-    if (!READ_ONCE(dynamic_manager_enabled))
-        return false;
+    if (likely(ksu_manager_appid != KSU_INVALID_APPID) && ksu_manager_appid == appid)
+        return true;
+    return ksu_manager_enabled() && ksu_dynamic_manager_uid_registered(uid);
+}
 
+/*
+ * Strict form: used by the tracker before crowning a uid as the built-in
+ * manager. Here the stored certificate must still match the APK on disk.
+ */
+bool ksu_manager_package_authorized(const char *package, uid_t uid)
+{
+    int index;
+    bool found = false;
+
+    if (ksu_manager_appid != KSU_INVALID_APPID && ksu_manager_appid == uid % KSU_PER_USER_RANGE)
+        return true;
     read_lock(&dynamic_manager_lock);
-    for (i = 0; i < dynamic_manager_count; ++i) {
-        if (dynamic_managers[i].uid == appid) {
-            authorized = dynamic_manager_verified[i];
-            break;
-        }
+    if (READ_ONCE(dynamic_manager_enabled)) {
+        index = find_manager_locked(package);
+        found = index >= 0 && dynamic_manager_verified[index] &&
+                dynamic_managers[index].uid == uid % KSU_PER_USER_RANGE;
     }
     read_unlock(&dynamic_manager_lock);
-    return authorized;
+    return found;
 }
 
 void ksu_dynamic_manager_reset_verification(void)
