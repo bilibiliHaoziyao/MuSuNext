@@ -125,7 +125,7 @@ internal fun DynamicManagersMaterial(
                                 trailingContent = {
                                     Switch(
                                         checked = state.enabled,
-                                        onCheckedChange = { if (!state.busy) actions.onSetEnabled(it) },
+                                        onCheckedChange = { if (!state.toggling) actions.onSetEnabled(it) },
                                     )
                                 },
                             )

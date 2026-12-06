@@ -112,7 +112,7 @@ internal fun DynamicManagersMiuix(
                         SwitchPreference(
                             title = stringResource(R.string.dynamic_managers_enabled),
                             checked = state.enabled,
-                            onCheckedChange = { if (!state.busy) actions.onSetEnabled(it) },
+                            onCheckedChange = { if (!state.toggling) actions.onSetEnabled(it) },
                         )
                     }
                 }

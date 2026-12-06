@@ -84,7 +84,7 @@ internal fun DynamicManagersLife(
                     LifeCard {
                         LifeSwitch(
                             checked = state.enabled,
-                            onCheckedChange = { if (!state.busy) actions.onSetEnabled(it) },
+                            onCheckedChange = { if (!state.toggling) actions.onSetEnabled(it) },
                             label = stringResource(R.string.dynamic_managers_enabled),
                         )
                     }

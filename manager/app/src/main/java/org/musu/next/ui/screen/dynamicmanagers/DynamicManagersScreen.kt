@@ -1,5 +1,8 @@
 package org.musu.next.ui.screen.dynamicmanagers
 
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.musu.next.data.model.AppInfo
-import org.musu.next.data.repository.SuperUserRepositoryImpl
 import org.musu.next.ksuApp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
@@ -32,6 +34,8 @@ internal data class DynamicManagersUiState(
     val apps: List<AppInfo> = emptyList(),
     val picking: Boolean = false,
     val busy: Boolean = false,
+    /** Only true while the enable switch itself is being written back. */
+    val toggling: Boolean = false,
     val error: String? = null,
     val loaded: Boolean = false,
 )
@@ -70,19 +74,37 @@ fun DynamicManagersScreen() {
         }
     }
 
+    /**
+     * 应用列表直接用 PackageManager 枚举，不走 libsu 的 RootService。
+     * RootService 在部分 ROM（Android 16/17 的后台限制）上会 bind 超时，
+     * 而选一个包名本来就不需要 root 权限，没必要把这一步绑在 root 服务上。
+     */
     suspend fun loadApps() {
         state = state.copy(busy = true, error = null)
         try {
             val apps = withContext(Dispatchers.IO) {
-                SuperUserRepositoryImpl().getAppList().getOrThrow().first
-                    .filter { app ->
-                        app.packageName != ksuApp.packageName &&
-                            app.packageInfo.applicationInfo?.let { info ->
-                                (info.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0
-                            } == true
+                val pm = ksuApp.packageManager
+                val all = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(0L))
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.getInstalledPackages(0)
+                }
+                all.asSequence()
+                    .mapNotNull { info ->
+                        val ai = info.applicationInfo ?: return@mapNotNull null
+                        if (info.packageName == ksuApp.packageName) return@mapNotNull null
+                        if ((ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0) return@mapNotNull null
+                        if ((ai.flags and ApplicationInfo.FLAG_HAS_CODE) == 0) return@mapNotNull null
+                        AppInfo(
+                            label = ai.loadLabel(pm).toString(),
+                            packageInfo = info,
+                            profile = null,
+                        )
                     }
                     .distinctBy { it.packageName }
                     .sortedBy { it.label.lowercase() }
+                    .toList()
             }
             state = state.copy(apps = apps, picking = true, busy = false)
         } catch (t: Throwable) {
@@ -96,11 +118,15 @@ fun DynamicManagersScreen() {
         onBack = { navigator.pop() },
         onSetEnabled = { enabled ->
             scope.launch {
-                state = state.copy(busy = true, error = null, enabled = enabled)
+                state = state.copy(toggling = true, error = null, enabled = enabled)
                 runCatching { setDynamicManagersEnabled(enabled) }
-                    .onSuccess { refresh() }
+                    .onSuccess {
+                        state = state.copy(toggling = false)
+                        refresh()
+                    }
                     .onFailure {
                         state = state.copy(
+                            toggling = false,
                             busy = false,
                             error = it.message ?: it.toString(),
                             enabled = !enabled,
