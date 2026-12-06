@@ -538,4 +538,23 @@
     <string name="snapshot_settings_entry_summary">创建配置快照，或恢复已有快照</string>
     <string name="install_partition_unknown">无法识别设备分区方案，为避免写错分区，已禁用安装入口。</string>
     <string name="settings_load_failed">部分设置读取失败：%1$s</string>
+    <string name="settings_dynamic_managers">动态管理器</string>
+    <string name="settings_dynamic_managers_summary">运行时把额外 APK 授权为管理器</string>
+    <string name="dynamic_managers_title">动态管理器</string>
+    <string name="dynamic_managers_summary">运行时把额外 APK 授权为管理器。每次开机内核都会重新校验 APK 签名，签名不符立即失效。</string>
+    <string name="dynamic_managers_enabled">启用动态管理器</string>
+    <string name="dynamic_managers_add">添加应用</string>
+    <string name="dynamic_managers_empty">还没有动态管理器</string>
+    <string name="dynamic_managers_pick_app">选择应用</string>
+    <string name="dynamic_managers_no_apps">没有可添加的应用</string>
+    <string name="dynamic_managers_remove">移除</string>
+    <string name="dynamic_managers_busy">正在处理…</string>
+    <string name="dynamic_managers_error">操作失败：%1$s</string>
+    <string name="dynamic_managers_back">返回</string>
+    <string name="dynamic_managers_cert_prefix">证书 %1$d · %2$s</string>
+    <string name="settings_manager_title">管理器名称</string>
+    <string name="settings_manager_title_summary">显示在首页标题处。留空则使用默认名称。</string>
+    <string name="settings_manager_title_hint">自定义名称</string>
+    <string name="settings_manager_title_save">保存</string>
+    <string name="settings_manager_title_cancel">取消</string>
 </resources>

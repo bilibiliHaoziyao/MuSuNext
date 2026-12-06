@@ -17,6 +17,7 @@
 #include "ksu.h"
 #include "runtime/ksud_boot.h"
 #include "feature/kernel_umount.h"
+#include "manager/dynamic_manager.h"
 #include "manager/manager_identity.h"
 #include "selinux/selinux.h"
 #include "infra/file_wrapper.h"
@@ -347,6 +348,32 @@ static int do_get_manager_appid(void __user *arg)
     }
 
     return 0;
+}
+
+static int do_manager_cmd(void __user *arg)
+{
+    struct ksu_manager_cmd *cmd;
+    int ret;
+
+    cmd = kzalloc(sizeof(*cmd), GFP_KERNEL);
+    if (!cmd)
+        return -ENOMEM;
+
+    if (copy_from_user(cmd, arg, sizeof(*cmd))) {
+        kfree(cmd);
+        return -EFAULT;
+    }
+
+    if (cmd->operation == KSU_MANAGER_GET) {
+        ret = ksu_dynamic_manager_get(cmd);
+        if (!ret && copy_to_user(arg, cmd, sizeof(*cmd)))
+            ret = -EFAULT;
+    } else {
+        ret = ksu_dynamic_manager_set(cmd);
+    }
+
+    kfree(cmd);
+    return ret;
 }
 
 static int do_get_app_profile(void __user *arg)
@@ -956,6 +983,12 @@ static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
         .name = "LOOKUP_SYMBOLS",
         .handler = do_lookup_symbols,
         .perm_check = only_root
+    },
+    {
+        .cmd = KSU_IOCTL_MANAGER_CMD,
+        .name = "MANAGER_CMD",
+        .handler = do_manager_cmd,
+        .perm_check = manager_or_root
     },
     {
         .cmd = 0,

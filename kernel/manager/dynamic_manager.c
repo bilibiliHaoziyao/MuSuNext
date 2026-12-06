@@ -1,0 +1,337 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Dynamic manager subsystem.
+ *
+ * The built-in manager is identified by a compile-time package name
+ * (KSU_PACKAGE_NAME) and a certificate digest compiled into the kernel.
+ * That means every manager whose package name or signing key differs would
+ * need a kernel rebuild.
+ *
+ * Dynamic managers remove that restriction: the current manager (or root)
+ * may register extra APKs (package name + v2 certificate size + SHA-256)
+ * at runtime. Registration is not trust-on-first-use: before an entry is
+ * honoured its on-disk base.apk is re-verified against the stored digest,
+ * and every entry is invalidated when its APK is replaced or uninstalled.
+ */
+#include <linux/ctype.h>
+#include <linux/errno.h>
+#include <linux/fs.h>
+#include <linux/kernel.h>
+#include <linux/mutex.h>
+#include <linux/slab.h>
+#include <linux/string.h>
+
+#include "klog.h" // IWYU pragma: keep
+#include "ksu.h"
+#include "manager/apk_sign.h"
+#include "manager/dynamic_manager.h"
+#include "manager/manager_identity.h"
+#include "manager/throne_tracker.h"
+
+#define DYNAMIC_MANAGER_FILE "/data/adb/ksu/.dynamic_managers"
+#define DYNAMIC_MANAGER_MAGIC 0x4d534b44
+#define DYNAMIC_MANAGER_VERSION 1
+
+/* Must not exceed the ceiling check_block() accepts. */
+#define DYNAMIC_MANAGER_MAX_CERT_SIZE 1024
+
+struct dynamic_manager_state {
+    __u32 magic;
+    __u32 version;
+    __u32 enabled;
+    __u32 count;
+    struct ksu_manager_entry entries[KSU_MAX_DYNAMIC_MANAGERS];
+};
+
+static DEFINE_RWLOCK(dynamic_manager_lock);
+static DEFINE_MUTEX(dynamic_manager_update_lock);
+static bool dynamic_manager_enabled;
+static struct ksu_manager_entry dynamic_managers[KSU_MAX_DYNAMIC_MANAGERS];
+static bool dynamic_manager_verified[KSU_MAX_DYNAMIC_MANAGERS];
+static __u32 dynamic_manager_count;
+
+bool ksu_dynamic_manager_enabled(void)
+{
+    return READ_ONCE(dynamic_manager_enabled);
+}
+
+static bool hash_valid(const char *hash)
+{
+    int i;
+
+    if (strnlen(hash, KSU_MANAGER_HASH_LENGTH + 1) != KSU_MANAGER_HASH_LENGTH)
+        return false;
+    for (i = 0; i < KSU_MANAGER_HASH_LENGTH; ++i) {
+        if (!isxdigit(hash[i]))
+            return false;
+    }
+    return true;
+}
+
+static bool package_valid(const char *package)
+{
+    size_t len = strnlen(package, KSU_MANAGER_PACKAGE_LENGTH);
+
+    if (!len || len >= KSU_MANAGER_PACKAGE_LENGTH || !isalpha(package[0]))
+        return false;
+    while (*package) {
+        if (!isalnum(*package) && *package != '_' && *package != '.')
+            return false;
+        ++package;
+    }
+    return true;
+}
+
+static int find_manager_locked(const char *package)
+{
+    unsigned int i;
+
+    for (i = 0; i < dynamic_manager_count; ++i) {
+        if (!strcmp(dynamic_managers[i].package, package))
+            return i;
+    }
+    return -ENOENT;
+}
+
+static void clear_managers_locked(void)
+{
+    memset(dynamic_managers, 0, sizeof(dynamic_managers));
+    memset(dynamic_manager_verified, 0, sizeof(dynamic_manager_verified));
+    dynamic_manager_count = 0;
+}
+
+bool ksu_is_manager_package(const char *package)
+{
+    if (!package || !package[0])
+        return false;
+    if (!strcmp(package, KSU_PACKAGE_NAME))
+        return true;
+    return ksu_dynamic_manager_enabled() && ksu_dynamic_manager_package_registered(package);
+}
+
+bool ksu_dynamic_manager_package_registered(const char *package)
+{
+    unsigned int i;
+    bool found = false;
+
+    if (!package || !package[0])
+        return false;
+
+    read_lock(&dynamic_manager_lock);
+    for (i = 0; i < dynamic_manager_count; ++i) {
+        if (!strcmp(dynamic_managers[i].package, package)) {
+            found = true;
+            break;
+        }
+    }
+    read_unlock(&dynamic_manager_lock);
+    return found;
+}
+
+bool ksu_dynamic_manager_uid_registered(uid_t uid)
+{
+    unsigned int i;
+    bool found = false;
+    uid_t appid = uid % KSU_PER_USER_RANGE;
+
+    read_lock(&dynamic_manager_lock);
+    for (i = 0; i < dynamic_manager_count; ++i) {
+        if (dynamic_managers[i].uid == appid) {
+            found = true;
+            break;
+        }
+    }
+    read_unlock(&dynamic_manager_lock);
+    return found;
+}
+
+/*
+ * Hot path: called from is_manager()/is_uid_manager() for every su request.
+ * The feature is off by default, so the READ_ONCE short-circuits before
+ * taking the read lock.
+ */
+bool ksu_dynamic_manager_uid_authorized(uid_t uid)
+{
+    unsigned int i;
+    bool authorized = false;
+    uid_t appid = uid % KSU_PER_USER_RANGE;
+
+    if (!READ_ONCE(dynamic_manager_enabled))
+        return false;
+
+    read_lock(&dynamic_manager_lock);
+    for (i = 0; i < dynamic_manager_count; ++i) {
+        if (dynamic_managers[i].uid == appid) {
+            authorized = dynamic_manager_verified[i];
+            break;
+        }
+    }
+    read_unlock(&dynamic_manager_lock);
+    return authorized;
+}
+
+void ksu_dynamic_manager_reset_verification(void)
+{
+    write_lock(&dynamic_manager_lock);
+    memset(dynamic_manager_verified, 0, sizeof(dynamic_manager_verified));
+    write_unlock(&dynamic_manager_lock);
+}
+
+void ksu_dynamic_manager_load(void)
+{
+    struct dynamic_manager_state *state;
+    struct file *fp;
+    loff_t pos = 0;
+    ssize_t read;
+    unsigned int i;
+
+    state = kzalloc(sizeof(*state), GFP_KERNEL);
+    if (!state)
+        return;
+    fp = filp_open(DYNAMIC_MANAGER_FILE, O_RDONLY, 0);
+    if (IS_ERR(fp))
+        goto out;
+    read = kernel_read(fp, state, sizeof(*state), &pos);
+    filp_close(fp, NULL);
+    if (read != sizeof(*state) || state->magic != DYNAMIC_MANAGER_MAGIC || state->version != DYNAMIC_MANAGER_VERSION ||
+        state->count > KSU_MAX_DYNAMIC_MANAGERS || state->enabled > 1)
+        goto out;
+
+    for (i = 0; i < state->count; ++i) {
+        const struct ksu_manager_entry *entry = &state->entries[i];
+
+        if (!entry->cert_size || entry->cert_size > DYNAMIC_MANAGER_MAX_CERT_SIZE || !package_valid(entry->package) ||
+            !hash_valid(entry->hash))
+            goto out;
+    }
+    write_lock(&dynamic_manager_lock);
+    WRITE_ONCE(dynamic_manager_enabled, !!state->enabled);
+    dynamic_manager_count = state->count;
+    memcpy(dynamic_managers, state->entries, sizeof(dynamic_managers));
+    memset(dynamic_manager_verified, 0, sizeof(dynamic_manager_verified));
+    write_unlock(&dynamic_manager_lock);
+    pr_info("dynamic manager: loaded %u entries, enabled=%d\n", dynamic_manager_count, dynamic_manager_enabled);
+    goto free_state;
+out:
+    write_lock(&dynamic_manager_lock);
+    WRITE_ONCE(dynamic_manager_enabled, false);
+    clear_managers_locked();
+    write_unlock(&dynamic_manager_lock);
+free_state:
+    kfree(state);
+}
+
+int ksu_dynamic_manager_set(struct ksu_manager_cmd *cmd)
+{
+    struct ksu_manager_entry entry = {};
+    int i;
+    uid_t package_uid = KSU_INVALID_APPID;
+    int ret = 0;
+
+    if (!cmd || cmd->count > KSU_MAX_DYNAMIC_MANAGERS || cmd->enabled > 1)
+        return -EINVAL;
+
+    if (cmd->operation == KSU_MANAGER_ADD) {
+        if (!cmd->cert_size || cmd->cert_size > DYNAMIC_MANAGER_MAX_CERT_SIZE ||
+            strnlen(cmd->package, sizeof(cmd->package)) >= sizeof(cmd->package) ||
+            strnlen(cmd->hash, sizeof(cmd->hash)) >= sizeof(cmd->hash) || !package_valid(cmd->package) ||
+            !hash_valid(cmd->hash) || cmd->uid == (__u32)KSU_INVALID_APPID)
+            return -EINVAL;
+        package_uid = cmd->uid % KSU_PER_USER_RANGE;
+    }
+
+    mutex_lock(&dynamic_manager_update_lock);
+    write_lock(&dynamic_manager_lock);
+    switch (cmd->operation) {
+    case KSU_MANAGER_SET_ENABLED:
+        WRITE_ONCE(dynamic_manager_enabled, !!cmd->enabled);
+        break;
+    case KSU_MANAGER_ADD:
+        entry.cert_size = cmd->cert_size;
+        entry.uid = package_uid;
+        strscpy(entry.package, cmd->package, sizeof(entry.package));
+        strscpy(entry.hash, cmd->hash, sizeof(entry.hash));
+        i = find_manager_locked(entry.package);
+        if (i >= 0) {
+            dynamic_managers[i] = entry;
+            dynamic_manager_verified[i] = false;
+            break;
+        }
+        if (dynamic_manager_count == KSU_MAX_DYNAMIC_MANAGERS) {
+            ret = -ENOSPC;
+            break;
+        }
+        dynamic_managers[dynamic_manager_count++] = entry;
+        dynamic_manager_verified[dynamic_manager_count - 1] = false;
+        break;
+    case KSU_MANAGER_REMOVE:
+        if (strnlen(cmd->package, sizeof(cmd->package)) >= sizeof(cmd->package) || !package_valid(cmd->package)) {
+            ret = -EINVAL;
+            break;
+        }
+        i = find_manager_locked(cmd->package);
+        if (i >= 0) {
+            --dynamic_manager_count;
+            dynamic_managers[i] = dynamic_managers[dynamic_manager_count];
+            dynamic_manager_verified[i] = dynamic_manager_verified[dynamic_manager_count];
+            memset(&dynamic_managers[dynamic_manager_count], 0, sizeof(dynamic_managers[0]));
+            dynamic_manager_verified[dynamic_manager_count] = false;
+        }
+        break;
+    case KSU_MANAGER_CLEAR:
+        clear_managers_locked();
+        break;
+    default:
+        ret = -EINVAL;
+        break;
+    }
+    write_unlock(&dynamic_manager_lock);
+    mutex_unlock(&dynamic_manager_update_lock);
+    if (!ret)
+        track_throne(false);
+    return ret;
+}
+
+int ksu_dynamic_manager_get(struct ksu_manager_cmd *cmd)
+{
+    if (!cmd)
+        return -EINVAL;
+    read_lock(&dynamic_manager_lock);
+    cmd->enabled = dynamic_manager_enabled;
+    cmd->count = dynamic_manager_count;
+    memcpy(cmd->entries, dynamic_managers, sizeof(dynamic_managers));
+    read_unlock(&dynamic_manager_lock);
+    return 0;
+}
+
+bool ksu_dynamic_manager_verify_apk(char *path, const char *package, uid_t uid)
+{
+    struct ksu_manager_entry entry = {};
+    unsigned int i;
+    bool found = false;
+
+    if (!ksu_dynamic_manager_enabled())
+        return false;
+
+    read_lock(&dynamic_manager_lock);
+    for (i = 0; i < dynamic_manager_count; ++i) {
+        if (!strcmp(dynamic_managers[i].package, package) && dynamic_managers[i].uid == uid % KSU_PER_USER_RANGE) {
+            entry = dynamic_managers[i];
+            found = true;
+            break;
+        }
+    }
+    read_unlock(&dynamic_manager_lock);
+    if (!found || !ksu_check_apk_signature(path, entry.cert_size, entry.hash))
+        return false;
+
+    write_lock(&dynamic_manager_lock);
+    for (i = 0; i < dynamic_manager_count; ++i) {
+        if (!memcmp(&dynamic_managers[i], &entry, sizeof(entry))) {
+            dynamic_manager_verified[i] = true;
+            break;
+        }
+    }
+    write_unlock(&dynamic_manager_lock);
+    return true;
+}

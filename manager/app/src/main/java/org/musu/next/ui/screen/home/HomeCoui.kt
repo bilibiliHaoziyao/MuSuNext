@@ -67,7 +67,7 @@ fun HomeCoui(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         CouiTopBar(
-            title = stringResource(R.string.app_name),
+            title = state.managerTitle.ifBlank { stringResource(R.string.app_name) },
             actions = { RebootListPopup() },
         )
         Column(

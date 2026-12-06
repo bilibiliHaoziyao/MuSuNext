@@ -29,6 +29,7 @@ musu-objs += infra/symbol_resolver.o
 
 ifneq ($(CONFIG_KSU_DISABLE_MANAGER),y)
 musu-objs += manager/apk_sign.o
+musu-objs += manager/dynamic_manager.o
 musu-objs += manager/pkg_observer.o
 musu-objs += manager/throne_tracker.o
 endif

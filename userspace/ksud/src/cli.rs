@@ -134,6 +134,13 @@ enum Commands {
         command: Feature,
     },
 
+    /// Manage dynamic managers (extra APKs authorised as manager at runtime)
+    #[cfg(target_os = "android")]
+    Manager {
+        #[command(subcommand)]
+        command: Manager,
+    },
+
     /// Patch boot or init_boot images to apply MuSu Next
     BootPatch(BootPatchArgs),
 
@@ -268,6 +275,28 @@ enum BootInfo {
         #[arg(short = 'u', long, default_value = "false")]
         ota: bool,
     },
+}
+
+#[cfg(target_os = "android")]
+#[derive(clap::Subcommand, Debug)]
+enum Manager {
+    /// List registered dynamic managers
+    List,
+    /// Register an APK as a dynamic manager
+    Add {
+        /// package name
+        package: String,
+        /// v2 certificate size in bytes
+        cert_size: u32,
+        /// v2 certificate SHA-256 (hex)
+        hash: String,
+    },
+    /// Remove a registered dynamic manager
+    Remove { package: String },
+    /// Enable or disable the dynamic manager feature
+    SetEnabled { enabled: bool },
+    /// Remove all dynamic managers
+    Clear,
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -810,6 +839,19 @@ pub fn run() -> Result<()> {
             Profile::SetTemplate { id, template } => crate::profile::set_template(&id, template),
             Profile::DeleteTemplate { id } => crate::profile::delete_template(&id),
             Profile::ListTemplates => crate::profile::list_templates(),
+        },
+
+        #[cfg(target_os = "android")]
+        Commands::Manager { command } => match command {
+            Manager::List => crate::dynamic_manager::manager_list(),
+            Manager::Add {
+                package,
+                cert_size,
+                hash,
+            } => crate::dynamic_manager::manager_add(&package, cert_size, &hash),
+            Manager::Remove { package } => crate::dynamic_manager::manager_remove(&package),
+            Manager::SetEnabled { enabled } => crate::dynamic_manager::manager_set_enabled(enabled),
+            Manager::Clear => crate::dynamic_manager::manager_clear(),
         },
 
         Commands::Feature { command } => match command {

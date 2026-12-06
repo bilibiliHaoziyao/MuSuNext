@@ -11,6 +11,7 @@
 #include "policy/app_profile.h"
 #include "policy/feature.h"
 #include "klog.h" // IWYU pragma: keep
+#include "manager/dynamic_manager.h"
 #include "manager/manager_observer.h"
 #include "manager/throne_tracker.h"
 #include "hook/syscall_hook_manager.h"
@@ -180,6 +181,7 @@ int __init kernelsu_init(void)
         ksu_syscall_hook_manager_init();
 
         ksu_throne_tracker_init();
+        ksu_dynamic_manager_load();
         ksu_observer_init();
         ksu_file_wrapper_init();
 
@@ -199,6 +201,7 @@ int __init kernelsu_init(void)
         ksu_allowlist_init();
 
         ksu_throne_tracker_init();
+        ksu_dynamic_manager_load();
 
         ksu_ksud_init();
 

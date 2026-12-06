@@ -550,4 +550,23 @@
     <string name="snapshot_settings_entry_summary">Create a configuration snapshot or restore an existing one</string>
     <string name="install_partition_unknown">Could not detect the device partition layout. Installing is disabled to avoid writing the wrong partition.</string>
     <string name="settings_load_failed">Some settings could not be loaded: %1$s</string>
+    <string name="settings_dynamic_managers">Dynamic managers</string>
+    <string name="settings_dynamic_managers_summary">Authorise extra APKs as manager at runtime</string>
+    <string name="dynamic_managers_title">Dynamic managers</string>
+    <string name="dynamic_managers_summary">Authorise extra APKs as manager at runtime. The kernel re-verifies every signature on boot.</string>
+    <string name="dynamic_managers_enabled">Enable dynamic managers</string>
+    <string name="dynamic_managers_add">Add app</string>
+    <string name="dynamic_managers_empty">No dynamic managers yet</string>
+    <string name="dynamic_managers_pick_app">Pick an app</string>
+    <string name="dynamic_managers_no_apps">No eligible apps installed</string>
+    <string name="dynamic_managers_remove">Remove</string>
+    <string name="dynamic_managers_busy">Working…</string>
+    <string name="dynamic_managers_error">Failed: %1$s</string>
+    <string name="dynamic_managers_back">Back</string>
+    <string name="dynamic_managers_cert_prefix">cert %1$d · %2$s</string>
+    <string name="settings_manager_title">Manager name</string>
+    <string name="settings_manager_title_summary">Shown as the home page title. Leave empty for the default name.</string>
+    <string name="settings_manager_title_hint">Custom name</string>
+    <string name="settings_manager_title_save">Save</string>
+    <string name="settings_manager_title_cancel">Cancel</string>
 </resources>

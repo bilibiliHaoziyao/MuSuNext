@@ -345,4 +345,23 @@
     <string name="install_partition_unknown">無法辨識裝置分區方案，為避免寫錯分區，已停用安裝入口。</string>
     <string name="settings_load_failed">部分設定讀取失敗：%1$s</string>
     <string name="action_back">返回</string>
+    <string name="settings_dynamic_managers">動態管理器</string>
+    <string name="settings_dynamic_managers_summary">執行時把額外 APK 授權為管理器</string>
+    <string name="dynamic_managers_title">動態管理器</string>
+    <string name="dynamic_managers_summary">執行時把額外 APK 授權為管理器。每次開機核心都會重新校驗 APK 簽名，簽名不符立即失效。</string>
+    <string name="dynamic_managers_enabled">啟用動態管理器</string>
+    <string name="dynamic_managers_add">新增應用</string>
+    <string name="dynamic_managers_empty">還沒有動態管理器</string>
+    <string name="dynamic_managers_pick_app">選擇應用</string>
+    <string name="dynamic_managers_no_apps">沒有可新增的應用</string>
+    <string name="dynamic_managers_remove">移除</string>
+    <string name="dynamic_managers_busy">正在處理…</string>
+    <string name="dynamic_managers_error">操作失敗：%1$s</string>
+    <string name="dynamic_managers_back">返回</string>
+    <string name="dynamic_managers_cert_prefix">憑證 %1$d · %2$s</string>
+    <string name="settings_manager_title">管理器名稱</string>
+    <string name="settings_manager_title_summary">顯示在首頁標題處。留空則使用預設名稱。</string>
+    <string name="settings_manager_title_hint">自訂名稱</string>
+    <string name="settings_manager_title_save">儲存</string>
+    <string name="settings_manager_title_cancel">取消</string>
 </resources>

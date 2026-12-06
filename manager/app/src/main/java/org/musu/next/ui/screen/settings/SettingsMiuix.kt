@@ -188,6 +188,20 @@ fun SettingPagerMiuix(
                             },
                             onClick = actions.onOpenTheme
                         )
+                        val managerTitleLabel = stringResource(id = R.string.settings_manager_title)
+                        ArrowPreference(
+                            title = managerTitleLabel,
+                            summary = stringResource(id = R.string.settings_manager_title_summary),
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Description,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = managerTitleLabel,
+                                    tint = colorScheme.onBackground
+                                )
+                            },
+                            onClick = actions.onOpenManagerTitleDialog
+                        )
                     }
 
                     KsuIsValid {
@@ -438,6 +452,27 @@ fun SettingPagerMiuix(
                                     )
                                 },
                                 onClick = actions.onOpenSnapshot,
+                            )
+                        }
+
+                        Card(
+                            modifier = Modifier
+                                .padding(top = 12.dp)
+                                .fillMaxWidth(),
+                        ) {
+                            val dynamicManagersTitle = stringResource(id = R.string.settings_dynamic_managers)
+                            ArrowPreference(
+                                title = dynamicManagersTitle,
+                                summary = stringResource(id = R.string.settings_dynamic_managers_summary),
+                                startAction = {
+                                    Icon(
+                                        Icons.Rounded.AdminPanelSettings,
+                                        modifier = Modifier.padding(end = 6.dp),
+                                        contentDescription = dynamicManagersTitle,
+                                        tint = colorScheme.onBackground,
+                                    )
+                                },
+                                onClick = actions.onOpenDynamicManagers,
                             )
                         }
 

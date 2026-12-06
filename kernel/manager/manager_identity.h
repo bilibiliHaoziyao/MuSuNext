@@ -38,6 +38,10 @@ static inline void ksu_invalidate_manager_uid()
 }
 #else
 extern uid_t ksu_manager_appid; // DO NOT DIRECT USE
+/* Implemented in manager/dynamic_manager.c: true when uid belongs to a
+ * registered-and-verified dynamic manager. Declared here to keep this
+ * header free of manager/ dependencies. */
+extern bool ksu_dynamic_manager_uid_authorized(uid_t uid);
 
 static inline bool ksu_is_manager_appid_valid()
 {
@@ -46,12 +50,13 @@ static inline bool ksu_is_manager_appid_valid()
 
 static inline bool is_manager()
 {
-    return unlikely(ksu_manager_appid == current_uid().val % KSU_PER_USER_RANGE);
+    uid_t uid = current_uid().val;
+    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE) || ksu_dynamic_manager_uid_authorized(uid);
 }
 
 static inline bool is_uid_manager(uid_t uid)
 {
-    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE);
+    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE) || ksu_dynamic_manager_uid_authorized(uid);
 }
 
 static inline uid_t ksu_get_manager_appid()

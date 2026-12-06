@@ -102,6 +102,12 @@ internal fun AppearanceSection(uiState: SettingsUiState, actions: SettingsScreen
         subtitle = stringResource(R.string.settings_theme_summary),
         onClick = actions.onOpenTheme,
     )
+    LifeNavItem(
+        icon = Icons.Filled.Description,
+        title = stringResource(R.string.settings_manager_title),
+        subtitle = stringResource(R.string.settings_manager_title_summary),
+        onClick = actions.onOpenManagerTitleDialog,
+    )
 }
 
 @Composable

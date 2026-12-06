@@ -12,6 +12,7 @@
 
 #include "policy/allowlist.h"
 #include "manager/apk_sign.h"
+#include "manager/dynamic_manager.h"
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_identity.h"
 #include "manager/throne_tracker.h"
@@ -32,18 +33,80 @@ struct uid_data {
     char package[KSU_MAX_PACKAGE_NAME];
 };
 
-static void crown_manager(const char *apk, struct list_head *uid_data)
+/* path is "<dir>/base.apk" where <dir> carries "<package>-<suffix>". */
+static bool package_from_base_apk_path(char *pkg, const char *path)
+{
+    size_t len = strlen(path);
+    char dir[DATA_PATH_LEN];
+
+    if (len <= 9 || len - 9 >= DATA_PATH_LEN || strcmp(path + len - 9, "/base.apk") != 0)
+        return false;
+    memcpy(dir, path, len - 9);
+    dir[len - 9] = '\0';
+    return get_pkg_from_apk_dir_path(pkg, dir) == 0;
+}
+
+/*
+ * Crown the built-in manager only. Dynamic managers never own the static
+ * manager slot: they are authorised through the dynamic list instead, so
+ * crowning one of them here would steal the slot from the real manager.
+ * Returns true when the built-in manager was crowned.
+ */
+static bool crown_manager(const char *apk, struct list_head *uid_data)
 {
     struct list_head *list = (struct list_head *)uid_data;
     struct uid_data *np;
+    char pkg[KSU_MAX_PACKAGE_NAME];
+
+    if (!package_from_base_apk_path(pkg, apk)) {
+        pr_err("crown: cannot resolve package from %s\n", apk);
+        return false;
+    }
+
+    if (strcmp(pkg, KSU_PACKAGE_NAME) != 0) {
+        pr_info("crown: skip dynamic manager %s\n", pkg);
+        return false;
+    }
 
     list_for_each_entry (np, list, list) {
-        if (strncmp(np->package, KSU_PACKAGE_NAME, KSU_MAX_PACKAGE_NAME) == 0) {
-            pr_info("Crowning manager: uid=%d\n", np->uid);
+        if (strncmp(np->package, pkg, KSU_MAX_PACKAGE_NAME) == 0) {
+            pr_info("Crowning manager: %s uid=%d\n", pkg, np->uid);
             ksu_set_manager_appid(np->uid);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
+ * True when the APK at path is either the built-in manager (compiled digest)
+ * or a registered dynamic manager whose on-disk base.apk matches its stored
+ * certificate. Dynamic verification also marks the entry verified, which is
+ * what is_manager() consults.
+ */
+static bool manager_apk_verified(const char *path, struct list_head *uid_data)
+{
+    char pkg[KSU_MAX_PACKAGE_NAME];
+    struct uid_data *np;
+    uid_t uid = (uid_t)KSU_INVALID_APPID;
+
+    if (is_manager_apk((char *)path))
+        return true;
+
+    if (!ksu_dynamic_manager_enabled() || !package_from_base_apk_path(pkg, path) ||
+        !ksu_dynamic_manager_package_registered(pkg))
+        return false;
+
+    list_for_each_entry (np, (struct list_head *)uid_data, list) {
+        if (strcmp(np->package, pkg) == 0) {
+            uid = np->uid;
             break;
         }
     }
+    if (uid == (uid_t)KSU_INVALID_APPID)
+        return false;
+    return ksu_dynamic_manager_verify_apk((char *)path, pkg, uid);
 }
 
 struct data_path {
@@ -57,6 +120,7 @@ struct my_dir_context {
     struct list_head *data_path_list;
     char *parent_dir;
     void *private_data;
+    struct list_head *uid_data;
     int depth;
 };
 // https://docs.kernel.org/filesystems/porting.html
@@ -73,15 +137,15 @@ struct my_dir_context {
 
 static bool maybe_manager_apk_dir(const char *path)
 {
-    _Static_assert(sizeof(KSU_PACKAGE_NAME) < KSU_MAX_PACKAGE_NAME, "KSU_PACKAGE_NAME too long!");
     char pkg[KSU_MAX_PACKAGE_NAME];
     if (get_pkg_from_apk_dir_path(pkg, path) < 0) {
         pr_err("Failed to get package name from apk dir path: %s\n", path);
         return false;
     }
 
-    // pkg is `<real package>`
-    return strncmp(pkg, KSU_PACKAGE_NAME, sizeof(KSU_PACKAGE_NAME)) == 0;
+    // pkg is `<real package>`; the built-in manager or any registered
+    // dynamic manager package is worth looking at.
+    return ksu_is_manager_package(pkg);
 }
 
 static FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name, int namelen, loff_t off, u64 ino,
@@ -126,7 +190,6 @@ static FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name, i
     if (d_type == DT_REG && namelen == 8 && !memcmp(name, "base.apk", 8)) {
         if (maybe_manager_apk_dir(my_ctx->parent_dir)) {
             snprintf(candidate_path, DATA_PATH_LEN, "%s/%.*s", my_ctx->parent_dir, namelen, name);
-            strcpy(cached_manager_apk_path, candidate_path);
         }
         // As soon as we met the base.apk, we can stop
         return FILLDIR_ACTOR_STOP;
@@ -162,6 +225,7 @@ static void search_manager(const char *path, int depth, struct list_head *uid_da
                                           .data_path_list = &data_path_list,
                                           .parent_dir = pos->dirpath,
                                           .private_data = candidate_path,
+                                          .uid_data = uid_data,
                                           .depth = pos->depth };
             struct file *file = ksu_filp_open_nonotify(pos->dirpath, O_RDONLY | O_NOFOLLOW | O_NOATIME | O_DIRECTORY);
             if (IS_ERR(file)) {
@@ -193,17 +257,28 @@ static void search_manager(const char *path, int depth, struct list_head *uid_da
             if (!candidate_path[0])
                 goto skip_iterate;
 
-            // As soon as we get the manager apk path, we can stop
-            stop = 1;
-
-            bool is_manager = is_manager_apk(candidate_path);
+            bool is_manager = manager_apk_verified(candidate_path, uid_data);
             pr_info("Found manager base.apk at path: %s, is_manager: %d\n", candidate_path, is_manager);
 
             // Only crown if signature verification pass
-            if (unlikely(!is_manager))
+            if (unlikely(!is_manager)) {
+                candidate_path[0] = 0;
+                goto skip_iterate;
+            }
+
+            /*
+             * A verified dynamic manager keeps its authorisation in the
+             * dynamic list; it must not take the built-in manager slot, so
+             * keep scanning for the real manager after seeing one.
+             */
+            bool crowned = crown_manager(candidate_path, uid_data);
+            if (crowned)
+                strcpy(cached_manager_apk_path, candidate_path);
+            candidate_path[0] = 0;
+            if (!crowned)
                 goto skip_iterate;
 
-            crown_manager(candidate_path, uid_data);
+            stop = 1;
 
         skip_iterate:
             list_del(&pos->list);
@@ -296,9 +371,11 @@ void track_throne(bool prune_only)
         goto prune;
 
     // first, check if manager_uid exist!
-    uid_t manager_package_uid = KSU_INVALID_APPID;
+    uid_t manager_package_uid = (uid_t)KSU_INVALID_APPID;
     bool need_rescan = false;
     list_for_each_entry (np, &uid_list, list) {
+        // Only the built-in manager owns this slot; dynamic managers are
+        // authorised separately and must not invalidate it.
         if (strcmp(np->package, KSU_PACKAGE_NAME) == 0) {
             manager_package_uid = np->uid;
             break;

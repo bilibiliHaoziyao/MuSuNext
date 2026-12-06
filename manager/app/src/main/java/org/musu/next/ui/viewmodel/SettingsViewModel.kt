@@ -49,6 +49,7 @@ class SettingsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val loaded = runCatching {
                 val checkUpdate = repo.checkUpdate
+                val customManagerTitle = repo.customManagerTitle
                 val checkModuleUpdate = repo.checkModuleUpdate
                 val themeMode = repo.themeMode
                 val miuixMonet = repo.miuixMonet
@@ -118,6 +119,7 @@ class SettingsViewModel(
                     it.copy(
                         uiMode = uiMode,
                         checkUpdate = checkUpdate,
+                        customManagerTitle = customManagerTitle,
                         checkModuleUpdate = checkModuleUpdate,
                         themeMode = themeMode,
                         miuixMonet = miuixMonet,
@@ -173,6 +175,12 @@ class SettingsViewModel(
     fun setCheckUpdate(enabled: Boolean) {
         repo.checkUpdate = enabled
         _uiState.update { it.copy(checkUpdate = enabled) }
+    }
+
+    fun setCustomManagerTitle(title: String) {
+        val normalized = title.trim()
+        repo.customManagerTitle = normalized
+        _uiState.update { it.copy(customManagerTitle = normalized) }
     }
 
     fun setUiMode(mode: String) {

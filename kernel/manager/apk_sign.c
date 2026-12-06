@@ -327,3 +327,8 @@ bool is_manager_apk(char *path)
 {
     return check_v2_signature(path, EXPECTED_SIZE, EXPECTED_HASH);
 }
+
+bool ksu_check_apk_signature(char *path, unsigned expected_size, const char *expected_sha256)
+{
+    return check_v2_signature(path, expected_size, expected_sha256);
+}

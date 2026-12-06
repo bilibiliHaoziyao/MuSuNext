@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.musu.next.data.model.BuiltinComponentId
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
+import org.musu.next.ui.component.dialog.ManagerTitleDialog
 import org.musu.next.ui.navigation3.Navigator
 import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.viewmodel.SettingsViewModel
@@ -43,6 +45,8 @@ fun SettingPager(
         onPauseOrDispose { }
     }
 
+    var showManagerTitleDialog by remember { mutableStateOf(false) }
+
     val actions = SettingsScreenActions(
         onSetCheckUpdate = viewModel::setCheckUpdate,
         onSetCheckModuleUpdate = viewModel::setCheckModuleUpdate,
@@ -65,6 +69,9 @@ fun SettingPager(
         onOpenBuiltinZygisk = { navigator.push(Route.Builtin(BuiltinComponentId.Zygisk.wireId)) },
         onOpenBuiltinMetamodule = { navigator.push(Route.Builtin(BuiltinComponentId.Metamodule.wireId)) },
         onOpenSnapshot = { navigator.push(Route.Snapshot) },
+        onOpenDynamicManagers = { navigator.push(Route.DynamicManagers) },
+        onOpenManagerTitleDialog = { showManagerTitleDialog = true },
+        onSetCustomManagerTitle = viewModel::setCustomManagerTitle,
     )
 
     when (LocalUiMode.current) {
@@ -73,4 +80,16 @@ fun SettingPager(
         UiMode.Life -> SettingPagerLife(uiState, actions, bottomInnerPadding)
         UiMode.Coui -> SettingPagerCoui(uiState, actions, bottomInnerPadding)
     }
+
+    if (showManagerTitleDialog) {
+        ManagerTitleDialog(
+            initialTitle = uiState.customManagerTitle,
+            onDismiss = { showManagerTitleDialog = false },
+            onConfirm = { title ->
+                actions.onSetCustomManagerTitle(title)
+                showManagerTitleDialog = false
+            },
+        )
+    }
+
 }

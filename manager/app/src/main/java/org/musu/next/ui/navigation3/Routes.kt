@@ -67,6 +67,10 @@ sealed interface Route : NavKey, Parcelable {
     @Serializable
     data object AppProfileTemplate : Route
 
+    @Parcelize
+    @Serializable
+    data object DynamicManagers : Route
+
     /** One page per built-in component; [id] is `BuiltinComponentId.wireId`. */
     @Parcelize
     @Serializable

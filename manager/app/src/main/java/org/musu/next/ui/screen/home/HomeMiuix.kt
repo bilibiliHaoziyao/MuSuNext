@@ -106,6 +106,7 @@ fun HomePagerMiuix(
                 scrollBehavior = scrollBehavior,
                 backdrop = backdrop,
                 barColor = barColor,
+                title = state.managerTitle.ifBlank { stringResource(R.string.app_name) },
             )
         },
         popupHost = { },
@@ -221,11 +222,12 @@ private fun TopBar(
     scrollBehavior: ScrollBehavior,
     backdrop: LayerBackdrop?,
     barColor: Color,
+    title: String = stringResource(R.string.app_name),
 ) {
     BlurredBar(backdrop) {
         TopAppBar(
             color = barColor,
-            title = stringResource(R.string.app_name),
+            title = title,
             actions = {
                 RebootListPopupMiuix()
             },

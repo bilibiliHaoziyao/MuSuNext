@@ -2,6 +2,7 @@ package org.musu.next.data.repository
 
 interface SettingsRepository {
     var uiMode: String
+    var customManagerTitle: String
     var checkUpdate: Boolean
     var checkModuleUpdate: Boolean
     var themeMode: Int

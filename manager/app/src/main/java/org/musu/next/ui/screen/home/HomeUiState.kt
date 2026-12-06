@@ -33,6 +33,8 @@ data class HomeUiState(
     val isSafeMode: Boolean = false,
     val isLateLoadMode: Boolean = false,
     val checkUpdateEnabled: Boolean = true,
+    /** Empty means "use R.string.app_name". */
+    val managerTitle: String = "",
     val latestVersionInfo: LatestVersionInfo = LatestVersionInfo(),
     val currentManagerVersionCode: Long = 0L,
     val systemInfo: SystemInfo = SystemInfo(),

@@ -92,6 +92,7 @@ import org.musu.next.ui.screen.builtin.BuiltinScreen
 import org.musu.next.ui.screen.colorpalette.ColorPaletteScreen
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreen
 import org.musu.next.ui.screen.flash.FlashScreen
+import org.musu.next.ui.screen.dynamicmanagers.DynamicManagersScreen
 import org.musu.next.ui.screen.home.HomePager
 import org.musu.next.ui.screen.install.InstallScreen
 import org.musu.next.ui.screen.module.ModulePager
@@ -278,6 +279,7 @@ class MainActivity : ComponentActivity() {
                             entry<Route.EnvCheck>(swipeDismiss = swipeDismiss) { ScreenSurface { EnvCheckScreen() } }
                             entry<Route.Snapshot>(swipeDismiss = swipeDismiss) { ScreenSurface { SnapshotScreen() } }
                             entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ScreenSurface { ColorPaletteScreen() } }
+                            entry<Route.DynamicManagers>(swipeDismiss = swipeDismiss) { ScreenSurface { DynamicManagersScreen() } }
                             entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { ScreenSurface { AppProfileTemplateScreen() } }
                             entry<Route.Builtin>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { BuiltinScreen(key.id) } }
                             entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { TemplateEditorScreen(key.template, key.readOnly) } }

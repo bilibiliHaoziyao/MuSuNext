@@ -869,3 +869,73 @@ fun restartApp(packageName: String, userId: Int? = null) {
     forceStopApp(packageName, userId)
     launchApp(packageName, userId)
 }
+
+// ---------------------------------------------------------------------------
+// Dynamic managers
+// ---------------------------------------------------------------------------
+
+data class DynamicManagerEntry(
+    val packageName: String,
+    val certSize: Int,
+    val hash: String,
+    val uid: Int,
+)
+
+data class DynamicManagerState(
+    val enabled: Boolean,
+    val entries: List<DynamicManagerEntry>,
+)
+
+data class DynamicManagerSignature(val certSize: Int, val hash: String)
+
+private suspend fun runDynamicManagerCommand(vararg args: String): String =
+    withContext(Dispatchers.IO) {
+        val quoted = args.joinToString(" ") { it.shellQuote() }
+        execKsudForResult("manager $quoted").getOrThrow()
+    }
+
+suspend fun getDynamicManagers(): DynamicManagerState {
+    val lines = runDynamicManagerCommand("list").lines()
+    val enabled = lines.firstOrNull { it.startsWith("enabled:") }
+        ?.substringAfter(':')?.trim()?.toBooleanStrictOrNull() ?: false
+    val entries = lines.drop(1).filter { it.isNotBlank() }.mapNotNull { line ->
+        val fields = line.split('\t')
+        if (fields.size < 4) return@mapNotNull null
+        DynamicManagerEntry(
+            packageName = fields[0],
+            certSize = fields[1].toIntOrNull() ?: return@mapNotNull null,
+            hash = fields[2],
+            uid = fields[3].toIntOrNull() ?: return@mapNotNull null,
+        )
+    }
+    return DynamicManagerState(enabled, entries)
+}
+
+suspend fun setDynamicManagersEnabled(enabled: Boolean) {
+    runDynamicManagerCommand("set-enabled", enabled.toString())
+}
+
+suspend fun removeDynamicManager(packageName: String) {
+    runDynamicManagerCommand("remove", packageName)
+}
+
+suspend fun getDynamicManagerSignature(apkPath: String): DynamicManagerSignature {
+    val output = withContext(Dispatchers.IO) {
+        execKsudForResult("debug get-sign ${apkPath.shellQuote()}").getOrThrow()
+    }
+    val size = Regex("size:\\s*(0x[0-9a-fA-F]+|[0-9]+)").find(output)?.groupValues?.get(1)
+        ?: error("Could not parse signature size")
+    val certSize = if (size.startsWith("0x")) size.substring(2).toLong(16).toInt() else size.toInt()
+    val hash = Regex("hash:\\s*([0-9a-fA-F]{64})").find(output)?.groupValues?.get(1)
+        ?: error("Could not parse signature hash")
+    return DynamicManagerSignature(certSize, hash)
+}
+
+suspend fun addDynamicManager(packageName: String, signature: DynamicManagerSignature) {
+    runDynamicManagerCommand(
+        "add",
+        packageName,
+        signature.certSize.toString(),
+        signature.hash,
+    )
+}

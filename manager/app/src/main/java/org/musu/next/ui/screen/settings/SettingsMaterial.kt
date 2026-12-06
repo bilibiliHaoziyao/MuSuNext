@@ -157,6 +157,20 @@ fun SettingPagerMaterial(
                             }
                         )
                     }
+                    add {
+                        SegmentedListItem(
+                            onClick = actions.onOpenManagerTitleDialog,
+                            headlineContent = { Text(stringResource(id = R.string.settings_manager_title)) },
+                            supportingContent = { Text(stringResource(id = R.string.settings_manager_title_summary)) },
+                            leadingContent = { Icon(Icons.Filled.Description, stringResource(id = R.string.settings_manager_title)) },
+                            trailingContent = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    null
+                                )
+                            }
+                        )
+                    }
                 }
             )
 
@@ -343,6 +357,22 @@ fun SettingPagerMaterial(
                             headlineContent = { Text(stringResource(id = R.string.snapshot_settings_entry)) },
                             supportingContent = { Text(stringResource(id = R.string.snapshot_settings_entry_summary)) },
                             leadingContent = { Icon(Icons.Filled.Backup, null) },
+                            trailingContent = {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                            },
+                        )
+                    }
+                )
+
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    title = stringResource(id = R.string.settings_dynamic_managers),
+                    content = listOf {
+                        SegmentedListItem(
+                            onClick = actions.onOpenDynamicManagers,
+                            headlineContent = { Text(stringResource(id = R.string.settings_dynamic_managers)) },
+                            supportingContent = { Text(stringResource(id = R.string.settings_dynamic_managers_summary)) },
+                            leadingContent = { Icon(Icons.Filled.AdminPanelSettings, null) },
                             trailingContent = {
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                             },

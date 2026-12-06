@@ -110,6 +110,7 @@ fun SettingPagerCoui(
             KsuIsValid {
                 CouiFeatureSection(uiState, actions)
                 CouiBuiltinSection(uiState, actions)
+                CouiDynamicManagersSection(actions)
                 CouiSnapshotSection(actions)
                 CouiAdvancedSection(uiState, actions)
             }
@@ -207,6 +208,14 @@ private fun CouiAppearanceSection(uiState: SettingsUiState, actions: SettingsScr
             icon = Icons.Filled.Palette,
             onClick = actions.onOpenTheme,
             showChevron = true,
+            showDivider = true,
+        )
+        CouiListItem(
+            title = stringResource(R.string.settings_manager_title),
+            subtitle = stringResource(R.string.settings_manager_title_summary),
+            icon = Icons.Filled.Description,
+            onClick = actions.onOpenManagerTitleDialog,
+            showChevron = true,
             showDivider = false,
         )
     }
@@ -290,6 +299,19 @@ private fun CouiBuiltinSection(uiState: SettingsUiState, actions: SettingsScreen
             title = stringResource(R.string.builtin_meta_title),
             subtitle = builtinSummaryText(uiState.builtin.component(BuiltinComponentId.Metamodule)),
             onClick = actions.onOpenBuiltinMetamodule,
+            showDivider = false,
+        )
+    }
+}
+
+@Composable
+private fun CouiDynamicManagersSection(actions: SettingsScreenActions) {
+    CouiCard {
+        CouiNavItem(
+            icon = Icons.Filled.AdminPanelSettings,
+            title = stringResource(R.string.settings_dynamic_managers),
+            subtitle = stringResource(R.string.settings_dynamic_managers_summary),
+            onClick = actions.onOpenDynamicManagers,
             showDivider = false,
         )
     }

@@ -24,6 +24,8 @@ mod cli_non_android;
 mod debug;
 mod defs;
 mod dirtyfrag;
+#[cfg(target_os = "android")]
+mod dynamic_manager;
 mod envcheck;
 #[cfg(target_os = "android")]
 mod feature;

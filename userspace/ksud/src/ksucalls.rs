@@ -156,6 +156,10 @@ fn ksuctl<T>(request: u32, arg: *mut T) -> Result<i32> {
 }
 
 // API implementations
+pub fn dynamic_manager_io(cmd: *mut ksu_uapi::ksu_manager_cmd) -> Result<()> {
+    ksuctl(ksu_uapi::KSU_IOCTL_MANAGER_CMD, cmd).map(|_| ())
+}
+
 pub fn get_info() -> ksu_uapi::ksu_get_info_cmd {
     *INFO_CACHE.get_or_init(|| {
         let mut cmd = ksu_uapi::ksu_get_info_cmd {

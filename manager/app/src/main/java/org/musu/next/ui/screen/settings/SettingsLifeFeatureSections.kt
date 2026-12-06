@@ -110,6 +110,16 @@ internal fun BuiltinSection(uiState: SettingsUiState, actions: SettingsScreenAct
 }
 
 @Composable
+internal fun DynamicManagersSection(actions: SettingsScreenActions) {
+    LifeNavItem(
+        icon = Icons.Filled.AdminPanelSettings,
+        title = stringResource(R.string.settings_dynamic_managers),
+        subtitle = stringResource(R.string.settings_dynamic_managers_summary),
+        onClick = actions.onOpenDynamicManagers,
+    )
+}
+
+@Composable
 internal fun SnapshotSection(actions: SettingsScreenActions) {
     LifeNavItem(
         icon = Icons.Filled.Backup,

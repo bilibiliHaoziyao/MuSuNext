@@ -10,6 +10,8 @@ import org.musu.next.ui.screen.builtin.BuiltinUiState
 data class SettingsUiState(
     val uiMode: String = UiMode.DEFAULT_VALUE,
     val checkUpdate: Boolean = true,
+    /** Empty means "use R.string.app_name". */
+    val customManagerTitle: String = "",
     val checkModuleUpdate: Boolean = true,
     val themeMode: Int = 0,
     val miuixMonet: Boolean = false,
@@ -89,4 +91,7 @@ data class SettingsScreenActions(
     val onOpenBuiltinZygisk: () -> Unit,
     val onOpenBuiltinMetamodule: () -> Unit,
     val onOpenSnapshot: () -> Unit,
+    val onOpenDynamicManagers: () -> Unit,
+    val onOpenManagerTitleDialog: () -> Unit,
+    val onSetCustomManagerTitle: (String) -> Unit,
 )
