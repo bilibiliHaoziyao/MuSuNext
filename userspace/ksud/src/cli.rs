@@ -294,7 +294,11 @@ enum Manager {
     /// Remove a registered dynamic manager
     Remove { package: String },
     /// Enable or disable the dynamic manager feature
-    SetEnabled { enabled: bool },
+    SetEnabled {
+        /// true or false
+        #[arg(action = clap::ArgAction::Set, value_parser = clap::builder::BoolishValueParser::new())]
+        enabled: bool,
+    },
     /// Remove all dynamic managers
     Clear,
 }
