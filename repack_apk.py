@@ -331,6 +331,22 @@ def do_repack(args: argparse.Namespace) -> int:
         print(f"[INFO] No arch configured, using: {', '.join(arch_filters)}")
 
     ksud_by_arch = find_ksud_binaries_by_arch(cfg["ksud_build_type"], arch_filters)
+    # Guard: ksud embeds bin/<arch>/ksuinit at compile time. If it was never built
+    # (CI produces it in a separate job), the APK patches boot but dies at runtime
+    # with "Failed to load ksuinit".
+    arch_to_bin_dir = {"arm64-v8a": "aarch64", "armeabi-v7a": "arm", "x86_64": "x86_64", "x86": "x86"}
+    missing_ksuinit = [
+        arch
+        for arch in ksud_by_arch
+        if (bin_dir := arch_to_bin_dir.get(arch))
+        and not (ws_root / "userspace" / "ksud" / "bin" / bin_dir / "ksuinit").is_file()
+    ]
+    if missing_ksuinit:
+        raise RuntimeError(
+            "ksuinit missing for architecture(s): "
+            + ", ".join(missing_ksuinit)
+            + ". Build it first (see .github/workflows/ksuinit.yml); otherwise the APK fails with 'Failed to load ksuinit'."
+        )
     missing_ksud_arches = [arch for arch in arch_filters if arch not in ksud_by_arch]
     if missing_ksud_arches:
         existing_ksud_arches = set(collect_existing_ksud_arches(apk))
