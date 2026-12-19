@@ -2,4 +2,4 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
-Sitemap: https://github.com/bilibiliHaoziyao/MuSuNext/sitemap.xml
+Sitemap: https://xn--jiu285e.xn--7ct11k.cn/sitemap.xml

@@ -1,6 +1,6 @@
 import type { PageData } from 'vitepress'
 
-export const SITE_URL = 'https://su.novasync.cn'
+export const SITE_URL = 'https://xn--jiu285e.xn--7ct11k.cn' // 慕苏.慕寒.cn
 
 // Describes the project for search engines and AI agents. SoftwareSourceCode is used
 // instead of SoftwareApplication, which Google flags as invalid without ratings.

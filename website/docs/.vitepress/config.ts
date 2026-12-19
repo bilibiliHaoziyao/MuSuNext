@@ -58,6 +58,14 @@ export default defineConfig( {
         ],
     },
     head: [
+        // Domain migration: su.novasync.cn -> 慕苏.慕寒.cn (xn--jiu285e.xn--7ct11k.cn).
+        // GitHub Pages has no server-side redirect, so fall back to a client one.
+        ['script', {}, `(function(){
+  var OLD='su.novasync.cn';
+  var h=location.hostname.toLowerCase();
+  if(h!==OLD&&h!=='www.'+OLD)return;
+  location.replace('https://xn--jiu285e.xn--7ct11k.cn'+location.pathname+location.search+location.hash);
+})();`],
         // The four home routes are static landing pages written after build,
         // while VitePress's SPA router still holds the stale in-memory home
         // component. Force a full page load for brand-logo links so visitors
@@ -94,7 +102,7 @@ export default defineConfig( {
         }],
     ],
     sitemap: {
-        hostname: 'https://su.novasync.cn'
+        hostname: SITE_URL
     },
     buildEnd: async (config: SiteConfig) => {
         const templateDir = resolve(config.outDir, 'templates');
