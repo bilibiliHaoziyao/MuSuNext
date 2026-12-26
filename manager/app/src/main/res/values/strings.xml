@@ -483,4 +483,23 @@
     <string name="settings_manager_title_save">Save</string>
     <string name="settings_manager_title_cancel">Cancel</string>
     <string name="search_hint">Search</string>
+
+    <!-- Safety overview and quick controls -->
+    <string name="safety_overview_title">Security overview</string>
+    <string name="safety_overview_risk_safe">Protection looks good</string>
+    <string name="safety_overview_risk_warning">Some security settings need attention</string>
+    <string name="safety_overview_refresh">Refresh</string>
+    <string name="safety_selinux_enforcing_caption">SELinux policy is enforced</string>
+    <string name="safety_selinux_permissive_caption">SELinux policy is not enforced</string>
+    <string name="safety_authorized_apps_title">Root-allowed apps</string>
+    <string name="safety_authorized_apps_caption">Apps granted root access</string>
+    <string name="safety_audit_title_label">Root audit</string>
+    <string name="safety_audit_dropped_caption">%1$d log entries dropped</string>
+    <string name="safety_exposure_tile_title">Exposure surface</string>
+    <string name="safety_exposure_tile_caption">Tap to open environment check</string>
+    <string name="safety_quick_switches_title">Protection quick controls</string>
+    <string name="safety_auto_jailbreak_late_load_only">Only available in late-load mode</string>
+    <string name="safety_auto_jailbreak_active_warning">Auto jailbreak is on: privileges will be escalated automatically via Magica at boot if Permissive SELinux is detected.</string>
+    <string name="safety_auto_jailbreak_confirm_title">Enable auto jailbreak?</string>
+    <string name="safety_auto_jailbreak_confirm_content">When enabled, if SELinux is in Permissive mode at boot, Magica will be used to escalate privileges automatically. This grants extremely high privileges and requires autostart permission; only enable it if you fully understand the security risk.</string>
 </resources>

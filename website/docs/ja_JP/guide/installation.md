@@ -2,7 +2,7 @@
 
 ## デバイスが対応しているか確認する
 
-[GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) から最新の MuSu Next Manager（現在 **v0.1.3**。モジュール画面のボタン・バッジ・区切り線の色異常を修正し、検索・入力・ドロップダウン・数値ダイアログを公式 COUI コンポーネントへ全面置換。カーネル・UAPI・ksud は 0.1.0 以降 upstream KernelSU v3.3.2 に同期済み）をダウンロードし、お使いのデバイスにインストールしてください。
+[GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) から最新の MuSu Next Manager（現在 **v0.1.4**。セキュリティ画面に概要カード（SELinux 状態・Root 許可アプリ数・監査破棄ログ・露出結果）と 6 つの保護スイッチのクイック操作（カーネルマウント解除・SELinux 隠し・デフォルトマウント解除・ADB Root・Shell root の ADB 限定・自動昇格の確認と警告）を追加。0.1.3 の色修正と公式 COUI 化も含みます。カーネル・UAPI・ksud は 0.1.0 以降 upstream KernelSU v3.3.2 に同期済み）をダウンロードし、お使いのデバイスにインストールしてください。
 
 - アプリが「非対応」と表示した場合は、**自分でカーネルをコンパイルする必要がある**という意味です。MuSu Next は書き込むためのブートイメージを提供しません。
 - アプリが「未インストール」と表示した場合、お使いのデバイスは MuSu Next に対応しています。

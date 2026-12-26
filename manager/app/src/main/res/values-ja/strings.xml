@@ -291,4 +291,23 @@
     <string name="settings_load_failed">一部の設定を読み込めませんでした: %1$s</string>
     <string name="action_back">戻る</string>
     <string name="search_hint">検索</string>
+
+    <!-- Safety overview and quick controls -->
+    <string name="safety_overview_title">セキュリティ概要</string>
+    <string name="safety_overview_risk_safe">保護状態は良好です</string>
+    <string name="safety_overview_risk_warning">注意が必要なセキュリティ項目があります</string>
+    <string name="safety_overview_refresh">更新</string>
+    <string name="safety_selinux_enforcing_caption">SELinux ポリシーを強制中</string>
+    <string name="safety_selinux_permissive_caption">SELinux ポリシーが強制されていません</string>
+    <string name="safety_authorized_apps_title">Root 許可アプリ</string>
+    <string name="safety_authorized_apps_caption">root 権限が付与されたアプリ</string>
+    <string name="safety_audit_title_label">Root 監査</string>
+    <string name="safety_audit_dropped_caption">ログ破棄: %1$d 件</string>
+    <string name="safety_exposure_tile_title">環境の露出面</string>
+    <string name="safety_exposure_tile_caption">タップして環境チェックを開く</string>
+    <string name="safety_quick_switches_title">保護スイッチのクイック操作</string>
+    <string name="safety_auto_jailbreak_late_load_only">late-load モードでのみ使用可能</string>
+    <string name="safety_auto_jailbreak_active_warning">自動昇格がオンです：起動時に Permissive SELinux を検出すると Magica で自動昇格します。リスクに注意してください。</string>
+    <string name="safety_auto_jailbreak_confirm_title">自動昇格を有効化しますか？</string>
+    <string name="safety_auto_jailbreak_confirm_content">有効にすると、起動時に SELinux が Permissive（寛容）モードの場合、Magica で自動的に権限昇格が行われます。非常に高い権限を付与し、自動起動の許可が必要です。セキュリティリスクを十分に理解している場合のみ有効にしてください。</string>
 </resources>

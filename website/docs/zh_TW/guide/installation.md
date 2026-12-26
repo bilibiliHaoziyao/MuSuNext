@@ -2,7 +2,7 @@
 
 ## 檢查您的裝置是否受支援 {#check-if-your-device-is-supported}
 
-從 [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) 下載最新版 MuSu Next 管理器（目前為 **v0.1.3**，修復模組頁按鈕/標籤/分割線色彩異常，並將搜尋、輸入、下拉與數值彈窗全面替換為官方 COUI 元件；核心、UAPI 與 ksud 自 0.1.0 起已同步上游 KernelSU v3.3.2），然後安裝至裝置並開啟：
+從 [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) 下載最新版 MuSu Next 管理器（目前為 **v0.1.4**，在安全頁新增安全總覽（SELinux 狀態、Root 授權應用數、稽核丟棄日誌、暴露面結果）與六個防護開關速控（核心卸載、SELinux 隱藏、預設卸載、ADB Root、限制 Shell Root 僅限 ADB、自動提權確認與警示），並包含 0.1.3 的模組配色與官方 COUI 元件修復；核心、UAPI 與 ksud 自 0.1.0 起已同步上游 KernelSU v3.3.2），然後安裝至裝置並開啟：
 
 - 如果顯示「不支援」，則表示您的裝置不支援 MuSu Next，您需要自行編譯核心才能繼續使用，MuSu Next 官方也永遠不會提供一個您可以寫入的 Boot 映像。
 - 如果顯示「未安裝」，那麼 MuSu Next 支援您的裝置。

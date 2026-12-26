@@ -2,6 +2,14 @@
 
 All notable changes to MuSu Next will be documented in this file.
 
+## [0.1.4] - 2026-12-26
+
+### Added
+- **安全页新增「安全总览」卡片**：一屏汇总 SELinux 状态（Enforcing / Permissive / 被禁用 / 未知，Permissive 或被禁用高亮橙色警告并提示策略未强制执行）、Root 授权应用数量（`getSuperuserCount`）、Root 审计开启状态与内核 `dropped` 日志丢弃累计条数、环境暴露面最近检测结果（点击直达环境检测），附「防护状态良好 / 存在风险项」风险横幅与手动刷新按钮
+- **安全页新增「防护开关速控」卡片（6 个高敏感开关就地控制）**：内核卸载模块、SELinux 隐藏、默认卸载模块、ADB Root、限制 Shell Root 仅限 ADB（`shell_su_adb_only`）、自动提权（`auto_jailbreak`）。完全复用设置页同一套 `SettingsViewModel` / `SettingsRepository` 读写与落盘逻辑（保留 `supported` / `unsupported` / `managed` / `forced` 状态门控与 `SELinux hide` 的 `-EAGAIN` 需重启语义），与设置页双向一致
+- **自动提权安全警示与二次确认**：开启自动提权前弹出风险确认对话框，关闭则立即生效；开启状态下显示橙色风险警示卡（说明 Permissive SELinux 下开机经 Magica 自动提权的风险）；非 late-load 模式下开关禁用并明确提示「仅 late-load 模式可用」
+- COUI 与 Material 两套界面同步实现上述总览与开关卡片，新增 17 个多语言词条（英 / 简中 / 繁中台 / 繁中港 / 日）；版本升级至 `0.1.4`（`versionCode 24`）
+
 ## [0.1.3] - 2026-12-26
 
 ### Fixed

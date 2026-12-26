@@ -1,6 +1,7 @@
 package org.musu.next.ui.screen.safety
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -14,13 +15,19 @@ import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
 import org.musu.next.ui.component.RootRequiredHint
+import org.musu.next.ui.component.dialog.rememberConfirmDialog
 import org.musu.next.ui.component.isKernelSuAvailable
 import org.musu.next.ui.navigation3.LocalNavigator
 import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.screen.envcheck.EnvCheckUiState
+import org.musu.next.ui.screen.settings.SettingsUiState
 import org.musu.next.ui.util.SulogEntry
 import org.musu.next.ui.util.SulogEventType
 import org.musu.next.ui.viewmodel.EnvCheckViewModel
+import org.musu.next.ui.viewmodel.SafetyOverviewState
+import org.musu.next.ui.viewmodel.SafetyOverviewViewModel
+import org.musu.next.ui.viewmodel.SelinuxMode
+import org.musu.next.ui.viewmodel.SettingsViewModel
 import org.musu.next.ui.viewmodel.SulogUiState
 import org.musu.next.ui.viewmodel.SulogViewModel
 
@@ -41,10 +48,42 @@ data class SafetyActions(
     val onOpenFullLog: () -> Unit,
 )
 
+@Immutable
+data class SafetyEntryOverviewData(
+    val settings: SettingsUiState,
+    val overview: SafetyOverviewState,
+    val isSulogEnabled: Boolean,
+    val droppedCount: Long,
+    val envState: EnvCheckUiState,
+)
+
 data class SafetyEntryActions(
     val onOpenAudit: () -> Unit,
     val onOpenEnvCheck: () -> Unit,
+    val onSetKernelUmountEnabled: (Boolean) -> Unit = {},
+    val onSetSelinuxHideEnabled: (Boolean) -> Unit = {},
+    val onSetDefaultUmountModules: (Boolean) -> Unit = {},
+    val onSetAdbRootEnabled: (Boolean) -> Unit = {},
+    val onSetShellSuAdbOnlyEnabled: (Boolean) -> Unit = {},
+    val onSetAutoJailbreak: (Boolean) -> Unit = {},
+    val onRefreshOverview: () -> Unit = {},
 )
+
+/** Sum lost sulog records from kernel `dropped` events; a missing count still means at least one. */
+fun computeSulogDroppedCount(entries: List<SulogEntry>): Long =
+    entries.asSequence()
+        .filter { it.eventType == SulogEventType.Dropped }
+        .sumOf { entry ->
+            (entry.fields["dropped"]?.toLongOrNull() ?: 1L).coerceAtLeast(0L)
+        }
+
+fun isSafetyOverviewWarning(overviewData: SafetyEntryOverviewData): Boolean {
+    val selinuxWarn = overviewData.overview.selinuxMode == SelinuxMode.PERMISSIVE ||
+        overviewData.overview.selinuxMode == SelinuxMode.DISABLED
+    val autoJailbreakWarn = overviewData.settings.autoJailbreak
+    val exposureWarn = overviewData.envState.result?.let { it.ok && it.effectiveExposedCount > 0 } == true
+    return selinuxWarn || autoJailbreakWarn || exposureWarn
+}
 
 /**
  * Aggregate sulog entries into per-app audit stats.
@@ -98,6 +137,10 @@ fun SafetyPager(
     val sulogState by sulogViewModel.uiState.collectAsStateWithLifecycle()
     val envViewModel = viewModel<EnvCheckViewModel>()
     val envState by envViewModel.uiState.collectAsStateWithLifecycle()
+    val settingsViewModel = viewModel<SettingsViewModel>()
+    val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val overviewViewModel = viewModel<SafetyOverviewViewModel>()
+    val overviewState by overviewViewModel.uiState.collectAsStateWithLifecycle()
     val uiMode = LocalUiMode.current
     val latestIsCurrentPage by rememberUpdatedState(isCurrentPage)
 
@@ -105,8 +148,29 @@ fun SafetyPager(
         if (latestIsCurrentPage) {
             sulogViewModel.refreshLatest()
             envViewModel.requestPreview()
+            settingsViewModel.refresh()
+            overviewViewModel.refresh()
         }
     }
+
+    val droppedCount = remember(sulogState.entries) { computeSulogDroppedCount(sulogState.entries) }
+    val overviewData = remember(settingsState, overviewState, sulogState.isSulogEnabled, droppedCount, envState) {
+        SafetyEntryOverviewData(
+            settings = settingsState,
+            overview = overviewState,
+            isSulogEnabled = sulogState.isSulogEnabled,
+            droppedCount = droppedCount,
+            envState = envState,
+        )
+    }
+
+    val confirmAutoJailbreak = rememberConfirmDialog(
+        onConfirm = { settingsViewModel.setAutoJailbreak(true) },
+    )
+    val autoJailbreakTitle = stringResource(R.string.safety_auto_jailbreak_confirm_title)
+    val autoJailbreakContent = stringResource(R.string.safety_auto_jailbreak_confirm_content)
+    val confirmText = stringResource(R.string.confirm)
+    val cancelText = stringResource(android.R.string.cancel)
 
     val auditCalls = remember(sulogState.entries) {
         aggregateAuditStats(sulogState.entries).sumOf { it.total }
@@ -117,12 +181,35 @@ fun SafetyPager(
     val actions = SafetyEntryActions(
         onOpenAudit = { navigator.push(Route.SafetyAudit) },
         onOpenEnvCheck = { navigator.push(Route.EnvCheck) },
+        onSetKernelUmountEnabled = settingsViewModel::setKernelUmountEnabled,
+        onSetSelinuxHideEnabled = settingsViewModel::setSelinuxHideEnabled,
+        onSetDefaultUmountModules = settingsViewModel::setDefaultUmountModules,
+        onSetAdbRootEnabled = settingsViewModel::setAdbRootEnabled,
+        onSetShellSuAdbOnlyEnabled = settingsViewModel::setShellSuAdbOnlyEnabled,
+        onSetAutoJailbreak = { enabled ->
+            if (!enabled) {
+                settingsViewModel.setAutoJailbreak(false)
+            } else {
+                confirmAutoJailbreak.showConfirm(
+                    title = autoJailbreakTitle,
+                    content = autoJailbreakContent,
+                    confirm = confirmText,
+                    dismiss = cancelText,
+                )
+            }
+        },
+        onRefreshOverview = {
+            overviewViewModel.refresh()
+            settingsViewModel.refresh()
+            envViewModel.check()
+        },
     )
 
     when (uiMode) {
         UiMode.Material -> SafetyEntryMaterial(
             auditStatus = auditStatus,
             envStatus = envStatus,
+            overviewData = overviewData,
             actions = actions,
             bottomInnerPadding = bottomInnerPadding,
         )
@@ -130,6 +217,7 @@ fun SafetyPager(
         UiMode.Coui -> SafetyEntryCoui(
             auditStatus = auditStatus,
             envStatus = envStatus,
+            overviewData = overviewData,
             actions = actions,
             bottomInnerPadding = bottomInnerPadding,
         )

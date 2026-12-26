@@ -476,4 +476,23 @@
     <string name="settings_manager_title_save">保存</string>
     <string name="settings_manager_title_cancel">取消</string>
     <string name="search_hint">搜索</string>
+
+    <!-- Safety overview and quick controls -->
+    <string name="safety_overview_title">安全总览</string>
+    <string name="safety_overview_risk_safe">当前防护状态良好</string>
+    <string name="safety_overview_risk_warning">存在需要关注的安全风险项</string>
+    <string name="safety_overview_refresh">刷新</string>
+    <string name="safety_selinux_enforcing_caption">SELinux 策略强制执行中</string>
+    <string name="safety_selinux_permissive_caption">SELinux 策略未强制执行</string>
+    <string name="safety_authorized_apps_title">Root 授权应用</string>
+    <string name="safety_authorized_apps_caption">已授予 root 权限的应用</string>
+    <string name="safety_audit_title_label">Root 审计</string>
+    <string name="safety_audit_dropped_caption">日志丢弃 %1$d 条</string>
+    <string name="safety_exposure_tile_title">环境暴露面</string>
+    <string name="safety_exposure_tile_caption">点击查看环境检测</string>
+    <string name="safety_quick_switches_title">防护开关速控</string>
+    <string name="safety_auto_jailbreak_late_load_only">仅 late-load 模式可用</string>
+    <string name="safety_auto_jailbreak_active_warning">自动提权已开启：每次开机若检测到 Permissive SELinux，将通过 Magica 自动提权，请注意风险。</string>
+    <string name="safety_auto_jailbreak_confirm_title">开启自动提权？</string>
+    <string name="safety_auto_jailbreak_confirm_content">开启后，每次开机若检测到 SELinux 处于 Permissive（宽容）模式，将自动通过 Magica 提权。该操作权限极高且需要自启动权限，仅在明确了解安全风险和用途时开启。</string>
 </resources>
