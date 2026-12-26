@@ -2,7 +2,7 @@
 
 ## デバイスが対応しているか確認する
 
-[GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) から最新の MuSu Next Manager（現在 **v0.1.1**。UI は公式 COUI に移行、カーネル・UAPI・ksud は 0.1.0 以降 upstream KernelSU v3.3.2 に同期済み）をダウンロードし、お使いのデバイスにインストールしてください。
+[GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) から最新の MuSu Next Manager（現在 **v0.1.2**。0.1.1 の COUI 重複表示と Material・ダイアログのクラッシュを修正し、About 画面を公式 COUI で再構築。0.1.1 は撤回済み。カーネル・UAPI・ksud は 0.1.0 以降 upstream KernelSU v3.3.2 に同期済み）をダウンロードし、お使いのデバイスにインストールしてください。
 
 - アプリが「非対応」と表示した場合は、**自分でカーネルをコンパイルする必要がある**という意味です。MuSu Next は書き込むためのブートイメージを提供しません。
 - アプリが「未インストール」と表示した場合、お使いのデバイスは MuSu Next に対応しています。

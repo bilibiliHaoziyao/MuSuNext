@@ -4,7 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.materialkolor.PaletteStyle
+import org.musu.next.ui.theme.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import org.musu.next.data.repository.SettingsRepository
 import org.musu.next.data.repository.SettingsRepositoryImpl

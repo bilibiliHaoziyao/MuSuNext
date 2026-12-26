@@ -109,7 +109,6 @@ fun HomePagerCoui(
                 title = state.managerTitle.ifBlank { stringResource(R.string.app_name) },
             )
         },
-        popupHost = { },
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     ) { innerPadding ->
         Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {

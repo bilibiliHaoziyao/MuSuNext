@@ -98,7 +98,6 @@ internal fun InstallScreenCoui(
                 barColor = barColor,
             )
         },
-        popupHost = { },
         snackbarHost = {
             SnackbarHost(
                 state = snackbarHost,

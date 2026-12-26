@@ -117,7 +117,6 @@ fun ExecuteModuleActionScreenCoui(
                 barColor = barColor,
             )
         },
-        popupHost = { },
         floatingActionButton = {
             if (state.isComplete) {
                 FloatingActionButton(

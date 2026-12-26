@@ -149,213 +149,215 @@ fun SulogScreenCoui(
         onDismiss = { selectedEntry = null },
     )
 
-    Scaffold(
-        topBar = {
-            BlurredBar(backdrop) {
-                searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                    TopAppBar(
-                        color = barColor,
-                        title = stringResource(R.string.settings_sulog),
-                        navigationIcon = {
-                            IconButton(
-                                onClick = actions.onBack,
-                            ) {
-                                val layoutDirection = LocalLayoutDirection.current
-                                Icon(
-                                    modifier = Modifier.graphicsLayer {
-                                        if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
-                                    },
-                                    imageVector = COUIIcons.Back,
-                                    contentDescription = null,
-                                    tint = colorScheme.labelPrimary,
-                                )
-                            }
-                        },
-                        actions = {
-                            IconButton(
-                                modifier = Modifier.padding(end = 8.dp),
-                                onClick = actions.onCleanFile,
-                            ) {
-                                Icon(
-                                    imageVector = COUIIcons.Delete,
-                                    tint = colorScheme.labelPrimary,
-                                    contentDescription = stringResource(R.string.sulog_clean_title),
-                                )
-                            }
-
-                            Box {
-                                val showFilterPopup = remember { mutableStateOf(false) }
-                                OverlayListPopup(
-                                    show = showFilterPopup.value,
-                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
-                                    alignment = PopupPositionProvider.Align.TopEnd,
-                                    onDismissRequest = {
-                                        showFilterPopup.value = false
-                                    },
-                                    content = {
-                                        ListPopupColumn {
-                                            SulogEventFilter.entries.forEachIndexed { index, filter ->
-                                                DropdownImpl(
-                                                    text = sulogFilterLabel(filter),
-                                                    isSelected = filter in state.selectedFilters,
-                                                    optionSize = SulogEventFilter.entries.size,
-                                                    onSelectedIndexChange = {
-                                                        actions.onToggleFilter(filter)
-                                                    },
-                                                    index = index,
-                                                )
-                                            }
-                                        }
-                                    },
-                                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                BlurredBar(backdrop) {
+                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
+                        TopAppBar(
+                            color = barColor,
+                            title = stringResource(R.string.settings_sulog),
+                            navigationIcon = {
                                 IconButton(
-                                    onClick = { showFilterPopup.value = true },
-                                    holdDownState = showFilterPopup.value,
+                                    onClick = actions.onBack,
+                                ) {
+                                    val layoutDirection = LocalLayoutDirection.current
+                                    Icon(
+                                        modifier = Modifier.graphicsLayer {
+                                            if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                                        },
+                                        imageVector = COUIIcons.Back,
+                                        contentDescription = null,
+                                        tint = colorScheme.labelPrimary,
+                                    )
+                                }
+                            },
+                            actions = {
+                                IconButton(
+                                    modifier = Modifier.padding(end = 8.dp),
+                                    onClick = actions.onCleanFile,
                                 ) {
                                     Icon(
-                                        imageVector = COUIIcons.Filter,
+                                        imageVector = COUIIcons.Delete,
                                         tint = colorScheme.labelPrimary,
-                                        contentDescription = stringResource(R.string.sulog_filter_title),
+                                        contentDescription = stringResource(R.string.sulog_clean_title),
+                                    )
+                                }
+
+                                Box {
+                                    val showFilterPopup = remember { mutableStateOf(false) }
+                                    OverlayListPopup(
+                                        show = showFilterPopup.value,
+                                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                        alignment = PopupPositionProvider.Align.TopEnd,
+                                        onDismissRequest = {
+                                            showFilterPopup.value = false
+                                        },
+                                        content = {
+                                            ListPopupColumn {
+                                                SulogEventFilter.entries.forEachIndexed { index, filter ->
+                                                    DropdownImpl(
+                                                        text = sulogFilterLabel(filter),
+                                                        isSelected = filter in state.selectedFilters,
+                                                        optionSize = SulogEventFilter.entries.size,
+                                                        onSelectedIndexChange = {
+                                                            actions.onToggleFilter(filter)
+                                                        },
+                                                        index = index,
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    )
+                                    IconButton(
+                                        onClick = { showFilterPopup.value = true },
+                                        holdDownState = showFilterPopup.value,
+                                    ) {
+                                        Icon(
+                                            imageVector = COUIIcons.Filter,
+                                            tint = colorScheme.labelPrimary,
+                                            contentDescription = stringResource(R.string.sulog_filter_title),
+                                        )
+                                    }
+                                }
+                            },
+                            scrollBehavior = scrollBehavior,
+                            bottomContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
+                                        .onGloballyPositioned { coordinates ->
+                                            with(density) {
+                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
+                                                if (searchStatus.offsetY != newOffsetY) {
+                                                    onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
+                                                }
+                                            }
+                                        }
+                                        .then(
+                                            if (searchStatus.isCollapsed()) {
+                                                Modifier.pointerInput(Unit) {
+                                                    detectTapGestures {
+                                                        onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                    }
+                                                }
+                                            } else Modifier,
+                                        ),
+                                ) {
+                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                }
+                            }
+                        )
+                    }
+                }
+            },
+
+            contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
+        ) { innerPadding ->
+            val layoutDirection = LocalLayoutDirection.current
+            searchStatus.SearchBox {
+                PullToRefresh(
+                    isRefreshing = state.isLoading || state.isRefreshing,
+                    pullToRefreshState = pullToRefreshState,
+                    onRefresh = actions.onRefresh,
+                    refreshTexts = refreshTexts,
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding() + 6.dp,
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection),
+                    ),
+                ) {
+                    val latestVisibleEntries = rememberUpdatedState(state.visibleEntries)
+                    ScrollToTopOnChange(
+                        listState,
+                        state.searchText,
+                        state.selectedFilters,
+                        state.selectedFilePath,
+                    ) { latestVisibleEntries.value }
+                    Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .scrollEndHaptic()
+                                .overScrollVertical()
+                                .nestedScroll(scrollBehavior.nestedScrollConnection),
+                            contentPadding = PaddingValues(
+                                top = innerPadding.calculateTopPadding() + 6.dp,
+                                start = innerPadding.calculateStartPadding(layoutDirection),
+                                end = innerPadding.calculateEndPadding(layoutDirection),
+                            ),
+                            overscrollEffect = null,
+                        ) {
+                            item {
+                                SulogStatusSection(state, actions)
+                            }
+
+                            item {
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp)
+                                        .padding(bottom = 12.dp),
+                                ) {
+                                    OverlayDropdownPreference(
+                                        title = stringResource(R.string.sulog_log_files),
+                                        items = fileSelector.items,
+                                        enabled = fileSelector.items.isNotEmpty(),
+                                        selectedIndex = fileSelector.selectedIndex,
+                                        onSelectedIndexChange = { index ->
+                                            state.files.getOrNull(index)?.let { file ->
+                                                actions.onSelectFile(file.path)
+                                            }
+                                        },
                                     )
                                 }
                             }
-                        },
-                        scrollBehavior = scrollBehavior,
-                        bottomContent = {
-                            Box(
-                                modifier = Modifier
-                                    .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                    .onGloballyPositioned { coordinates ->
-                                        with(density) {
-                                            val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                            if (searchStatus.offsetY != newOffsetY) {
-                                                onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                            }
-                                        }
-                                    }
-                                    .then(
-                                        if (searchStatus.isCollapsed()) {
-                                            Modifier.pointerInput(Unit) {
-                                                detectTapGestures {
-                                                    onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
-                                                }
-                                            }
-                                        } else Modifier,
-                                    ),
-                            ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
-                            }
-                        }
-                    )
-                }
-            }
-        },
-        popupHost = {
-            searchStatus.SearchPager(
-                onSearchStatusChange = ::onSearchStatusChange,
-                defaultResult = {},
-                searchBarTopPadding = dynamicTopPadding,
-            ) {
-                val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .overScrollVertical(),
-                ) {
-                    item {
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    sulogEntriesSection(
-                        entries = state.visibleEntries,
-                        errorMessage = state.errorMessage,
-                        onEntryClick = { selectedEntry = it },
-                    )
-                    item {
-                        Spacer(Modifier.height(imeBottomPadding))
-                    }
-                }
-            }
-        },
-        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
-    ) { innerPadding ->
-        val layoutDirection = LocalLayoutDirection.current
-        searchStatus.SearchBox {
-            PullToRefresh(
-                isRefreshing = state.isLoading || state.isRefreshing,
-                pullToRefreshState = pullToRefreshState,
-                onRefresh = actions.onRefresh,
-                refreshTexts = refreshTexts,
-                contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding() + 6.dp,
-                    start = innerPadding.calculateStartPadding(layoutDirection),
-                    end = innerPadding.calculateEndPadding(layoutDirection),
-                ),
-            ) {
-                val latestVisibleEntries = rememberUpdatedState(state.visibleEntries)
-                ScrollToTopOnChange(
-                    listState,
-                    state.searchText,
-                    state.selectedFilters,
-                    state.selectedFilePath,
-                ) { latestVisibleEntries.value }
-                Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .scrollEndHaptic()
-                            .overScrollVertical()
-                            .nestedScroll(scrollBehavior.nestedScrollConnection),
-                        contentPadding = PaddingValues(
-                            top = innerPadding.calculateTopPadding() + 6.dp,
-                            start = innerPadding.calculateStartPadding(layoutDirection),
-                            end = innerPadding.calculateEndPadding(layoutDirection),
-                        ),
-                        overscrollEffect = null,
-                    ) {
-                        item {
-                            SulogStatusSection(state, actions)
-                        }
 
-                        item {
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp)
-                                    .padding(bottom = 12.dp),
-                            ) {
-                                OverlayDropdownPreference(
-                                    title = stringResource(R.string.sulog_log_files),
-                                    items = fileSelector.items,
-                                    enabled = fileSelector.items.isNotEmpty(),
-                                    selectedIndex = fileSelector.selectedIndex,
-                                    onSelectedIndexChange = { index ->
-                                        state.files.getOrNull(index)?.let { file ->
-                                            actions.onSelectFile(file.path)
-                                        }
-                                    },
-                                )
-                            }
-                        }
-
-                        sulogEntriesSection(
-                            entries = state.visibleEntries,
-                            errorMessage = state.errorMessage,
-                            onEntryClick = { selectedEntry = it },
-                        )
-
-                        item {
-                            Spacer(
-                                Modifier.height(
-                                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-                                            WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
-                                )
+                            sulogEntriesSection(
+                                entries = state.visibleEntries,
+                                errorMessage = state.errorMessage,
+                                onEntryClick = { selectedEntry = it },
                             )
+
+                            item {
+                                Spacer(
+                                    Modifier.height(
+                                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                                                WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
+                                    )
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+
+        searchStatus.SearchPager(
+                        onSearchStatusChange = ::onSearchStatusChange,
+                        defaultResult = {},
+                        searchBarTopPadding = dynamicTopPadding,
+                    ) {
+                        val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .overScrollVertical(),
+                        ) {
+                            item {
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            sulogEntriesSection(
+                                entries = state.visibleEntries,
+                                errorMessage = state.errorMessage,
+                                onEntryClick = { selectedEntry = it },
+                            )
+                            item {
+                                Spacer(Modifier.height(imeBottomPadding))
+                            }
+                        }
+                    }
     }
 }
 

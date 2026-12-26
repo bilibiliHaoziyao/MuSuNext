@@ -180,7 +180,6 @@ fun AppProfileTemplateScreenCoui(
                 },
             )
         },
-        popupHost = { },
         snackbarHost = {
             SnackbarHost(
                 state = snackBarHost,

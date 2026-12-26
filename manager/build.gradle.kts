@@ -18,9 +18,9 @@ extra["managerVersionName"] = getVersionName()
 // MuSu Next 是长期 Beta 项目，版本号手工维护，不走 git 动态生成。
 // 每次对外发布：versionCode +1，versionName 同步更新。
 fun getVersionCode(): Int {
-    return 21
+    return 22
 }
 
 fun getVersionName(): String {
-    return "0.1.1"
+    return "0.1.2"
 }

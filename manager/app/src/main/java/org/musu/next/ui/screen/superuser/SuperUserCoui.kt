@@ -122,207 +122,241 @@ fun SuperUserPagerCoui(
     val blurActive = backdrop != null
     val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
 
-    Scaffold(
-        topBar = {
-            BlurredBar(backdrop) {
-                searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                    TopAppBar(
-                        color = barColor,
-                        title = stringResource(R.string.superuser),
-                        navigationIcon = {
-                            IconButton(
-                                onClick = actions.onOpenSulog,
-                            ) {
-                                Icon(
-                                    imageVector = COUIIcons.Notes,
-                                    tint = colorScheme.labelPrimary,
-                                    contentDescription = stringResource(R.string.settings_sulog)
-                                )
-                            }
-                        },
-                        actions = {
-                            Box {
-                                val showSortPopup = remember { mutableStateOf(false) }
-                                OverlayListPopup(
-                                    show = showSortPopup.value,
-                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
-                                    alignment = PopupPositionProvider.Align.TopEnd,
-                                    onDismissRequest = { showSortPopup.value = false },
-                                    content = {
-                                        ListPopupColumn {
-                                            val sortEntries = listOf(
-                                                AppSortType.NAME to R.string.sort_by_name,
-                                                AppSortType.PACKAGE_NAME to R.string.sort_by_package_name,
-                                                AppSortType.INSTALL_TIME to R.string.sort_by_install_time,
-                                                AppSortType.UPDATE_TIME to R.string.sort_by_update_time,
-                                            )
-                                            val sortConfig = uiState.sortConfig
-                                            val sortGroupSize = sortEntries.size + 1
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                BlurredBar(backdrop) {
+                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
+                        TopAppBar(
+                            color = barColor,
+                            title = stringResource(R.string.superuser),
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = actions.onOpenSulog,
+                                ) {
+                                    Icon(
+                                        imageVector = COUIIcons.Notes,
+                                        tint = colorScheme.labelPrimary,
+                                        contentDescription = stringResource(R.string.settings_sulog)
+                                    )
+                                }
+                            },
+                            actions = {
+                                Box {
+                                    val showSortPopup = remember { mutableStateOf(false) }
+                                    OverlayListPopup(
+                                        show = showSortPopup.value,
+                                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                        alignment = PopupPositionProvider.Align.TopEnd,
+                                        onDismissRequest = { showSortPopup.value = false },
+                                        content = {
+                                            ListPopupColumn {
+                                                val sortEntries = listOf(
+                                                    AppSortType.NAME to R.string.sort_by_name,
+                                                    AppSortType.PACKAGE_NAME to R.string.sort_by_package_name,
+                                                    AppSortType.INSTALL_TIME to R.string.sort_by_install_time,
+                                                    AppSortType.UPDATE_TIME to R.string.sort_by_update_time,
+                                                )
+                                                val sortConfig = uiState.sortConfig
+                                                val sortGroupSize = sortEntries.size + 1
 
-                                            sortEntries.forEachIndexed { index, (type, resId) ->
+                                                sortEntries.forEachIndexed { index, (type, resId) ->
+                                                    DropdownImpl(
+                                                        text = stringResource(resId),
+                                                        optionSize = sortGroupSize,
+                                                        isSelected = sortConfig.sortType == type,
+                                                        index = index,
+                                                        onSelectedIndexChange = {
+                                                            actions.onUpdateSortConfig(sortConfig.withType(type))
+                                                            showSortPopup.value = false
+                                                        }
+                                                    )
+                                                }
+
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                                                    thickness = 1.5.dp,
+                                                )
+
                                                 DropdownImpl(
-                                                    text = stringResource(resId),
+                                                    text = stringResource(R.string.sort_reverse),
                                                     optionSize = sortGroupSize,
-                                                    isSelected = sortConfig.sortType == type,
-                                                    index = index,
+                                                    isSelected = sortConfig.reversed,
+                                                    index = sortEntries.size,
                                                     onSelectedIndexChange = {
-                                                        actions.onUpdateSortConfig(sortConfig.withType(type))
+                                                        actions.onUpdateSortConfig(sortConfig.toggleReversed())
                                                         showSortPopup.value = false
                                                     }
                                                 )
                                             }
-
-                                            HorizontalDivider(
-                                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-                                                thickness = 1.5.dp,
-                                            )
-
-                                            DropdownImpl(
-                                                text = stringResource(R.string.sort_reverse),
-                                                optionSize = sortGroupSize,
-                                                isSelected = sortConfig.reversed,
-                                                index = sortEntries.size,
-                                                onSelectedIndexChange = {
-                                                    actions.onUpdateSortConfig(sortConfig.toggleReversed())
-                                                    showSortPopup.value = false
-                                                }
-                                            )
                                         }
-                                    }
-                                )
-
-                                IconButton(
-                                    onClick = { showSortPopup.value = true },
-                                    holdDownState = showSortPopup.value,
-                                ) {
-                                    Icon(
-                                        imageVector = COUIIcons.Sort,
-                                        tint = colorScheme.labelPrimary,
-                                        contentDescription = stringResource(R.string.menu_sort)
                                     )
-                                }
-                            }
 
-                            Box {
-                                val showTopPopup = remember { mutableStateOf(false) }
-                                OverlayListPopup(
-                                    show = showTopPopup.value,
-                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
-                                    alignment = PopupPositionProvider.Align.TopEnd,
-                                    onDismissRequest = {
-                                        showTopPopup.value = false
-                                    },
-                                    content = {
-                                        val isMultiUser = uiState.userIds.size > 1
-                                        val size = if (isMultiUser) 2 else 1
-                                        ListPopupColumn {
-                                            DropdownImpl(
-                                                text = stringResource(R.string.show_system_apps),
-                                                isSelected = uiState.showSystemApps,
-                                                optionSize = size,
-                                                onSelectedIndexChange = {
-                                                    actions.onToggleShowSystemApps()
-                                                    showTopPopup.value = false
-                                                },
-                                                index = 0
-                                            )
-                                            if (isMultiUser) {
+                                    IconButton(
+                                        onClick = { showSortPopup.value = true },
+                                        holdDownState = showSortPopup.value,
+                                    ) {
+                                        Icon(
+                                            imageVector = COUIIcons.Sort,
+                                            tint = colorScheme.labelPrimary,
+                                            contentDescription = stringResource(R.string.menu_sort)
+                                        )
+                                    }
+                                }
+
+                                Box {
+                                    val showTopPopup = remember { mutableStateOf(false) }
+                                    OverlayListPopup(
+                                        show = showTopPopup.value,
+                                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                        alignment = PopupPositionProvider.Align.TopEnd,
+                                        onDismissRequest = {
+                                            showTopPopup.value = false
+                                        },
+                                        content = {
+                                            val isMultiUser = uiState.userIds.size > 1
+                                            val size = if (isMultiUser) 2 else 1
+                                            ListPopupColumn {
                                                 DropdownImpl(
-                                                    text = stringResource(R.string.show_only_primary_user_apps),
-                                                    isSelected = uiState.showOnlyPrimaryUserApps,
+                                                    text = stringResource(R.string.show_system_apps),
+                                                    isSelected = uiState.showSystemApps,
                                                     optionSize = size,
                                                     onSelectedIndexChange = {
-                                                        actions.onToggleShowOnlyPrimaryUserApps()
+                                                        actions.onToggleShowSystemApps()
                                                         showTopPopup.value = false
                                                     },
-                                                    index = 1
+                                                    index = 0
                                                 )
-                                            }
-                                        }
-                                    }
-                                )
-                                IconButton(
-                                    onClick = {
-                                        showTopPopup.value = true
-                                    },
-                                    holdDownState = showTopPopup.value
-                                ) {
-                                    Icon(
-                                        imageVector = COUIIcons.MoreCircle,
-                                        tint = colorScheme.labelPrimary,
-                                        contentDescription = null
-                                    )
-                                }
-                            }
-                        },
-                        scrollBehavior = scrollBehavior,
-                        bottomContent = {
-                            Box(
-                                modifier = Modifier
-                                    .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                    .onGloballyPositioned { coordinates ->
-                                        with(density) {
-                                            val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                            if (searchStatus.offsetY != newOffsetY) {
-                                                actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                            }
-                                        }
-                                    }
-                                    .then(
-                                        if (searchStatus.isCollapsed()) {
-                                            Modifier.pointerInput(Unit) {
-                                                detectTapGestures {
-                                                    actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                if (isMultiUser) {
+                                                    DropdownImpl(
+                                                        text = stringResource(R.string.show_only_primary_user_apps),
+                                                        isSelected = uiState.showOnlyPrimaryUserApps,
+                                                        optionSize = size,
+                                                        onSelectedIndexChange = {
+                                                            actions.onToggleShowOnlyPrimaryUserApps()
+                                                            showTopPopup.value = false
+                                                        },
+                                                        index = 1
+                                                    )
                                                 }
                                             }
-                                        } else Modifier,
-                                    ),
-                            ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                        }
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            showTopPopup.value = true
+                                        },
+                                        holdDownState = showTopPopup.value
+                                    ) {
+                                        Icon(
+                                            imageVector = COUIIcons.MoreCircle,
+                                            tint = colorScheme.labelPrimary,
+                                            contentDescription = null
+                                        )
+                                    }
+                                }
+                            },
+                            scrollBehavior = scrollBehavior,
+                            bottomContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
+                                        .onGloballyPositioned { coordinates ->
+                                            with(density) {
+                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
+                                                if (searchStatus.offsetY != newOffsetY) {
+                                                    actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
+                                                }
+                                            }
+                                        }
+                                        .then(
+                                            if (searchStatus.isCollapsed()) {
+                                                Modifier.pointerInput(Unit) {
+                                                    detectTapGestures {
+                                                        actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                    }
+                                                }
+                                            } else Modifier,
+                                        ),
+                                ) {
+                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
-            }
-        },
-        popupHost = {
-            val expandedSearchUids = remember { mutableStateOf(setOf<Int>()) }
-            LaunchedEffect(uiState.searchResults) {
-                expandedSearchUids.value = uiState.searchResults
-                    .filter { it.apps.size > 1 }
-                    .map { it.uid }
-                    .toSet()
-            }
-            searchStatus.SearchPager(
-                onSearchStatusChange = actions.onSearchStatusChange,
-                defaultResult = {
-                    val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-                    if (uiState.recentlyInstalledResults.isNotEmpty()) {
+            },
+
+            contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+        ) { innerPadding ->
+            val layoutDirection = LocalLayoutDirection.current
+            val lazyListState = rememberLazyListState()
+            searchStatus.SearchBox {
+                val refreshTick = remember { mutableIntStateOf(0) }
+                val latestGroupedApps = rememberUpdatedState(uiState.groupedApps)
+                val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
+                ScrollToTopOnChange(
+                    lazyListState,
+                    uiState.sortConfig,
+                    uiState.showSystemApps,
+                    uiState.showOnlyPrimaryUserApps,
+                    refreshTick.intValue,
+                    isBusy = { latestRefreshing.value },
+                ) { latestGroupedApps.value }
+                val pullToRefreshState = rememberPullToRefreshState()
+                val refreshTexts = listOf(
+                    stringResource(R.string.refresh_pulling),
+                    stringResource(R.string.refresh_release),
+                    stringResource(R.string.refresh_refresh),
+                    stringResource(R.string.refresh_complete),
+                )
+
+                val expandedUids = remember { mutableStateOf(setOf<Int>()) }
+                PullToRefresh(
+                    isRefreshing = uiState.isRefreshing,
+                    pullToRefreshState = pullToRefreshState,
+                    onRefresh = {
+                        actions.onRefresh()
+                        refreshTick.intValue++
+                    },
+                    refreshTexts = refreshTexts,
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding() + 6.dp,
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection)
+                    ),
+                ) {
+                    Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
                         LazyColumn(
+                            state = lazyListState,
                             modifier = Modifier
-                                .fillMaxSize()
-                                .overScrollVertical(),
+                                .fillMaxHeight()
+                                .scrollEndHaptic()
+                                .overScrollVertical()
+                                .nestedScroll(scrollBehavior.nestedScrollConnection),
+                            contentPadding = PaddingValues(
+                                top = innerPadding.calculateTopPadding() + 6.dp,
+                                start = innerPadding.calculateStartPadding(layoutDirection),
+                                end = innerPadding.calculateEndPadding(layoutDirection)
+                            ),
+                            overscrollEffect = null,
                         ) {
-                            item {
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = stringResource(R.string.recently_installed),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = colorScheme.labelSecondaryVariant,
-                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
-                                )
-                            }
-                            items(uiState.recentlyInstalledResults, key = { it.uid }, contentType = { "recent-group" }) { group ->
+                            items(uiState.groupedApps, key = { it.uid }, contentType = { "group" }) { group ->
+                                val expanded = expandedUids.value.contains(group.uid)
                                 Column {
                                     GroupItem(
                                         group = group,
-                                        onToggleExpand = {},
+                                        onToggleExpand = {
+                                            if (group.apps.size > 1) {
+                                                expandedUids.value =
+                                                    if (expanded) expandedUids.value - group.uid else expandedUids.value + group.uid
+                                            }
+                                        }
                                     ) {
                                         actions.onOpenProfile(group)
                                     }
                                     AnimatedVisibility(
-                                        visible = group.apps.size > 1,
+                                        visible = expanded && group.apps.size > 1,
                                         enter = expandVertically() + fadeIn(),
                                         exit = shrinkVertically() + fadeOut()
                                     ) {
@@ -336,154 +370,122 @@ fun SuperUserPagerCoui(
                                 }
                             }
                             item {
-                                Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
+                                Spacer(Modifier.height(bottomInnerPadding))
                             }
-                        }
-                    }
-                },
-                searchBarTopPadding = dynamicTopPadding,
-            ) {
-                val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .overScrollVertical(),
-                ) {
-                    item {
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    items(uiState.searchResults, key = { it.uid }, contentType = { "group" }) { group ->
-                        val expanded = expandedSearchUids.value.contains(group.uid)
-                        AnimatedVisibility(
-                            visible = uiState.searchResults.isNotEmpty(),
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically()
-                        ) {
-                            Column {
-                                GroupItem(
-                                    group = group,
-                                    onToggleExpand = {
-                                        if (group.apps.size > 1) {
-                                            expandedSearchUids.value =
-                                                if (expanded) expandedSearchUids.value - group.uid else expandedSearchUids.value + group.uid
-                                        }
-                                    },
-                                ) {
-                                    actions.onOpenProfile(group)
-                                }
-                                AnimatedVisibility(
-                                    visible = expanded && group.apps.size > 1,
-                                    enter = expandVertically() + fadeIn(),
-                                    exit = shrinkVertically() + fadeOut()
-                                ) {
-                                    Column {
-                                        group.apps.forEach { app ->
-                                            SimpleAppItem(
-                                                app = app,
-                                                matched = group.matchedIdentifiers.contains(app.displayIdentifier),
-                                            )
-                                        }
-                                        Spacer(Modifier.height(6.dp))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    item {
-                        Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
-                    }
-                }
-            }
-        },
-        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
-    ) { innerPadding ->
-        val layoutDirection = LocalLayoutDirection.current
-        val lazyListState = rememberLazyListState()
-        searchStatus.SearchBox {
-            val refreshTick = remember { mutableIntStateOf(0) }
-            val latestGroupedApps = rememberUpdatedState(uiState.groupedApps)
-            val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
-            ScrollToTopOnChange(
-                lazyListState,
-                uiState.sortConfig,
-                uiState.showSystemApps,
-                uiState.showOnlyPrimaryUserApps,
-                refreshTick.intValue,
-                isBusy = { latestRefreshing.value },
-            ) { latestGroupedApps.value }
-            val pullToRefreshState = rememberPullToRefreshState()
-            val refreshTexts = listOf(
-                stringResource(R.string.refresh_pulling),
-                stringResource(R.string.refresh_release),
-                stringResource(R.string.refresh_refresh),
-                stringResource(R.string.refresh_complete),
-            )
-
-            val expandedUids = remember { mutableStateOf(setOf<Int>()) }
-            PullToRefresh(
-                isRefreshing = uiState.isRefreshing,
-                pullToRefreshState = pullToRefreshState,
-                onRefresh = {
-                    actions.onRefresh()
-                    refreshTick.intValue++
-                },
-                refreshTexts = refreshTexts,
-                contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding() + 6.dp,
-                    start = innerPadding.calculateStartPadding(layoutDirection),
-                    end = innerPadding.calculateEndPadding(layoutDirection)
-                ),
-            ) {
-                Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
-                    LazyColumn(
-                        state = lazyListState,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .scrollEndHaptic()
-                            .overScrollVertical()
-                            .nestedScroll(scrollBehavior.nestedScrollConnection),
-                        contentPadding = PaddingValues(
-                            top = innerPadding.calculateTopPadding() + 6.dp,
-                            start = innerPadding.calculateStartPadding(layoutDirection),
-                            end = innerPadding.calculateEndPadding(layoutDirection)
-                        ),
-                        overscrollEffect = null,
-                    ) {
-                        items(uiState.groupedApps, key = { it.uid }, contentType = { "group" }) { group ->
-                            val expanded = expandedUids.value.contains(group.uid)
-                            Column {
-                                GroupItem(
-                                    group = group,
-                                    onToggleExpand = {
-                                        if (group.apps.size > 1) {
-                                            expandedUids.value =
-                                                if (expanded) expandedUids.value - group.uid else expandedUids.value + group.uid
-                                        }
-                                    }
-                                ) {
-                                    actions.onOpenProfile(group)
-                                }
-                                AnimatedVisibility(
-                                    visible = expanded && group.apps.size > 1,
-                                    enter = expandVertically() + fadeIn(),
-                                    exit = shrinkVertically() + fadeOut()
-                                ) {
-                                    Column {
-                                        group.apps.forEach { app ->
-                                            SimpleAppItem(app = app)
-                                        }
-                                        Spacer(Modifier.height(6.dp))
-                                    }
-                                }
-                            }
-                        }
-                        item {
-                            Spacer(Modifier.height(bottomInnerPadding))
                         }
                     }
                 }
             }
         }
+
+        val expandedSearchUids = remember { mutableStateOf(setOf<Int>()) }
+                    LaunchedEffect(uiState.searchResults) {
+                        expandedSearchUids.value = uiState.searchResults
+                            .filter { it.apps.size > 1 }
+                            .map { it.uid }
+                            .toSet()
+                    }
+                    searchStatus.SearchPager(
+                        onSearchStatusChange = actions.onSearchStatusChange,
+                        defaultResult = {
+                            val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                            if (uiState.recentlyInstalledResults.isNotEmpty()) {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .overScrollVertical(),
+                                ) {
+                                    item {
+                                        Spacer(Modifier.height(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.recently_installed),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = colorScheme.labelSecondaryVariant,
+                                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                    items(uiState.recentlyInstalledResults, key = { it.uid }, contentType = { "recent-group" }) { group ->
+                                        Column {
+                                            GroupItem(
+                                                group = group,
+                                                onToggleExpand = {},
+                                            ) {
+                                                actions.onOpenProfile(group)
+                                            }
+                                            AnimatedVisibility(
+                                                visible = group.apps.size > 1,
+                                                enter = expandVertically() + fadeIn(),
+                                                exit = shrinkVertically() + fadeOut()
+                                            ) {
+                                                Column {
+                                                    group.apps.forEach { app ->
+                                                        SimpleAppItem(app = app)
+                                                    }
+                                                    Spacer(Modifier.height(6.dp))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    item {
+                                        Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
+                                    }
+                                }
+                            }
+                        },
+                        searchBarTopPadding = dynamicTopPadding,
+                    ) {
+                        val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .overScrollVertical(),
+                        ) {
+                            item {
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            items(uiState.searchResults, key = { it.uid }, contentType = { "group" }) { group ->
+                                val expanded = expandedSearchUids.value.contains(group.uid)
+                                AnimatedVisibility(
+                                    visible = uiState.searchResults.isNotEmpty(),
+                                    enter = fadeIn() + expandVertically(),
+                                    exit = fadeOut() + shrinkVertically()
+                                ) {
+                                    Column {
+                                        GroupItem(
+                                            group = group,
+                                            onToggleExpand = {
+                                                if (group.apps.size > 1) {
+                                                    expandedSearchUids.value =
+                                                        if (expanded) expandedSearchUids.value - group.uid else expandedSearchUids.value + group.uid
+                                                }
+                                            },
+                                        ) {
+                                            actions.onOpenProfile(group)
+                                        }
+                                        AnimatedVisibility(
+                                            visible = expanded && group.apps.size > 1,
+                                            enter = expandVertically() + fadeIn(),
+                                            exit = shrinkVertically() + fadeOut()
+                                        ) {
+                                            Column {
+                                                group.apps.forEach { app ->
+                                                    SimpleAppItem(
+                                                        app = app,
+                                                        matched = group.matchedIdentifiers.contains(app.displayIdentifier),
+                                                    )
+                                                }
+                                                Spacer(Modifier.height(6.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
+                            }
+                        }
+                    }
     }
 }
 

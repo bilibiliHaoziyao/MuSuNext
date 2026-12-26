@@ -82,7 +82,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.materialkolor.PaletteStyle
+import org.musu.next.ui.theme.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import org.musu.next.R
 import org.musu.next.ui.component.bottombar.useNavigationRail

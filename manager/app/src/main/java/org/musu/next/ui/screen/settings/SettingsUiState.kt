@@ -1,7 +1,7 @@
 package org.musu.next.ui.screen.settings
 
 import androidx.compose.runtime.Immutable
-import com.materialkolor.PaletteStyle
+import org.musu.next.ui.theme.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import org.musu.next.ui.UiMode
 

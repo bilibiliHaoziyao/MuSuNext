@@ -67,9 +67,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.materialkolor.PaletteStyle
+import org.musu.next.ui.theme.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
-import com.materialkolor.rememberDynamicColorScheme
+import org.musu.next.ui.theme.rememberMuSuNextColorScheme
 import org.musu.next.R
 import org.musu.next.ui.component.bottombar.useNavigationRail
 import org.musu.next.ui.component.coui.ScaleDialog
@@ -137,7 +137,6 @@ fun ColorPaletteScreenCoui(
                 )
             }
         },
-        popupHost = { },
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     ) { innerPadding ->
         val showScaleDialog = rememberSaveable { mutableStateOf(false) }
@@ -539,11 +538,12 @@ private fun ThemePreviewCardCoui(
     val seedColor = if (keyColor == 0) colorScheme.primary else Color(keyColor)
     val effectiveStyle = if (keyColor == 0) PaletteStyle.TonalSpot else paletteStyle
     val effectiveSpec = if (keyColor == 0) ColorSpec.SpecVersion.Default else colorSpec
-    val dynamicCs = rememberDynamicColorScheme(
+    val dynamicCs = rememberMuSuNextColorScheme(
         seedColor = seedColor,
         isDark = isDark,
-        style = effectiveStyle,
-        specVersion = effectiveSpec,
+        isAmoled = false,
+        paletteStyle = effectiveStyle,
+        colorSpec = effectiveSpec,
     )
 
     val bgColor = if (couiMonet) dynamicCs.background else colorScheme.backgroundWithCard

@@ -258,304 +258,306 @@ fun ModulePagerCoui(
     val blurActive = backdrop != null
     val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
 
-    Scaffold(
-        topBar = {
-            BlurredBar(backdrop) {
-                searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                    TopAppBar(
-                        color = barColor,
-                        title = stringResource(R.string.module),
-                        actions = {
-                            Box {
-                                val showTopPopup = remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                BlurredBar(backdrop) {
+                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
+                        TopAppBar(
+                            color = barColor,
+                            title = stringResource(R.string.module),
+                            actions = {
+                                Box {
+                                    val showTopPopup = remember { mutableStateOf(false) }
+                                    IconButton(
+                                        onClick = { showTopPopup.value = true },
+                                        holdDownState = showTopPopup.value
+                                    ) {
+                                        Icon(
+                                            imageVector = COUIIcons.Sort,
+                                            tint = colorScheme.labelPrimary,
+                                            contentDescription = null
+                                        )
+                                    }
+                                    OverlayListPopup(
+                                        show = showTopPopup.value,
+                                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                        alignment = PopupPositionProvider.Align.TopEnd,
+                                        onDismissRequest = {
+                                            showTopPopup.value = false
+                                        },
+                                        content = {
+                                            ListPopupColumn {
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.module_sort_action_first),
+                                                    optionSize = 2,
+                                                    isSelected = uiState.sortActionFirst,
+                                                    onSelectedIndexChange = {
+                                                        actions.onToggleSortActionFirst()
+                                                        showTopPopup.value = false
+                                                    },
+                                                    index = 0
+                                                )
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.module_sort_enabled_first),
+                                                    optionSize = 2,
+                                                    isSelected = uiState.sortEnabledFirst,
+                                                    onSelectedIndexChange = {
+                                                        actions.onToggleSortEnabledFirst()
+                                                        showTopPopup.value = false
+                                                    },
+                                                    index = 1
+                                                )
+                                            }
+                                        }
+                                    )
+                                }
+                            },
+                            navigationIcon = {
                                 IconButton(
-                                    onClick = { showTopPopup.value = true },
-                                    holdDownState = showTopPopup.value
+                                    onClick = actions.onOpenRepo,
                                 ) {
                                     Icon(
-                                        imageVector = COUIIcons.Sort,
+                                        imageVector = COUIIcons.Download,
                                         tint = colorScheme.labelPrimary,
                                         contentDescription = null
                                     )
                                 }
-                                OverlayListPopup(
-                                    show = showTopPopup.value,
-                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
-                                    alignment = PopupPositionProvider.Align.TopEnd,
-                                    onDismissRequest = {
-                                        showTopPopup.value = false
-                                    },
-                                    content = {
-                                        ListPopupColumn {
-                                            DropdownImpl(
-                                                text = stringResource(R.string.module_sort_action_first),
-                                                optionSize = 2,
-                                                isSelected = uiState.sortActionFirst,
-                                                onSelectedIndexChange = {
-                                                    actions.onToggleSortActionFirst()
-                                                    showTopPopup.value = false
-                                                },
-                                                index = 0
-                                            )
-                                            DropdownImpl(
-                                                text = stringResource(R.string.module_sort_enabled_first),
-                                                optionSize = 2,
-                                                isSelected = uiState.sortEnabledFirst,
-                                                onSelectedIndexChange = {
-                                                    actions.onToggleSortEnabledFirst()
-                                                    showTopPopup.value = false
-                                                },
-                                                index = 1
-                                            )
-                                        }
-                                    }
-                                )
-                            }
-                        },
-                        navigationIcon = {
-                            IconButton(
-                                onClick = actions.onOpenRepo,
-                            ) {
-                                Icon(
-                                    imageVector = COUIIcons.Download,
-                                    tint = colorScheme.labelPrimary,
-                                    contentDescription = null
-                                )
-                            }
-                        },
-                        scrollBehavior = scrollBehavior,
-                        bottomContent = {
-                            Box(
-                                modifier = Modifier
-                                    .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                    .onGloballyPositioned { coordinates ->
-                                        with(density) {
-                                            val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                            if (searchStatus.offsetY != newOffsetY) {
-                                                actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                            }
-                                        }
-                                    }
-                                    .then(
-                                        if (searchStatus.isCollapsed()) {
-                                            Modifier.pointerInput(Unit) {
-                                                detectTapGestures {
-                                                    actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                            },
+                            scrollBehavior = scrollBehavior,
+                            bottomContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
+                                        .onGloballyPositioned { coordinates ->
+                                            with(density) {
+                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
+                                                if (searchStatus.offsetY != newOffsetY) {
+                                                    actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
                                                 }
                                             }
-                                        } else Modifier,
-                                    ),
-                            ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                        }
+                                        .then(
+                                            if (searchStatus.isCollapsed()) {
+                                                Modifier.pointerInput(Unit) {
+                                                    detectTapGestures {
+                                                        actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                    }
+                                                }
+                                            } else Modifier,
+                                        ),
+                                ) {
+                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
+                                }
                             }
+                        )
+                    }
+                }
+            },
+            floatingActionButton = {
+                if (uiState.installButtonVisible) {
+                    val moduleInstall = stringResource(id = R.string.module_install)
+                    val confirmTitle = stringResource(R.string.module)
+                    var zipUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+                    val confirmDialog = rememberConfirmDialog(
+                        onConfirm = {
+                            actions.onOpenFlash(zipUris)
                         }
                     )
-                }
-            }
-        },
-        floatingActionButton = {
-            if (uiState.installButtonVisible) {
-                val moduleInstall = stringResource(id = R.string.module_install)
-                val confirmTitle = stringResource(R.string.module)
-                var zipUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
-                val confirmDialog = rememberConfirmDialog(
-                    onConfirm = {
-                        actions.onOpenFlash(zipUris)
-                    }
-                )
-                val selectZipLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.StartActivityForResult()
-                ) { activityResult ->
-                    val uris = mutableListOf<Uri>()
-                    if (activityResult.resultCode != RESULT_OK) {
-                        return@rememberLauncherForActivityResult
-                    }
-                    val data = activityResult.data ?: return@rememberLauncherForActivityResult
-                    val clipData = data.clipData
-
-                    if (clipData != null) {
-                        for (i in 0 until clipData.itemCount) {
-                            clipData.getItemAt(i)?.uri?.let { uris.add(it) }
+                    val selectZipLauncher = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.StartActivityForResult()
+                    ) { activityResult ->
+                        val uris = mutableListOf<Uri>()
+                        if (activityResult.resultCode != RESULT_OK) {
+                            return@rememberLauncherForActivityResult
                         }
+                        val data = activityResult.data ?: return@rememberLauncherForActivityResult
+                        val clipData = data.clipData
+
+                        if (clipData != null) {
+                            for (i in 0 until clipData.itemCount) {
+                                clipData.getItemAt(i)?.uri?.let { uris.add(it) }
+                            }
+                        } else {
+                            data.data?.let { uris.add(it) }
+                        }
+
+                        if (uris.size == 1) {
+                            actions.onOpenFlash(listOf(uris.first()))
+                        } else if (uris.size > 1) {
+                            // multiple files selected
+                            zipUris = uris
+                            val moduleNames = uris.mapIndexed { index, uri -> "\n${index + 1}. ${uri.getFileName(context)}" }.joinToString("")
+                            val confirmContent = installPromptWithName.format(moduleNames)
+                            confirmDialog.showConfirm(
+                                title = confirmTitle,
+                                content = confirmContent
+                            )
+                        }
+                    }
+                    FloatingActionButton(
+                        modifier = Modifier
+                            .padding(bottom = bottomInnerPadding + 20.dp, end = 20.dp)
+                            .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                        shadowElevation = 0.dp,
+                        onClick = {
+                            // Select the zip files to install
+                            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                                type = "application/zip"
+                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            }
+                            selectZipLauncher.launch(intent)
+                        },
+                        content = {
+                            Icon(
+                                Icons.Rounded.Add,
+                                moduleInstall,
+                                modifier = Modifier.size(40.dp),
+                                tint = colorScheme.onPrimary
+                            )
+                        },
+                    )
+                }
+            },
+
+            snackbarHost = {
+                SnackbarHost(
+                    state = snackbarHostState,
+                    modifier = if (uiState.installButtonVisible) {
+                        Modifier
                     } else {
-                        data.data?.let { uris.add(it) }
-                    }
-
-                    if (uris.size == 1) {
-                        actions.onOpenFlash(listOf(uris.first()))
-                    } else if (uris.size > 1) {
-                        // multiple files selected
-                        zipUris = uris
-                        val moduleNames = uris.mapIndexed { index, uri -> "\n${index + 1}. ${uri.getFileName(context)}" }.joinToString("")
-                        val confirmContent = installPromptWithName.format(moduleNames)
-                        confirmDialog.showConfirm(
-                            title = confirmTitle,
-                            content = confirmContent
-                        )
-                    }
-                }
-                FloatingActionButton(
-                    modifier = Modifier
-                        .padding(bottom = bottomInnerPadding + 20.dp, end = 20.dp)
-                        .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
-                    shadowElevation = 0.dp,
-                    onClick = {
-                        // Select the zip files to install
-                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                            type = "application/zip"
-                            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                        }
-                        selectZipLauncher.launch(intent)
-                    },
-                    content = {
-                        Icon(
-                            Icons.Rounded.Add,
-                            moduleInstall,
-                            modifier = Modifier.size(40.dp),
-                            tint = colorScheme.onPrimary
-                        )
+                        // No FAB slot to stack above: keep the snackbar clear of the main bottom bar.
+                        Modifier.padding(bottom = bottomInnerPadding + 20.dp)
                     },
                 )
-            }
-        },
-        popupHost = {
-            searchStatus.SearchPager(
-                onSearchStatusChange = actions.onSearchStatusChange,
-                defaultResult = {},
-                searchBarTopPadding = dynamicTopPadding,
-            ) {
-                val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-                ModuleList(
+            },
+            contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+        ) { innerPadding ->
+            if (uiState.magiskInstalled) {
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .overScrollVertical(),
-                    modules = uiState.searchResults,
-                    updateInfoMap = uiState.updateInfo,
-                    actions = actions,
-                    onModuleAddShortcut = ::onModuleAddShortcut,
-                    contentPadding = PaddingValues(
-                        top = 6.dp,
-                        start = 0.dp,
-                        end = 0.dp,
-                        bottom = maxOf(bottomInnerPadding, imeBottomPadding),
-                    ),
-                )
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        stringResource(R.string.module_magisk_conflict),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                return@Scaffold
             }
-        },
-        snackbarHost = {
-            SnackbarHost(
-                state = snackbarHostState,
-                modifier = if (uiState.installButtonVisible) {
-                    Modifier
-                } else {
-                    // No FAB slot to stack above: keep the snackbar clear of the main bottom bar.
-                    Modifier.padding(bottom = bottomInnerPadding + 20.dp)
-                },
-            )
-        },
-        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
-    ) { innerPadding ->
-        if (uiState.magiskInstalled) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    stringResource(R.string.module_magisk_conflict),
-                    textAlign = TextAlign.Center,
+            val layoutDirection = LocalLayoutDirection.current
+            searchStatus.SearchBox {
+                val pullToRefreshState = rememberPullToRefreshState()
+                val refreshTexts = listOf(
+                    stringResource(R.string.refresh_pulling),
+                    stringResource(R.string.refresh_release),
+                    stringResource(R.string.refresh_refresh),
+                    stringResource(R.string.refresh_complete),
                 )
-            }
-            return@Scaffold
-        }
-        val layoutDirection = LocalLayoutDirection.current
-        searchStatus.SearchBox {
-            val pullToRefreshState = rememberPullToRefreshState()
-            val refreshTexts = listOf(
-                stringResource(R.string.refresh_pulling),
-                stringResource(R.string.refresh_release),
-                stringResource(R.string.refresh_refresh),
-                stringResource(R.string.refresh_complete),
-            )
-            val contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + 6.dp,
-                start = innerPadding.calculateStartPadding(layoutDirection),
-                end = innerPadding.calculateEndPadding(layoutDirection),
-                bottom = bottomInnerPadding + FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
-            )
-            PullToRefresh(
-                isRefreshing = uiState.isRefreshing,
-                pullToRefreshState = pullToRefreshState,
-                onRefresh = {
-                    actions.onRefresh()
-                    refreshTick.intValue++
-                },
-                refreshTexts = refreshTexts,
-                contentPadding = contentPadding,
-            ) {
-                if (modules.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(
-                                top = innerPadding.calculateTopPadding(),
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                end = innerPadding.calculateEndPadding(layoutDirection),
-                                bottom = bottomInnerPadding
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        // The refresh indicator doubles as the first-load hint;
-                        // only announce emptiness once loading has finished.
-                        // 读取失败优先于「空」：列表为空但 error 非空时说明是读不到，不是没装。
-                        when {
-                            uiState.error != null -> ModuleLoadErrorState(
-                                message = uiState.error,
-                                onRetry = {
-                                    actions.onRefresh()
-                                    refreshTick.intValue++
-                                },
-                                modifier = Modifier.padding(horizontal = 12.dp),
-                            )
+                val contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding() + 6.dp,
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = bottomInnerPadding + FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
+                )
+                PullToRefresh(
+                    isRefreshing = uiState.isRefreshing,
+                    pullToRefreshState = pullToRefreshState,
+                    onRefresh = {
+                        actions.onRefresh()
+                        refreshTick.intValue++
+                    },
+                    refreshTexts = refreshTexts,
+                    contentPadding = contentPadding,
+                ) {
+                    if (modules.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(
+                                    top = innerPadding.calculateTopPadding(),
+                                    start = innerPadding.calculateStartPadding(layoutDirection),
+                                    end = innerPadding.calculateEndPadding(layoutDirection),
+                                    bottom = bottomInnerPadding
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            // The refresh indicator doubles as the first-load hint;
+                            // only announce emptiness once loading has finished.
+                            // 读取失败优先于「空」：列表为空但 error 非空时说明是读不到，不是没装。
+                            when {
+                                uiState.error != null -> ModuleLoadErrorState(
+                                    message = uiState.error,
+                                    onRetry = {
+                                        actions.onRefresh()
+                                        refreshTick.intValue++
+                                    },
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                )
 
-                            uiState.hasLoaded -> Text(
-                                stringResource(R.string.module_empty),
-                                textAlign = TextAlign.Center,
-                                color = Color.Gray,
+                                uiState.hasLoaded -> Text(
+                                    stringResource(R.string.module_empty),
+                                    textAlign = TextAlign.Center,
+                                    color = Color.Gray,
+                                )
+                            }
+                        }
+                    } else {
+                        val latestModules = rememberUpdatedState(modules)
+                        val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
+                        ScrollToTopOnChange(
+                            listState,
+                            uiState.sortEnabledFirst,
+                            uiState.sortActionFirst,
+                            refreshTick.intValue,
+                            isBusy = { latestRefreshing.value },
+                        ) { latestModules.value }
+                        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+                            ModuleList(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .scrollEndHaptic()
+                                    .overScrollVertical()
+                                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                                modules = modules,
+                                updateInfoMap = uiState.updateInfo,
+                                actions = actions,
+                                onModuleAddShortcut = { module, type ->
+                                    onModuleAddShortcut(module, type)
+                                },
+                                contentPadding = contentPadding,
+                                listState = listState,
                             )
                         }
-                    }
-                } else {
-                    val latestModules = rememberUpdatedState(modules)
-                    val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
-                    ScrollToTopOnChange(
-                        listState,
-                        uiState.sortEnabledFirst,
-                        uiState.sortActionFirst,
-                        refreshTick.intValue,
-                        isBusy = { latestRefreshing.value },
-                    ) { latestModules.value }
-                    Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
-                        ModuleList(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .scrollEndHaptic()
-                                .overScrollVertical()
-                                .nestedScroll(scrollBehavior.nestedScrollConnection),
-                            modules = modules,
-                            updateInfoMap = uiState.updateInfo,
-                            actions = actions,
-                            onModuleAddShortcut = { module, type ->
-                                onModuleAddShortcut(module, type)
-                            },
-                            contentPadding = contentPadding,
-                            listState = listState,
-                        )
                     }
                 }
             }
         }
+
+        searchStatus.SearchPager(
+                        onSearchStatusChange = actions.onSearchStatusChange,
+                        defaultResult = {},
+                        searchBarTopPadding = dynamicTopPadding,
+                    ) {
+                        val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                        ModuleList(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .overScrollVertical(),
+                            modules = uiState.searchResults,
+                            updateInfoMap = uiState.updateInfo,
+                            actions = actions,
+                            onModuleAddShortcut = ::onModuleAddShortcut,
+                            contentPadding = PaddingValues(
+                                top = 6.dp,
+                                start = 0.dp,
+                                end = 0.dp,
+                                bottom = maxOf(bottomInnerPadding, imeBottomPadding),
+                            ),
+                        )
+                    }
     }
     ModuleShortcutDialog(
         show = showShortcutDialog.value,

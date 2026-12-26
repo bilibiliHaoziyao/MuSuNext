@@ -108,6 +108,10 @@ android {
         prefab = true
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     packaging {
         dex {
             useLegacyPackaging = true
@@ -235,7 +239,7 @@ dependencies {
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
 
-    implementation(libs.material.kolor)
+    implementation("com.materialkolor:material-color-utilities:6.1.0")
 
     implementation(libs.appiconloader)
 
@@ -244,6 +248,10 @@ dependencies {
     implementation(libs.protobuf.kotlin.lite)
 
     testImplementation(libs.junit)
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 kotlin {
@@ -252,5 +260,11 @@ kotlin {
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
         )
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    System.getenv("MUSU_TEST_NATIVE_LIB_PATH")?.let { libPath ->
+        jvmArgs("-Djava.library.path=$libPath:/usr/java/packages/lib:/usr/lib64:/lib64:/lib")
     }
 }

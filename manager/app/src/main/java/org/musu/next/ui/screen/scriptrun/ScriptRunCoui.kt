@@ -95,7 +95,6 @@ internal fun ScriptRunScreenCoui(
                 barColor = barColor,
             )
         },
-        popupHost = { },
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     ) { innerPadding ->
         val prepared = state.prepared

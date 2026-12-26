@@ -96,7 +96,6 @@ fun SettingPagerCoui(
                 )
             }
         },
-        popupHost = { },
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
     ) { innerPadding ->
         Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
@@ -159,7 +158,6 @@ fun SettingPagerCoui(
                             items = listOf(
                                 stringResource(id = R.string.settings_ui_mode_coui),
                                 stringResource(id = R.string.settings_ui_mode_material),
-                                stringResource(id = R.string.settings_ui_mode_coui),
                             ),
                             startAction = {
                                 Icon(

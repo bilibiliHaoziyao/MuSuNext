@@ -2,7 +2,19 @@
 
 All notable changes to MuSu Next will be documented in this file.
 
-## [0.1.1] - 2026-12-26
+## [0.1.2] - 2026-12-26
+
+### Fixed
+- **修复「界面风格」下拉出现两个 COUI**：选项列表由误写的 3 项改为严格 2 项（COUI / Material），索引与 `UiMode` 对齐
+- **修复点击 Material 立即闪退（`NoClassDefFoundError: DynamicScheme$Platform`）**：彻底移除停更的 `material-kolor:5.0.1`，显式使用 `material-color-utilities:6.1.0` 直接构建 Material3 `ColorScheme`；同步修复 COUI 主题取色页内残留的 `rememberDynamicColorScheme` 崩溃调用
+- **修复多处弹窗宿主被破坏导致的弹窗异常**：删除 11 个 `*Coui.kt` 中的空 `popupHost = { }`；Module / ModuleRepo / Sulog / SuperUser 四页不再将 `SearchPager` 占用 Scaffold `popupHost` 参数，改为外层 `Box` 顶层浮层
+
+### Changed
+- **关于页按官方 COUI 重做**：`Scaffold` + `SmallTopAppBar` + `AppInfoPreference` + `Card` + `CardListGroup` + `ArrowPreference`，移除旧视差/自绘模糊与硬编码色值
+- **自定义管理器名称弹窗 COUI 化**：COUI 模式使用官方 `OverlayInputDialog` + `DialogButtonBarAction`，Material 模式保留 M3 AlertDialog
+- `PaletteStyle` 改为项目内枚举（名称与顺序保持持久化兼容），撤下 v0.1.1 正式包
+
+## [0.1.1] - 2026-12-26（已撤回，请使用 0.1.2）
 
 ### Removed
 - **移除 Life Design 与旧版自绘 COUI（Beta）设计语言**：删除两套分支的全部页面、组件、主题与入口（113 个专属文件），清理 38 处界面分发器；设置页「界面风格」由四选一收敛为二选一

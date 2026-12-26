@@ -157,275 +157,302 @@ fun ModuleRepoScreenCoui(
     val blurActive = backdrop != null
     val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
 
-    Scaffold(
-        topBar = {
-            BlurredBar(backdrop) {
-                searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                    TopAppBar(
-                        color = barColor,
-                        title = stringResource(R.string.module_repos),
-                        actions = {
-                            val showSortPopup = remember { mutableStateOf(false) }
-                            OverlayListPopup(
-                                show = showSortPopup.value,
-                                popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
-                                alignment = PopupPositionProvider.Align.TopEnd,
-                                onDismissRequest = { showSortPopup.value = false },
-                                content = {
-                                    ListPopupColumn {
-                                        val sortOptions = listOf(
-                                            RepoSort.UPDATED to R.string.module_repos_sort_updated,
-                                            RepoSort.NAME to R.string.module_repos_sort_name,
-                                            RepoSort.STARS to R.string.module_repos_sort_stars,
-                                        )
-                                        sortOptions.forEachIndexed { index, (order, resId) ->
-                                            DropdownImpl(
-                                                text = stringResource(resId),
-                                                optionSize = sortOptions.size,
-                                                isSelected = state.sortOrder == order,
-                                                onSelectedIndexChange = {
-                                                    actions.onSetSortOrder(order)
-                                                    showSortPopup.value = false
-                                                },
-                                                index = index,
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                BlurredBar(backdrop) {
+                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
+                        TopAppBar(
+                            color = barColor,
+                            title = stringResource(R.string.module_repos),
+                            actions = {
+                                val showSortPopup = remember { mutableStateOf(false) }
+                                OverlayListPopup(
+                                    show = showSortPopup.value,
+                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                    alignment = PopupPositionProvider.Align.TopEnd,
+                                    onDismissRequest = { showSortPopup.value = false },
+                                    content = {
+                                        ListPopupColumn {
+                                            val sortOptions = listOf(
+                                                RepoSort.UPDATED to R.string.module_repos_sort_updated,
+                                                RepoSort.NAME to R.string.module_repos_sort_name,
+                                                RepoSort.STARS to R.string.module_repos_sort_stars,
                                             )
-                                        }
-                                    }
-                                })
-                            IconButton(
-                                onClick = { showSortPopup.value = true },
-                                holdDownState = showSortPopup.value
-                            ) {
-                                Icon(
-                                    imageVector = COUIIcons.Sort,
-                                    tint = colorScheme.labelPrimary,
-                                    contentDescription = stringResource(R.string.menu_sort),
-                                )
-                            }
-                        },
-                        navigationIcon = {
-                            IconButton(
-                                onClick = actions.onBack
-                            ) {
-                                val layoutDirection = LocalLayoutDirection.current
-                                Icon(
-                                    modifier = Modifier.graphicsLayer {
-                                        if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
-                                    },
-                                    imageVector = COUIIcons.Back,
-                                    contentDescription = null,
-                                    tint = colorScheme.labelPrimary
-                                )
-                            }
-                        },
-                        scrollBehavior = scrollBehavior, bottomContent = {
-                            Box(
-                                modifier = Modifier
-                                    .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                    .onGloballyPositioned { coordinates ->
-                                        with(density) {
-                                            val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                            if (searchStatus.offsetY != newOffsetY) {
-                                                actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
+                                            sortOptions.forEachIndexed { index, (order, resId) ->
+                                                DropdownImpl(
+                                                    text = stringResource(resId),
+                                                    optionSize = sortOptions.size,
+                                                    isSelected = state.sortOrder == order,
+                                                    onSelectedIndexChange = {
+                                                        actions.onSetSortOrder(order)
+                                                        showSortPopup.value = false
+                                                    },
+                                                    index = index,
+                                                )
                                             }
                                         }
-                                    }
-                                    .then(
-                                        if (searchStatus.isCollapsed()) {
-                                            Modifier.pointerInput(Unit) {
-                                                detectTapGestures {
-                                                    actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                    })
+                                IconButton(
+                                    onClick = { showSortPopup.value = true },
+                                    holdDownState = showSortPopup.value
+                                ) {
+                                    Icon(
+                                        imageVector = COUIIcons.Sort,
+                                        tint = colorScheme.labelPrimary,
+                                        contentDescription = stringResource(R.string.menu_sort),
+                                    )
+                                }
+                            },
+                            navigationIcon = {
+                                IconButton(
+                                    onClick = actions.onBack
+                                ) {
+                                    val layoutDirection = LocalLayoutDirection.current
+                                    Icon(
+                                        modifier = Modifier.graphicsLayer {
+                                            if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                                        },
+                                        imageVector = COUIIcons.Back,
+                                        contentDescription = null,
+                                        tint = colorScheme.labelPrimary
+                                    )
+                                }
+                            },
+                            scrollBehavior = scrollBehavior, bottomContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
+                                        .onGloballyPositioned { coordinates ->
+                                            with(density) {
+                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
+                                                if (searchStatus.offsetY != newOffsetY) {
+                                                    actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
                                                 }
                                             }
-                                        } else Modifier,
-                                    ),
-                            ) {
-                                SearchBarFake(searchStatus.label, dynamicTopPadding)
-                            }
-                        }
-                    )
-                }
-            }
-        },
-        popupHost = {
-            searchStatus.SearchPager(
-                onSearchStatusChange = actions.onSearchStatusChange,
-                defaultResult = {},
-                searchBarTopPadding = dynamicTopPadding,
-            ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .overScrollVertical(),
-                ) {
-                    item {
-                        Spacer(Modifier.height(6.dp))
-                    }
-                    items(state.searchResults, key = { it.moduleId }, contentType = { "module" }) { module ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 12.dp),
-                            insideMargin = PaddingValues(16.dp),
-                            showIndication = true,
-                            pressFeedbackType = PressFeedbackType.Sink,
-                            onClick = {
-                                actions.onOpenRepoDetail(module)
-                            }
-                        ) {
-                            Column {
-                                if (module.moduleName.isNotEmpty()) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        RepoModuleIcon(module.iconUrl, Modifier.padding(end = 8.dp))
-                                        Row(
-                                            modifier = Modifier.weight(1f),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                text = module.moduleName,
-                                                fontSize = 17.sp,
-                                                fontWeight = FontWeight(550),
-                                                color = colorScheme.labelPrimary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false),
-                                            )
-                                            RepoBadgesCoui(
-                                                metamodule = module.metamodule,
-                                                isScript = module.isScript,
-                                                installState = repoInstallStateOf(module, state.installedVersions),
-                                            )
                                         }
-                                        RepoStarsCoui(module.stars, Modifier.padding(start = 8.dp))
-                                    }
-                                }
-                                if (module.moduleId.isNotEmpty()) {
-                                    Text(
-                                        text = "ID: ${module.moduleId}",
-                                        fontSize = 12.sp,
-                                        modifier = Modifier.padding(top = 2.dp),
-                                        fontWeight = FontWeight(550),
-                                        color = colorScheme.labelSecondaryVariant,
-                                    )
-                                }
-                                Text(
-                                    text = "${stringResource(id = R.string.module_author)}: ${module.authors}",
-                                    fontSize = 12.sp,
-                                    modifier = Modifier.padding(bottom = 1.dp),
-                                    fontWeight = FontWeight(550),
-                                    color = colorScheme.labelSecondaryVariant,
-                                )
-                                if (module.summary.isNotEmpty()) {
-                                    RepoSummaryText(module) { actions.onOpenRepoDetail(module) }
+                                        .then(
+                                            if (searchStatus.isCollapsed()) {
+                                                Modifier.pointerInput(Unit) {
+                                                    detectTapGestures {
+                                                        actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                    }
+                                                }
+                                            } else Modifier,
+                                        ),
+                                ) {
+                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
                                 }
                             }
-                        }
+                        )
                     }
                 }
-            }
-        },
-    ) { innerPadding ->
-        val layoutDirection = LocalLayoutDirection.current
-        val isLoading = state.modules.isEmpty()
-        val hadDataOnEntry = remember { state.modules.isNotEmpty() }
-        val contentReady = hadDataOnEntry || rememberContentReady()
-        val emptyMessage = state.emptyStateMessage
+            },
 
-        searchStatus.SearchBox {
-            val pullToRefreshState = rememberPullToRefreshState()
-            val lazyListState = rememberLazyListState()
-            val refreshTick = remember { mutableIntStateOf(0) }
-            val latestModules = rememberUpdatedState(state.modules)
-            val latestRefreshing = rememberUpdatedState(state.isRefreshing)
-            ScrollToTopOnChange(
-                lazyListState,
-                state.sortOrder,
-                refreshTick.intValue,
-                isBusy = { latestRefreshing.value },
-            ) { latestModules.value }
-            val refreshTexts = listOf(
-                stringResource(R.string.refresh_pulling),
-                stringResource(R.string.refresh_release),
-                stringResource(R.string.refresh_refresh),
-                stringResource(R.string.refresh_complete),
-            )
-            PullToRefresh(
-                isRefreshing = state.isRefreshing,
-                pullToRefreshState = pullToRefreshState,
-                onRefresh = {
-                    actions.onRefresh()
-                    refreshTick.intValue++
-                },
-                refreshTexts = refreshTexts,
-                contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding() + 6.dp,
-                    start = innerPadding.calculateStartPadding(layoutDirection),
-                    end = innerPadding.calculateEndPadding(layoutDirection)
-                ),
-            ) {
-                if (!contentReady || isLoading) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(
-                                top = innerPadding.calculateTopPadding(),
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                end = innerPadding.calculateEndPadding(layoutDirection),
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (emptyMessage != null) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = stringResource(emptyMessage),
-                                    color = colorScheme.labelSecondaryVariant,
-                                    fontSize = 16.sp
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                TextButton(
-                                    modifier = Modifier
-                                        .padding(horizontal = 24.dp)
-                                        .fillMaxWidth(),
-                                    text = stringResource(R.string.network_retry),
-                                    onClick = actions.onRefresh,
-                                )
-                            }
-                        } else if (pullToRefreshState.refreshState == RefreshState.Idle) {
-                            InfiniteProgressIndicator()
-                        }
-                    }
-                } else {
-                    Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
-                        LazyColumn(
-                            state = lazyListState,
+        ) { innerPadding ->
+            val layoutDirection = LocalLayoutDirection.current
+            val isLoading = state.modules.isEmpty()
+            val hadDataOnEntry = remember { state.modules.isNotEmpty() }
+            val contentReady = hadDataOnEntry || rememberContentReady()
+            val emptyMessage = state.emptyStateMessage
+
+            searchStatus.SearchBox {
+                val pullToRefreshState = rememberPullToRefreshState()
+                val lazyListState = rememberLazyListState()
+                val refreshTick = remember { mutableIntStateOf(0) }
+                val latestModules = rememberUpdatedState(state.modules)
+                val latestRefreshing = rememberUpdatedState(state.isRefreshing)
+                ScrollToTopOnChange(
+                    lazyListState,
+                    state.sortOrder,
+                    refreshTick.intValue,
+                    isBusy = { latestRefreshing.value },
+                ) { latestModules.value }
+                val refreshTexts = listOf(
+                    stringResource(R.string.refresh_pulling),
+                    stringResource(R.string.refresh_release),
+                    stringResource(R.string.refresh_refresh),
+                    stringResource(R.string.refresh_complete),
+                )
+                PullToRefresh(
+                    isRefreshing = state.isRefreshing,
+                    pullToRefreshState = pullToRefreshState,
+                    onRefresh = {
+                        actions.onRefresh()
+                        refreshTick.intValue++
+                    },
+                    refreshTexts = refreshTexts,
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding() + 6.dp,
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection)
+                    ),
+                ) {
+                    if (!contentReady || isLoading) {
+                        Box(
                             modifier = Modifier
-                                .fillMaxHeight()
-                                .scrollEndHaptic()
-                                .overScrollVertical()
-                                .nestedScroll(scrollBehavior.nestedScrollConnection),
-                            contentPadding = PaddingValues(
-                                top = innerPadding.calculateTopPadding() + 6.dp,
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                end = innerPadding.calculateEndPadding(layoutDirection)
-                            ),
-                            overscrollEffect = null,
+                                .fillMaxSize()
+                                .padding(
+                                    top = innerPadding.calculateTopPadding(),
+                                    start = innerPadding.calculateStartPadding(layoutDirection),
+                                    end = innerPadding.calculateEndPadding(layoutDirection),
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
-                            if (state.stale) {
-                                item(key = "__notice_stale", contentType = "notice") {
+                            if (emptyMessage != null) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
-                                        text = stringResource(R.string.module_repo_using_cache),
-                                        fontSize = 12.sp,
+                                        text = stringResource(emptyMessage),
                                         color = colorScheme.labelSecondaryVariant,
+                                        fontSize = 16.sp
+                                    )
+                                    Spacer(Modifier.height(12.dp))
+                                    TextButton(
                                         modifier = Modifier
                                             .padding(horizontal = 24.dp)
-                                            .padding(bottom = 8.dp),
+                                            .fillMaxWidth(),
+                                        text = stringResource(R.string.network_retry),
+                                        onClick = actions.onRefresh,
                                     )
                                 }
+                            } else if (pullToRefreshState.refreshState == RefreshState.Idle) {
+                                InfiniteProgressIndicator()
                             }
-                            items(items = state.modules, key = { it.moduleId }, contentType = { "module" }) { module ->
-                                val moduleAuthor = stringResource(id = R.string.module_author)
+                        }
+                    } else {
+                        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+                            LazyColumn(
+                                state = lazyListState,
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .scrollEndHaptic()
+                                    .overScrollVertical()
+                                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                                contentPadding = PaddingValues(
+                                    top = innerPadding.calculateTopPadding() + 6.dp,
+                                    start = innerPadding.calculateStartPadding(layoutDirection),
+                                    end = innerPadding.calculateEndPadding(layoutDirection)
+                                ),
+                                overscrollEffect = null,
+                            ) {
+                                if (state.stale) {
+                                    item(key = "__notice_stale", contentType = "notice") {
+                                        Text(
+                                            text = stringResource(R.string.module_repo_using_cache),
+                                            fontSize = 12.sp,
+                                            color = colorScheme.labelSecondaryVariant,
+                                            modifier = Modifier
+                                                .padding(horizontal = 24.dp)
+                                                .padding(bottom = 8.dp),
+                                        )
+                                    }
+                                }
+                                items(items = state.modules, key = { it.moduleId }, contentType = { "module" }) { module ->
+                                    val moduleAuthor = stringResource(id = R.string.module_author)
 
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp)
+                                            .padding(bottom = 12.dp),
+                                        insideMargin = PaddingValues(16.dp),
+                                        showIndication = true,
+                                        onClick = { actions.onOpenRepoDetail(module) }) {
+                                        Column {
+                                            if (module.moduleName.isNotEmpty()) {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    RepoModuleIcon(module.iconUrl, Modifier.padding(end = 8.dp))
+                                                    Text(
+                                                        text = module.moduleName,
+                                                        fontSize = 17.sp,
+                                                        fontWeight = FontWeight(550),
+                                                        color = colorScheme.labelPrimary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f, fill = false),
+                                                    )
+                                                    RepoBadgesCoui(
+                                                        metamodule = module.metamodule,
+                                                        isScript = module.isScript,
+                                                        installState = repoInstallStateOf(module, state.installedVersions),
+                                                    )
+                                                }
+                                            }
+                                            if (module.moduleId.isNotEmpty()) {
+                                                Text(
+                                                    text = "ID: ${module.moduleId}",
+                                                    fontSize = 12.sp,
+                                                    modifier = Modifier.padding(top = 2.dp),
+                                                    fontWeight = FontWeight(550),
+                                                    color = colorScheme.labelSecondaryVariant,
+                                                )
+                                            }
+                                            if (module.authors.isNotEmpty()) Text(
+                                                text = "$moduleAuthor: ${module.authors}",
+                                                fontSize = 12.sp,
+                                                modifier = Modifier.padding(bottom = 1.dp),
+                                                fontWeight = FontWeight(550),
+                                                color = colorScheme.labelSecondaryVariant,
+                                            )
+                                            if (module.summary.isNotEmpty()) {
+                                                RepoSummaryText(module) { actions.onOpenRepoDetail(module) }
+                                            }
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(vertical = 8.dp),
+                                                thickness = 0.5.dp,
+                                                color = colorScheme.outline.copy(alpha = 0.5f)
+                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Row {
+                                                    Text(
+                                                        text = module.latestVersion,
+                                                        fontSize = 12.sp,
+                                                        color = colorScheme.labelSecondaryVariant,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    RepoStarsCoui(module.stars, Modifier.padding(start = 12.dp))
+                                                    Spacer(Modifier.weight(1f))
+                                                    if (module.latestReleaseTime.isNotEmpty()) {
+                                                        Text(
+                                                            text = module.latestReleaseTime,
+                                                            fontSize = 12.sp,
+                                                            color = colorScheme.labelSecondaryVariant,
+                                                            textAlign = TextAlign.End
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                item {
+                                    Spacer(Modifier.height(WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        searchStatus.SearchPager(
+                        onSearchStatusChange = actions.onSearchStatusChange,
+                        defaultResult = {},
+                        searchBarTopPadding = dynamicTopPadding,
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .overScrollVertical(),
+                        ) {
+                            item {
+                                Spacer(Modifier.height(6.dp))
+                            }
+                            items(state.searchResults, key = { it.moduleId }, contentType = { "module" }) { module ->
                                 Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -433,25 +460,35 @@ fun ModuleRepoScreenCoui(
                                         .padding(bottom = 12.dp),
                                     insideMargin = PaddingValues(16.dp),
                                     showIndication = true,
-                                    onClick = { actions.onOpenRepoDetail(module) }) {
+                                    pressFeedbackType = PressFeedbackType.Sink,
+                                    onClick = {
+                                        actions.onOpenRepoDetail(module)
+                                    }
+                                ) {
                                     Column {
                                         if (module.moduleName.isNotEmpty()) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 RepoModuleIcon(module.iconUrl, Modifier.padding(end = 8.dp))
-                                                Text(
-                                                    text = module.moduleName,
-                                                    fontSize = 17.sp,
-                                                    fontWeight = FontWeight(550),
-                                                    color = colorScheme.labelPrimary,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f, fill = false),
-                                                )
-                                                RepoBadgesCoui(
-                                                    metamodule = module.metamodule,
-                                                    isScript = module.isScript,
-                                                    installState = repoInstallStateOf(module, state.installedVersions),
-                                                )
+                                                Row(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    Text(
+                                                        text = module.moduleName,
+                                                        fontSize = 17.sp,
+                                                        fontWeight = FontWeight(550),
+                                                        color = colorScheme.labelPrimary,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f, fill = false),
+                                                    )
+                                                    RepoBadgesCoui(
+                                                        metamodule = module.metamodule,
+                                                        isScript = module.isScript,
+                                                        installState = repoInstallStateOf(module, state.installedVersions),
+                                                    )
+                                                }
+                                                RepoStarsCoui(module.stars, Modifier.padding(start = 8.dp))
                                             }
                                         }
                                         if (module.moduleId.isNotEmpty()) {
@@ -463,8 +500,8 @@ fun ModuleRepoScreenCoui(
                                                 color = colorScheme.labelSecondaryVariant,
                                             )
                                         }
-                                        if (module.authors.isNotEmpty()) Text(
-                                            text = "$moduleAuthor: ${module.authors}",
+                                        Text(
+                                            text = "${stringResource(id = R.string.module_author)}: ${module.authors}",
                                             fontSize = 12.sp,
                                             modifier = Modifier.padding(bottom = 1.dp),
                                             fontWeight = FontWeight(550),
@@ -473,46 +510,11 @@ fun ModuleRepoScreenCoui(
                                         if (module.summary.isNotEmpty()) {
                                             RepoSummaryText(module) { actions.onOpenRepoDetail(module) }
                                         }
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(vertical = 8.dp),
-                                            thickness = 0.5.dp,
-                                            color = colorScheme.outline.copy(alpha = 0.5f)
-                                        )
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Row {
-                                                Text(
-                                                    text = module.latestVersion,
-                                                    fontSize = 12.sp,
-                                                    color = colorScheme.labelSecondaryVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
-                                                RepoStarsCoui(module.stars, Modifier.padding(start = 12.dp))
-                                                Spacer(Modifier.weight(1f))
-                                                if (module.latestReleaseTime.isNotEmpty()) {
-                                                    Text(
-                                                        text = module.latestReleaseTime,
-                                                        fontSize = 12.sp,
-                                                        color = colorScheme.labelSecondaryVariant,
-                                                        textAlign = TextAlign.End
-                                                    )
-                                                }
-                                            }
-                                        }
                                     }
                                 }
                             }
-                            item {
-                                Spacer(Modifier.height(WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()))
-                            }
                         }
                     }
-                }
-            }
-        }
     }
 }
 
