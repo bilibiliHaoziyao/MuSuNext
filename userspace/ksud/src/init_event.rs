@@ -31,6 +31,7 @@ fn request_fastbootd_reboot() -> bool {
     true
 }
 
+
 pub fn on_post_fs_data() -> Result<()> {
     if let Err(e) = ksucalls::ensure_uapi_version_matched() {
         error!("{e:#}, skip on_post_fs_data");
@@ -49,6 +50,8 @@ pub fn on_post_fs_data() -> Result<()> {
     if let Err(e) = crate::module_config::clear_all_temp_configs() {
         warn!("clear temp configs failed: {e}");
     }
+
+    crate::legacy_cleanup::cleanup_legacy_builtin();
 
     let _ = catch_bootlog("logcat", &["logcat", "-b", "all"]);
     let _ = catch_bootlog("dmesg", &["dmesg", "-w", "-r"]);
@@ -251,3 +254,5 @@ fn catch_bootlog(logname: &str, command: &[&str]) -> Result<()> {
 
     Ok(())
 }
+
+

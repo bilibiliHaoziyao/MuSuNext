@@ -37,6 +37,7 @@ mod jsoncmd;
 mod ksucalls;
 #[cfg(target_os = "android")]
 mod late_load;
+mod legacy_cleanup;
 mod lkm_image;
 mod lkm_image_btf;
 #[cfg(target_os = "android")]
