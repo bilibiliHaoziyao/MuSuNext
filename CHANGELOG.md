@@ -2,6 +2,25 @@
 
 All notable changes to MuSu Next will be documented in this file.
 
+## [0.1.0] - 2026-12-26
+
+### Added
+- **同步上游 KernelSU v3.3.2**（内核、UAPI 与 ksud）：
+  - UAPI 版本升级至 **v7**：新增 UID policy 快照与变更通知接口（`GET_UID_POLICY_SNAPSHOT`、`GET_UID_POLICY_EVENT_FD`）
+  - 音量上键触发 **fastbootd 救援**（动态分区设备开机可经 fastbootd 恢复）
+  - late-load 模式切入 init 挂载命名空间；late-load 下禁用 ksud execve 钩子
+  - 内核 `sepolicy` 补丁强制校验 SELinux `LOAD_POLICY` 权限；非导出 SELinux 符号经 kallsyms 解析
+  - 修复 `android17-6.18` KMI 的 `ANDROID_GKI_VFS_internal` 命名空间导入
+
+### Removed
+- **移除内建 MuMount 和 MuZygisk**：删除 ksud `builtin` 子命令、管理器「内置组件」页面与设置入口、内嵌 payload 及冲突阻塞逻辑。挂载与 Zygisk 改由用户按需安装外部 metamodule / Zygisk 模块（模块机制与通用冲突提示保留），APK 体积随之缩小
+
+### Changed
+- 安全加固：安全模式下禁止安装模块；`disable_module` 与 `clear_config` 校验模块 ID 合法性
+- ksud 开机释放二进制时，目标文件已存在则跳过解压；升级 `zip`（8→9）与 `prop-rs-android`
+- 动态管理器 ioctl 号因上游新增 `CHECK_FASTBOOTD`（23）而迁移至 **26**（需内核模块与 ksud 同步更新到 0.1.0）
+- 官网迁移至「慕苏.慕寒.cn」，同步 0.1.0 文档与移除内建说明
+
 ## [0.0.14] - 2026-12-01
 
 ### Added
