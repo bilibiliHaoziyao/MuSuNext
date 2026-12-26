@@ -2,7 +2,7 @@
 
 ## 沒有刷入 MuSu Next，能開啟管理器嗎？
 
-可以。自 0.0.14 起，未安裝核心的裝置也能進入設定頁：介面風格、深色模式、語言、關於、傳送日誌都可正常使用。需要 root 的部分（超級使用者、安全稽核、快照、Sulog、內建元件）會隱藏，或顯示「未安裝 MuSu Next」的說明與安裝入口。
+可以。自 0.0.14 起，未安裝核心的裝置也能進入設定頁：介面風格、深色模式、語言、關於、傳送日誌都可正常使用。需要 root 的部分（超級使用者、安全稽核、快照、Sulog、動態管理器）會隱藏，或顯示「未安裝 MuSu Next」的說明與安裝入口。
 
 ## 介面風格怎麼換？
 
@@ -20,15 +20,15 @@
 
 ## MuSu Next 是否支援模組？
 
-支援，大多數 Magisk 模組都可以在 MuSu Next 上運作。如果您的模組需要修改 `/system` 檔案，需要元模組。MuSu Next 已內建元模組 [MuMount](../features/mumount.md)（基於 Hybrid Mount），預設停用，在「設定 → MuMount」中開啟即可；也可以自行安裝第三方元模組（如 `meta-overlayfs`），兩者互斥。其他模組功能無需元模組即可運作。請參閱 [模組指南](module.md) 以獲取更多資訊。
+支援，大多數 Magisk 模組都可以在 MuSu Next 上運作。如果您的模組需要修改 `/system` 檔案，需要元模組（metamodule）。MuSu Next 不內建元模組，請透過模組安裝機制安裝 `meta-overlayfs` 等第三方元模組；同一時間只能存在一個生效的元模組，安裝前會提示現有元模組以避免衝突。其他模組功能無需元模組即可運作。請參閱 [模組指南](module.md) 以獲取更多資訊。
 
 ## MuSu Next 是否支援 Xposed ？
 
-支援。[Dreamland](https://github.com/canyie/Dreamland) 和 [TaiChi](https://taichi.cool) 可以正常運作。LSPosed 可以使用 MuSu Next 內建的 [MuZygisk](../features/muzygisk.md)，也可以使用第三方實作 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)，兩者互斥，任選其一。MuZygisk 預設停用，在「設定 → MuZygisk」中開啟。
+支援。[Dreamland](https://github.com/canyie/Dreamland) 和 [TaiChi](https://taichi.cool) 可以正常運作。LSPosed 可搭配 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 等第三方 Zygisk 模組使用，透過 MuSu Next 的模組安裝機制安裝即可。
 
 ## MuSu Next 支援 Zygisk 嗎？
 
-支援。MuSu Next 已內建 [MuZygisk](../features/muzygisk.md)（源自 ReZygisk），預設停用，在「設定 → MuZygisk」中開啟後即可使用 Zygisk 模組，內容與 Magisk 完全相同。也可以使用第三方實作 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)，兩者互斥，只能啟用其一。
+支援，透過第三方 Zygisk 模組實作。MuSu Next 不內建 Zygisk；安裝 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 等第三方 Zygisk 模組後，即可像在 Magisk 上一樣使用 Zygisk 模組。同一時間只應啟用一種 Zygisk 實作。
 
 ## MuSu Next 與 Magisk 相容嗎？
 
@@ -76,9 +76,9 @@ GKI1 與 GKI2 完全不同，所以您需要自行編譯核心。
 
 ## 為什麼全新安裝後模組不工作？
 
-如果您的模組需要修改 `/system` 檔案，需要元模組來掛載 `system` 目錄。MuSu Next 已內建元模組 [MuMount](../features/mumount.md)，預設停用，在「設定 → MuMount」中開啟即可；也可以安裝第三方元模組（如 `meta-overlayfs`），兩者互斥。其他模組功能(腳本、sepolicy、system.prop)無需元模組即可運作。
+如果您的模組需要修改 `/system` 檔案，需要元模組來掛載 `system` 目錄。MuSu Next 不內建元模組，請安裝 `meta-overlayfs` 等第三方元模組；同一時間只能啟用一個元模組。其他模組功能(腳本、sepolicy、system.prop)無需元模組即可運作。
 
-**解決方案**：在「設定 → MuMount」中開啟內建的 [MuMount](../features/mumount.md)，或參閱 [Metamodule 指南](metamodule.md) 安裝第三方元模組。
+**解決方案**：參閱 [Metamodule 指南](metamodule.md) 安裝第三方元模組（如 `meta-overlayfs`）。
 
 ## 什麼是 metamodule，為什麼需要它？
 

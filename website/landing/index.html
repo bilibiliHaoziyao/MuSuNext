@@ -166,7 +166,7 @@
 <section class="hero" id="top">
   <div class="wrap hero-in">
     <div>
-      <span class="badge"><i></i>长期 Beta · v0.0.1</span>
+      <span class="badge"><i></i>正式版 · v0.1.0</span>
       <h1>内核级 Root<br/><span>由你掌控</span></h1>
       <p class="lead">MuSu Next 是一个开源、基于内核的 Android Root 方案，主攻可加载内核模块（LKM）。独立签名、独立包名，不依赖 GKI 镜像替换。</p>
       <div class="btns">
@@ -183,7 +183,7 @@
         <div><span class="p">$</span> <span class="k">musu</span> status</div>
         <div>  <span class="k">module</span>   <span class="v">musu.ko · LKM</span></div>
         <div>  <span class="k">manager</span>  <span class="v">org.musu.next</span></div>
-        <div>  <span class="k">version</span>  <span class="v">0.0.1-beta</span></div>
+        <div>  <span class="k">version</span>  <span class="v">0.1.0</span></div>
         <div>  <span class="k">android</span>  <span class="v">8.0+</span></div>
         <div>  <span class="k">signature</span><span class="v"> independent</span></div>
         <div><span class="ok">  ● 已就绪 — 内核模块已加载</span></div>
@@ -214,8 +214,8 @@
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
-        <h3>元模块系统</h3>
-        <p>可插拔的模块机制，实现无侵入的 /system 修改。安装 meta-overlayfs 之类的元模块即可启用模块挂载。</p>
+        <h3>元模块与动态管理器</h3>
+        <p>支持可插拔元模块与第三方 Zygisk 模块，按需安装 meta-overlayfs 或 ZygiskNext 即可启用挂载与 Zygisk；动态管理器支持运行时授权额外管理器。</p>
       </div>
       <div class="card">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
@@ -229,7 +229,7 @@
 <!-- 数据带 -->
 <section class="band">
   <div class="wrap stats">
-    <div class="stat"><div class="n">0.0.1</div><div class="l">当前版本 · 长期 Beta</div></div>
+    <div class="stat"><div class="n">0.1.0</div><div class="l">当前版本 · 正式版</div></div>
     <div class="stat"><div class="n">Android 8+</div><div class="l">最低兼容 Android 8.0</div></div>
     <div class="stat"><div class="n">LKM</div><div class="l">可加载内核模块路线</div></div>
     <div class="stat"><div class="n">GPL-3.0</div><div class="l">开源许可证</div></div>
@@ -248,8 +248,8 @@
       <div class="panel">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>管理器 APK</h3>
         <div class="sub">release 签名，最低 Android 8.0</div>
-        <div class="meta"><b>v0.0.1-beta</b> · MuSuNext-Manager-0.0.1-release.apk</div>
-        <button class="copy" type="button" data-copy="https://github.com/bilibiliHaoziyao/MuSuNext/releases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制下载地址</span></button>
+        <div class="meta"><b>v0.1.0</b> · 正式版 · 内核/ksud 同步上游 KernelSU v3.3.2</div>
+        <button class="copy" type="button" data-copy="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制下载地址</span></button>
       </div>
       <div class="panel">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7l8-4 8 4v10l-8 4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>内核模块</h3>
@@ -294,11 +294,11 @@
 <!-- 页脚 -->
 <footer class="foot">
   <div class="wrap foot-in">
-    <div>© MuSu Next · 长期 Beta · GPL-3.0 开源</div>
+    <div>© MuSu Next · GPL-3.0 开源</div>
     <div class="flinks">
       <a href="/docs/">文档</a>
       <a href="https://github.com/bilibiliHaoziyao/MuSuNext">源码</a>
-      <a href="https://github.com/bilibiliHaoziyao/MuSuNext/releases">下载</a>
+      <a href="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest">下载</a>
       <a href="https://b23.tv/6UtmCB0">Bilibili</a>
     </div>
   </div>

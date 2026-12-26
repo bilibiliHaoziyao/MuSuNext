@@ -6,7 +6,7 @@ description: How to install MuSu Next on Android GKI devices. Check device suppo
 
 ## Check if your device is supported
 
-Download MuSu Next manager from [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases) and install it on your device:
+Download the latest MuSu Next manager (currently **v0.1.0**) from [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) and install it on your device. Version 0.1.0 syncs the kernel, UAPI and ksud with upstream KernelSU v3.3.2:
 
 - If the app shows `Unsupported`, it means that **you should compile the kernel yourself**, MuSu Next won't and will never provide a boot.img file for you to flash.
 - If the app shows `Not installed`, then your device is officially supported by MuSu Next.
@@ -292,7 +292,7 @@ However, if it doesn't work, please try `magiskboot` approach.
 ## Post-Installation: Module Support
 
 ::: warning METAMODULE FOR SYSTEM FILE MODIFICATION
-If you want to use modules that modify `/system` files, enable MuSu Next's built-in [MuMount](../features/mumount.md) in **Settings → MuMount** (disabled by default), or install a third-party metamodule such as `meta-overlayfs`; the two are mutually exclusive. Modules that only use scripts, sepolicy, or system.prop work without a metamodule.
+If you want to use modules that modify `/system` files, install a third-party metamodule such as `meta-overlayfs` through MuSu Next's module installation mechanism (only one metamodule can be active at a time). Modules that only use scripts, sepolicy, or system.prop work without a metamodule.
 :::
 
 **For `/system` modification support**, please see the [Metamodule Guide](metamodule.md) to:

@@ -5,7 +5,7 @@ MuSu Next 提供了一个模块机制，它可以在保持系统分区完整性�
 MuSu Next 的模块运作机制与 Magisk 几乎是一样的，如果你熟悉 Magisk 模块的开发，那么开发 MuSu Next 的模块大同小异，你可以跳过下面有关模块的介绍，只需要了解 [MuSu Next 模块与 Magisk 模块的异同](difference-with-magisk.md)。
 
 ::: warning 仅修改系统文件需要 METAMODULE
-MuSu Next 使用 [metamodule](metamodule.md) 架构来挂载 `system` 目录，并已内建元模块 [MuMount](../features/mumount.md)，默认禁用，在「设置 → MuMount」中开启即可。**只有当您的模块需要修改 `/system` 文件**（通过 `system` 目录）时，才需要元模块；也可以安装第三方元模块（例如 [meta-overlayfs](https://github.com/bilibiliHaoziyao/MuSuNext/releases)），二者互斥。其他模块功能如脚本、sepolicy 规则和 system.prop 无需元模块即可工作。
+MuSu Next 使用 [metamodule](metamodule.md) 架构来挂载 `system` 目录，且不内建挂载用元模块。**只有当您的模块需要修改 `/system` 文件**（通过 `system` 目录）时，才需要安装第三方元模块（例如 `meta-overlayfs`）；同一时间只能存在一个生效的元模块，安装时会提示现有元模块以避免冲突。其他模块功能如脚本、sepolicy 规则和 system.prop 无需元模块即可工作。
 :::
 
 ## 模块界面
@@ -105,7 +105,7 @@ MuSu Next 模块就是一个放置在 `/data/adb/modules` 内且满足如下结�
 ```
 
 ::: tip 与 Magisk 的差异
-MuSu Next 已内建 [MuZygisk](../features/muzygisk.md)（源自 ReZygisk），默认禁用，在管理器的「设置 → MuZygisk」中用原生界面开启后即可使用 Zygisk 模块，此时 Zygisk 模块的内容与 Magisk 所支持的 Zygisk 完全相同。MuZygisk 与 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 等第三方 Zygisk 实现互斥，二者只能启用其一。
+MuSu Next 通过第三方 Zygisk 模块支持 Zygisk，而不内建 Zygisk 实现。通过模块安装机制安装 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 等第三方实现后，Zygisk 模块即可与 Magisk 完全相同的方式工作。同一时间只应启用一种 Zygisk 实现。
 :::
 
 ### module.prop

@@ -81,8 +81,7 @@ function sidebarFeatures() {
       items: [
         { text: 'Interface Styles', link: '/features/ui-styles' },
         { text: 'Root Access Audit', link: '/features/root-access-audit' },
-        { text: 'MuZygisk (Built-in Zygisk)', link: '/features/muzygisk' },
-        { text: 'MuMount (Built-in Metamodule)', link: '/features/mumount' },
+        { text: 'Dynamic Manager', link: '/features/dynamic-manager' },
         { text: 'Snapshot Backup & Restore', link: '/features/snapshot-backup' },
         { text: 'Environment Check', link: '/features/environment-check' },
       ]

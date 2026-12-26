@@ -2,7 +2,7 @@
 
 ## 没有刷入 MuSu Next，能打开管理器吗？
 
-可以。自 0.0.14 起，未安装内核的设备也能进入设置页：界面风格、深色模式、语言、关于、发送日志都可正常使用。需要 root 的部分（超级用户、安全审计、快照、Sulog、内置组件）会隐藏，或显示「未安装 MuSu Next」的说明与安装入口。
+可以。自 0.0.14 起，未安装内核的设备也能进入设置页：界面风格、深色模式、语言、关于、发送日志都可正常使用。需要 root 的部分（超级用户、安全审计、快照、Sulog、动态管理器）会隐藏，或显示「未安装 MuSu Next」的说明与安装入口。
 
 ## 界面风格怎么换？
 
@@ -20,15 +20,15 @@
 
 ## MuSu Next 是否支持模块？
 
-支持。如果您的模块需要修改 `/system` 文件，则需要元模块。MuSu Next 已内建 [MuMount](../features/mumount.md)（基于 Hybrid Mount），默认禁用，在「设置 → MuMount」中开启即可；也可以自行安装第三方元模块（如 `meta-overlayfs`），二者互斥。其他模块功能无需元模块。请查阅 [模块](module.md)。
+支持。如果您的模块需要修改 `/system` 文件，则需要元模块（metamodule）。MuSu Next 不内建元模块，请通过模块安装机制安装 `meta-overlayfs` 等第三方元模块；同一时间只能存在一个生效的元模块，安装前会提示现有元模块以避免冲突。其他模块功能无需元模块。请查阅 [模块](module.md)。
 
 ## MuSu Next 是否支持 Xposed？
 
-支持。LSPosed 可以使用 MuSu Next 内建的 [MuZygisk](../features/muzygisk.md)，也可以使用第三方实现 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)，二者互斥，任选其一。MuZygisk 默认禁用，在「设置 → MuZygisk」中开启。
+支持。LSPosed 可配合 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 等第三方 Zygisk 模块使用，通过 MuSu Next 的模块安装机制安装即可。
 
 ## MuSu Next 支持 Zygisk 吗？
 
-支持。MuSu Next 已内建 [MuZygisk](../features/muzygisk.md)（源自 ReZygisk），默认禁用，在「设置 → MuZygisk」中开启后即可使用 Zygisk 模块，内容与 Magisk 完全相同。也可以使用第三方实现 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)，二者互斥，只能启用其一。
+支持，通过第三方 Zygisk 模块实现。MuSu Next 不内建 Zygisk；安装 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) 等第三方 Zygisk 模块后，即可像在 Magisk 上一样使用 Zygisk 模块。同一时间只应启用一种 Zygisk 实现。
 
 ## MuSu Next 与 Magisk 兼容吗？
 
@@ -74,9 +74,9 @@ GKI1 跟 GKI2 完全是两个东西，所以你需要自行编译内核。
 
 ## 为什么全新安装后模块不工作？
 
-如果您的模块需要修改 `/system` 文件，需要元模块来挂载 `system` 目录。MuSu Next 已内建元模块 [MuMount](../features/mumount.md)，默认禁用，在「设置 → MuMount」中开启即可；也可以安装第三方元模块（如 `meta-overlayfs`），二者互斥。其他模块功能（脚本、sepolicy、system.prop）无需元模块即可工作。
+如果您的模块需要修改 `/system` 文件，需要元模块来挂载 `system` 目录。MuSu Next 不内建元模块，请安装 `meta-overlayfs` 等第三方元模块；同一时间只能启用一个元模块。其他模块功能（脚本、sepolicy、system.prop）无需元模块即可工作。
 
-**解决方案**：在「设置 → MuMount」中开启内建的 [MuMount](../features/mumount.md)，或参阅 [Metamodule 指南](metamodule.md) 安装第三方元模块。
+**解决方案**：参阅 [Metamodule 指南](metamodule.md) 安装第三方元模块（如 `meta-overlayfs`）。
 
 ## 什么是 metamodule，为什么需要它？
 

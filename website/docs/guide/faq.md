@@ -6,7 +6,7 @@ description: Answers to common MuSu Next questions about device support, bootloa
 
 ## Can I open the manager without flashing MuSu Next?
 
-Yes. Since 0.0.14 the manager reaches Settings on a device with no kernel: interface style, dark mode, language, About and sending logs all work. Root-only sections (Superuser, Security audit, Snapshots, Sulog, Built-in components) are hidden or replaced by an "MuSu Next is not installed" explanation with an install entry point.
+Yes. Since 0.0.14 the manager reaches Settings on a device with no kernel: interface style, dark mode, language, About and sending logs all work. Root-only sections (Superuser, Security audit, Snapshots, Sulog, Dynamic managers) are hidden or replaced by an "MuSu Next is not installed" explanation with an install entry point.
 
 ## How do I change the interface style?
 
@@ -28,15 +28,15 @@ Yes. MuSu Next requires an unlocked bootloader.
 
 ## Does MuSu Next support modules?
 
-Yes, most Magisk modules work on MuSu Next. If your module needs to modify `/system` files, you need a metamodule. MuSu Next has a built-in metamodule, [MuMount](../features/mumount.md), disabled by default — enable it in **Settings → MuMount**. Alternatively, install a third-party metamodule such as `meta-overlayfs`; the two are mutually exclusive. Other module features work without a metamodule. Check [Module guide](module.md) for more info.
+Yes, most Magisk modules work on MuSu Next. If your module needs to modify `/system` files, you need a metamodule. MuSu Next does not bundle a metamodule; install a third-party metamodule such as `meta-overlayfs` through the module installation mechanism. Only one metamodule can be active at a time — the installer warns about an existing metamodule before installing another. Other module features work without a metamodule. Check [Module guide](module.md) for more info.
 
 ## Does MuSu Next support Xposed?
 
-Yes. You can use LSPosed (or other modern Xposed derivatives) with MuSu Next's built-in [MuZygisk](../features/muzygisk.md), or with a third-party implementation such as [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext). MuZygisk is disabled by default — enable it in **Settings → MuZygisk**. The two are mutually exclusive, so choose one.
+Yes. You can use LSPosed (or other modern Xposed derivatives) together with a third-party Zygisk module such as [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext), installed through MuSu Next's module system.
 
 ## Does MuSu Next support Zygisk?
 
-Yes. MuSu Next has a built-in Zygisk implementation, [MuZygisk](../features/muzygisk.md), forked from ReZygisk and disabled by default. Enable it in **Settings → MuZygisk** to use Zygisk modules; the content is identical to Magisk's. Alternatively, you can use a third-party implementation such as [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext). The two are mutually exclusive — enable only one.
+Yes, through third-party Zygisk modules. MuSu Next does not bundle a Zygisk implementation; install a third-party Zygisk module such as [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext) to use Zygisk modules just like on Magisk. Enable only one Zygisk implementation at a time.
 
 ## Is MuSu Next compatible with Magisk?
 
@@ -82,9 +82,9 @@ Of course. But MuSu Next doesn't have built-in hosts support, you can install a 
 
 ## Why aren't my modules working after fresh install?
 
-If your modules need to modify `/system` files, you need a metamodule to mount the `system` directory. MuSu Next has a built-in one, [MuMount](../features/mumount.md), disabled by default — enable it in **Settings → MuMount**. Alternatively, install a third-party metamodule such as `meta-overlayfs`; the two are mutually exclusive. Other module features (scripts, sepolicy, system.prop) work without a metamodule.
+If your modules need to modify `/system` files, you need a metamodule to mount the `system` directory. MuSu Next does not bundle one; install a third-party metamodule such as `meta-overlayfs`. Only one metamodule can be active at a time. Other module features (scripts, sepolicy, system.prop) work without a metamodule.
 
-**Solution**: Enable the built-in [MuMount](../features/mumount.md) in **Settings → MuMount**, or see the [Metamodule Guide](metamodule.md) to install a third-party metamodule.
+**Solution**: See the [Metamodule Guide](metamodule.md) to install a third-party metamodule.
 
 ## What is a metamodule and why do I need one?
 

@@ -78,8 +78,7 @@ function sidebarFeatures() {
       items: [
         { text: 'インターフェーススタイル', link: '/ja_JP/features/ui-styles' },
         { text: 'Root アクセス監査', link: '/ja_JP/features/root-access-audit' },
-        { text: 'MuZygisk（内蔵 Zygisk）', link: '/ja_JP/features/muzygisk' },
-        { text: 'MuMount（内蔵メタモジュール）', link: '/ja_JP/features/mumount' },
+        { text: '動的マネージャー', link: '/ja_JP/features/dynamic-manager' },
         { text: 'スナップショットのバックアップと復元', link: '/ja_JP/features/snapshot-backup' },
         { text: '環境チェック', link: '/ja_JP/features/environment-check' },
       ]

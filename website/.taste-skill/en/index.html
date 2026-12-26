@@ -124,27 +124,6 @@ main .card { --card: #ffffff; }
   .nav.is-open .nav-docs-mobile .nav-lang__menu { position: static; top: auto; right: auto; min-width: 0; width: 100%; box-shadow: none; border: 0; padding: 0 0 var(--s-3); background: none; }
   .nav.is-open .nav-docs-mobile .nav-lang__menu a { padding: 10px 0; font-size: 17px; }
 }
-/* beta banner:start */
-:root { --beta-h: 34px; }
-.beta-banner {
-  position: fixed; inset: 0 0 auto 0; z-index: 70;
-  box-sizing: border-box; min-height: var(--beta-h);
-  display: flex; align-items: center; justify-content: center;
-  padding: 6px 16px; text-align: center;
-  background: #c81d25; color: #fff;
-  font: 500 13px/1.35 var(--font-text); letter-spacing: .01em;
-}
-.nav { top: var(--beta-h); }
-body { padding-top: var(--beta-h); }
-section[id] { scroll-margin-top: var(--beta-h); }
-@media (max-width: 1023px) {
-  .nav.is-open .nav__links { top: calc(var(--nav) + var(--beta-h)); }
-}
-@media (max-width: 639px) {
-  :root { --beta-h: 46px; }
-  .beta-banner { font-size: 12px; padding: 5px 14px; }
-}
-/* beta banner:end */
 </style>
 <link rel="stylesheet" href="/assets/ui/base.css">
 <link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
@@ -165,7 +144,6 @@ section[id] { scroll-margin-top: var(--beta-h); }
 </script>
 </head>
 <body>
-<div class="beta-banner">This software is in Beta testing and may have various issues.</div>
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
@@ -220,7 +198,7 @@ section[id] { scroll-margin-top: var(--beta-h); }
           <a href="/ja_JP/" data-lang="ja">日本語</a>
         </div>
       </details>
-      <a class="btn btn--primary" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases">Get the manager</a>
+      <a class="btn btn--primary" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest">Get the manager</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -233,11 +211,14 @@ section[id] { scroll-margin-top: var(--beta-h); }
     <div class="wrap">
       <div class="hero-text">
         <div class="hero__c">
-          <a class="pill" href="#compat"><span>GKI devices</span><span class="muted">Android 12 and newer</span></a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+            <a class="pill" href="#compat"><span>GKI devices</span><span class="muted">Android 12 and newer</span></a>
+            <a class="pill" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest"><span>v0.1.0</span><span class="muted">KernelSU v3.3.2</span></a>
+          </div>
           <h1 id="hero-h" aria-label="Root that lives inside the Android kernel">Root inside the kernel</h1>
           <p class="hero__lead">MuSu Next loads as a kernel module and grants root to the apps you permit. Other apps never see su. Open source, on GKI devices.</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases">Get the manager<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--primary" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest">Get the manager<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
             <a class="btn btn--secondary" href="#how">How it works</a>
           </div>
         </div>
@@ -251,15 +232,15 @@ section[id] { scroll-margin-top: var(--beta-h); }
               <span><i></i>Snapshots</span>
               <span><i></i>Settings</span>
               <span class="d-side__label">Installed</span>
-              <span><i></i>MuZygisk</span>
-              <span><i></i>MuMount</span>
+              <span><i></i>ZygiskNext</span>
+              <span><i></i>meta-overlayfs</span>
             </div>
             <div class="d-main">
               <div class="d-main__head"><h4>Modules</h4><span class="d-btn">Install</span></div>
               <div class="d-tabs"><span class="is-on">Active</span><span>Disabled</span><span>Updates</span></div>
               <div class="d-rows">
-                <div class="d-row"><span class="d-thumb" style="background:#dbeaf8"></span><span><b>MuZygisk</b><small>Built in · v1.4</small></span><span class="num">zygote</span><span class="d-chip">Active</span></div>
-                <div class="d-row"><span class="d-thumb" style="background:#cfe1f2"></span><span><b>MuMount</b><small>Built in · v1.2</small></span><span class="num">mount</span><span class="d-chip">Active</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#dbeaf8"></span><span><b>ZygiskNext</b><small>Third-party Zygisk</small></span><span class="num">zygote</span><span class="d-chip">Active</span></div>
+                <div class="d-row"><span class="d-thumb" style="background:#cfe1f2"></span><span><b>Dynamic Manager</b><small>Runtime · uid check</small></span><span class="num">uid</span><span class="d-chip">Active</span></div>
                 <div class="d-row"><span class="d-thumb" style="background:#e4f1fc"></span><span><b>meta-overlayfs</b><small>Systemless · v3.0</small></span><span class="num">script</span><span class="d-chip">Active</span></div>
                 <div class="d-row"><span class="d-thumb" style="background:#eef5fb"></span><span><b>LSPosed</b><small>Framework · v1.10</small></span><span class="num">zygote</span><span class="d-chip">Active</span></div>
               </div>
@@ -373,7 +354,7 @@ section[id] { scroll-margin-top: var(--beta-h); }
               <div class="ui-checks__bar"><i style="--k:0.75"></i></div>
               <ul class="ui-checks__list">
                 <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">meta-overlayfs</span></li>
-                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">MuZygisk</span></li>
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">ZygiskNext</span></li>
                 <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Font replacer</span></li>
               </ul>
             </div>
@@ -450,6 +431,7 @@ section[id] { scroll-margin-top: var(--beta-h); }
         <div class="faq span-7">
           <div class="faq__item"><h3>What devices work?</h3><p>Android GKI devices with a 5.10 or newer kernel. The module must match your device's KMI branch.</p></div>
           <div class="faq__item"><h3>Do Magisk modules work?</h3><p>Most do. Modules that change /system need a metamodule such as meta-overlayfs mounted first.</p></div>
+          <div class="faq__item"><h3>How do Zygisk and Dynamic Manager work?</h3><p>Install a third-party Zygisk module such as ZygiskNext. Dynamic Manager in Settings lets you authorize extra APKs as managers at runtime.</p></div>
           <div class="faq__item"><h3>Is it open source?</h3><p>Yes. The kernel module, the ksud daemon, and the manager are public on GitHub under a free license.</p></div>
           <div class="faq__item"><h3>Can I return to stock?</h3><p>Yes. Snapshot your boot image before flashing, then restore it from the manager or with fastboot.</p></div>
           <div class="faq__item"><h3>How is root granted?</h3><p>The manager shows each su request. You allow or deny per app, and set groups, capabilities, and SELinux rules.</p></div>
@@ -477,9 +459,9 @@ section[id] { scroll-margin-top: var(--beta-h); }
     <div class="closing__cta close--type">
       <div class="section-head">
         <h2 id="close-h">Get the manager</h2>
-        <p>Download the latest release and the module matched to your kernel.</p>
+        <p>v0.1.0 syncs the kernel, UAPI and ksud with upstream KernelSU v3.3.2, with Dynamic Manager and four interface styles. Download the latest release below.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases">Get the manager<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary btn--xl btn--wide" href="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest">Get the manager<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">
@@ -488,7 +470,7 @@ section[id] { scroll-margin-top: var(--beta-h); }
           <p class="footer__lede">An open-source root solution that runs inside the Android kernel.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#compat">Compatibility</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Resources</h3><ul><li><a href="https://github.com/bilibiliHaoziyao/MuSuNext">Source</a></li><li><a href="https://github.com/bilibiliHaoziyao/MuSuNext/releases">Downloads</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Resources</h3><ul><li><a href="https://github.com/bilibiliHaoziyao/MuSuNext">Source</a></li><li><a href="https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest">Downloads</a></li><li><a href="#faq">FAQ</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Community</h3><ul><li><a href="https://github.com/bilibiliHaoziyao/MuSuNext/issues">Issues</a></li><li><a href="https://github.com/bilibiliHaoziyao/MuSuNext/discussions">Discussions</a></li></ul></div>
         <div class="span-2 footer__col"><h3>About</h3><ul><li><a href="https://github.com/tiann/KernelSU">KernelSU</a></li><li><a href="#contact">Contact</a></li></ul></div>
       </div>

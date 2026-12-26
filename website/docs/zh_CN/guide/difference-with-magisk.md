@@ -20,8 +20,8 @@
 以下是一些不同之处：
 
 1. MuSu Next 的模块不支持在 Recovery 中安装。
-2. MuSu Next 已内建 [MuZygisk](../features/muzygisk.md)（源自 ReZygisk），默认禁用，在「设置 → MuZygisk」中开启后即可使用 Zygisk 模块；也可使用第三方实现 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)，二者互斥。
-3. **模块挂载架构**：MuSu Next 使用 [metamodule 系统](metamodule.md)，挂载由元模块负责（内建的 [MuMount](../features/mumount.md)，基于 Hybrid Mount，或第三方元模块如 `meta-overlayfs`），而 Magisk 将挂载内置在其核心中。MuSu Next 已内建元模块，默认禁用，在「设置 → MuMount」中开启；也可安装第三方元模块，二者互斥。
+2. MuSu Next 不内建 Zygisk 实现。如需使用 Zygisk 模块，请通过模块安装机制安装第三方 Zygisk 模块，例如 [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext)；同一时间只应启用一种 Zygisk 实现。
+3. **模块挂载架构**：MuSu Next 使用 [metamodule 系统](metamodule.md)，挂载由元模块（metamodule）负责，而 Magisk 将挂载内置在其核心中。MuSu Next 不内建挂载用元模块；请安装 `meta-overlayfs` 等第三方元模块以启用 `/system` 挂载。同一时间只能存在一个生效的元模块——安装新元模块前会提示现有元模块，以避免两个挂载方案冲突。
 4. MuSu Next 模块替换或者删除文件与 Magisk 完全不同。MuSu Next 不支持 `.replace` 方式，相反，你需要通过 `mknod filename c 0 0` 创建同名文件夹来删除对应文件。
 5. BusyBox 的目录不同；MuSu Next 内置的 BusyBox 在 `/data/adb/ksu/bin/busybox` 而 Magisk 在 `/data/adb/magisk/busybox`；**注意此为 MuSu Next 内部行为，未来可能会更改！**
 6. MuSu Next 不支持 `.replace` 文件；但 MuSu Next 支持 `REPLACE` 和 `REMOVE` 变量。

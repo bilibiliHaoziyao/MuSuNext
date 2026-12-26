@@ -2,7 +2,7 @@
 
 ## デバイスが対応しているか確認する
 
-[GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases) から MuSu Next Manager アプリをダウンロードし、お使いのデバイスにインストールしてください。
+[GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) から最新の MuSu Next Manager（現在 **v0.1.0**。カーネル、UAPI、ksud は upstream KernelSU v3.3.2 に同期済み）をダウンロードし、お使いのデバイスにインストールしてください。
 
 - アプリが「非対応」と表示した場合は、**自分でカーネルをコンパイルする必要がある**という意味です。MuSu Next は書き込むためのブートイメージを提供しません。
 - アプリが「未インストール」と表示した場合、お使いのデバイスは MuSu Next に対応しています。
@@ -278,7 +278,7 @@ Android-Image-Kitchen は現在非推奨です。セキュリティパッチレ�
 ## インストール後：モジュールサポート {#post-installation}
 
 ::: warning システムファイル変更用の METAMODULE
-`/system` ファイルを変更するモジュールを使う場合は、「設定 → MuMount」で MuSu Next 内蔵の [MuMount](../features/mumount.md)（既定では無効）を有効にするか、`meta-overlayfs` などのサードパーティ製 metamodule をインストールします。両者は排他関係です。スクリプト、sepolicy、system.prop のみを使うモジュールは metamodule なしで動作します。
+`/system` ファイルを変更するモジュールを使う場合は、MuSu Next のモジュールのインストール機能から `meta-overlayfs` などのサードパーティ製 metamodule をインストールします（有効にできるメタモジュールは一度に一つだけです）。スクリプト、sepolicy、system.prop のみを使うモジュールは metamodule なしで動作します。
 :::
 
 **`/system` 変更サポートが必要な場合**、[Metamodule ガイド](metamodule.md)を参照して：

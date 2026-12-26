@@ -2,7 +2,7 @@
 
 ## 檢查您的裝置是否受支援 {#check-if-your-device-is-supported}
 
-從 [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases) 下載 MuSu Next 管理器，然後安裝至裝置並開啟：
+從 [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) 下載最新版 MuSu Next 管理器（目前為 **v0.1.0**，核心、UAPI 與 ksud 已同步上游 KernelSU v3.3.2），然後安裝至裝置並開啟：
 
 - 如果顯示「不支援」，則表示您的裝置不支援 MuSu Next，您需要自行編譯核心才能繼續使用，MuSu Next 官方也永遠不會提供一個您可以寫入的 Boot 映像。
 - 如果顯示「未安裝」，那麼 MuSu Next 支援您的裝置。
@@ -273,7 +273,7 @@ PS. 這種方法適用於任何狀況下的安裝 (不限於初次安裝或後�
 ## 安裝後：模組支援 {#post-installation}
 
 ::: warning 用於系統檔案修改的 METAMODULE
-如果您想使用修改 `/system` 檔案的模組，可在「設定 → MuMount」中開啟 MuSu Next 內建的 [MuMount](../features/mumount.md)（預設停用），或安裝第三方元模組（如 `meta-overlayfs`），兩者互斥。僅使用腳本、sepolicy 或 system.prop 的模組無需元模組即可運作。
+如果您想使用修改 `/system` 檔案的模組，請透過 MuSu Next 的模組安裝機制安裝 `meta-overlayfs` 等第三方元模組（同一時間只能存在一個生效的元模組）。僅使用腳本、sepolicy 或 system.prop 的模組無需元模組即可運作。
 :::
 
 **若需 `/system` 修改支援**，請參閱 [Metamodule 指南](metamodule.md)以：

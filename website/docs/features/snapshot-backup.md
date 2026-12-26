@@ -10,7 +10,6 @@ Snapshots back up your environment configuration so you can restore it after swi
 |---|---|
 | Modules | Each installed module's id and enabled/disabled state |
 | Root authorizations | Every app profile (uid, allow_su, gid/groups, SELinux context) |
-| Built-in components | MuZygisk / MuMount on/off state |
 
 A snapshot does **not** contain module zip files, app data, or system images. It records configuration state only. Modules must already be installed for a restore to toggle their state.
 
@@ -29,7 +28,6 @@ Before any restore, MuSu automatically creates a `.pre-restore` snapshot of the 
 
 - Module enabled/disabled flags
 - The entire root authorization list
-- MuZygisk / MuMount switches
 
 After a successful restore you will be asked to do a **full reboot** — module mount states and root profiles only fully apply at boot.
 
