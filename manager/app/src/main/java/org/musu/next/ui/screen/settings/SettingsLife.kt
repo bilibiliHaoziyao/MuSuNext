@@ -58,7 +58,6 @@ fun SettingPagerLife(
 
             KsuIsValid {
                 FeatureSection(uiState, actions)
-                BuiltinSection(uiState, actions)
                 DynamicManagersSection(actions)
                 SnapshotSection(actions)
                 AdvancedSection(uiState, actions)

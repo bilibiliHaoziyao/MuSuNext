@@ -18,7 +18,6 @@ data class SnapshotCreateInfo(
     val path: String,
     val modules: Int,
     val profiles: Int,
-    val builtins: Int,
     val bytes: Long,
 )
 

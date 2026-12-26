@@ -1,5 +1,5 @@
-//! `ksud snapshot ...` — backup and restore of module states, root grants and
-//! built-in component switches. One JSON object on stdout, nothing else.
+//! `ksud snapshot ...` — backup and restore of module states and root grants.
+//! One JSON object on stdout, nothing else.
 
 // The on-disk data sources and archive plumbing rely on Unix paths, modes and
 // flock. Non-Unix builds keep the CLI surface with an explicit error stub.
@@ -164,7 +164,10 @@ fn parse_snapshot(path: &Path) -> Result<SnapshotData> {
         .to_string();
     let modules: Vec<Value> = serde_json::from_slice(take("modules.json")?)?;
     let profiles: Vec<Value> = serde_json::from_slice(take("profiles.json")?)?;
-    let builtins: Vec<Value> = serde_json::from_slice(take("builtins.json")?)?;
+    // Older archives may carry builtin switches; parse for validity and ignore them.
+    if let Some(bytes) = parts.get("builtins.json") {
+        let _: Vec<Value> = serde_json::from_slice(bytes)?;
+    }
     let count = |key: &str| -> usize {
         counts
             .and_then(|c| c.get(key))
@@ -182,11 +185,11 @@ fn parse_snapshot(path: &Path) -> Result<SnapshotData> {
                 .unwrap_or(0),
             modules: count("modules"),
             profiles: count("profiles"),
-            builtins: count("builtins"),
+            builtins: 0,
         },
         modules,
         profiles,
-        builtins,
+        builtins: Vec::new(),
     })
 }
 

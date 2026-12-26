@@ -32,7 +32,6 @@ class SnapshotRepositoryImpl : SnapshotRepository {
                 path = response.path.orEmpty(),
                 modules = response.modules,
                 profiles = response.profiles,
-                builtins = response.builtins,
                 bytes = response.bytes,
             )
         }

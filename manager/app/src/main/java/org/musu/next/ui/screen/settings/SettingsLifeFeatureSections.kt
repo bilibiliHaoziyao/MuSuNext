@@ -18,8 +18,6 @@ import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.musu.next.R
-import org.musu.next.data.model.BuiltinComponentId
-import org.musu.next.ui.screen.builtin.builtinSummaryText
 
 /** Feature switches. Status summaries and enabled flags are copied from SettingPagerMaterial. */
 @Composable
@@ -86,25 +84,6 @@ internal fun FeatureSection(uiState: SettingsUiState, actions: SettingsScreenAct
             checked = uiState.isLateLoadMode || uiState.useSoftReboot,
             enabled = !uiState.isLateLoadMode,
             onCheckedChange = actions.onSetUseSoftReboot,
-        )
-    }
-}
-
-/** Built-in components group: two navigation entries showing live state in their summaries. */
-@Composable
-internal fun BuiltinSection(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    Column {
-        LifeNavItem(
-            icon = Icons.Filled.Memory,
-            title = stringResource(R.string.builtin_zygisk_title),
-            subtitle = builtinSummaryText(uiState.builtin.component(BuiltinComponentId.Zygisk)),
-            onClick = actions.onOpenBuiltinZygisk,
-        )
-        LifeNavItem(
-            icon = Icons.Filled.Layers,
-            title = stringResource(R.string.builtin_meta_title),
-            subtitle = builtinSummaryText(uiState.builtin.component(BuiltinComponentId.Metamodule)),
-            onClick = actions.onOpenBuiltinMetamodule,
         )
     }
 }

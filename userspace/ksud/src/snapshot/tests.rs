@@ -50,22 +50,13 @@ fn snapshot_roundtrip() {
     let marker = module.join("disable");
     fs::write(&marker, "").unwrap();
     data::write_profiles(&[profile("org.example", 10123)]).unwrap();
-    let state = Path::new(data::BUILTIN_STATE_PATH);
-    fs::create_dir_all(state.parent().unwrap()).unwrap();
-    fs::write(
-        state,
-        json!({"schema": 1, "components": {"zygisk": {"enabled": true, "note": "keep"}}})
-            .to_string(),
-    )
-    .unwrap();
-
     let expected_modules = data::read_modules().unwrap().len();
     let created = cmd_create();
     assert_eq!(created.code, 0, "{:?}", created.json);
     assert_eq!(created.json["ok"], true);
     assert_eq!(created.json["modules"], expected_modules);
     assert_eq!(created.json["profiles"], 1);
-    assert_eq!(created.json["builtins"], 2);
+    assert_eq!(created.json["builtins"], 0);
     let path = created.json["path"].as_str().unwrap().to_string();
     let pre = fs::read_dir(data::SNAPSHOT_DIR)
         .unwrap()
@@ -82,21 +73,15 @@ fn snapshot_roundtrip() {
     // Mutate everything, then restore.
     fs::remove_file(&marker).unwrap();
     data::write_profiles(&[]).unwrap();
-    let mut value: Value = serde_json::from_slice(&fs::read(state).unwrap()).unwrap();
-    value["components"]["zygisk"]["enabled"] = json!(false);
-    fs::write(state, value.to_string()).unwrap();
 
     let restored = cmd_restore(&path);
     assert_eq!(restored.code, 0, "{:?}", restored.json);
     assert_eq!(restored.json["need_reboot"], true);
     assert_eq!(restored.json["restored"]["modules"], expected_modules);
     assert_eq!(restored.json["restored"]["profiles"], 1);
-    assert_eq!(restored.json["restored"]["builtins"], 2);
+    assert_eq!(restored.json["restored"]["builtins"], 0);
     assert!(marker.exists(), "module must be disabled again");
     assert_eq!(data::read_profiles().unwrap().len(), 1);
-    let after: Value = serde_json::from_slice(&fs::read(state).unwrap()).unwrap();
-    assert_eq!(after["components"]["zygisk"]["enabled"], true);
-    assert_eq!(after["components"]["zygisk"]["note"], "keep");
 
     assert!(
         fs::read_dir(data::SNAPSHOT_DIR)

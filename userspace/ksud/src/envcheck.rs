@@ -25,7 +25,7 @@ const PROBES: &[(&str, &str)] = &[
     ("ksu_dir", "/data/adb/ksu 目录可见"),
     ("module_mounts", "模块 overlay 挂载暴露"),
     ("ksud_process", "ksud 进程可见"),
-    ("zygisk_process", "zygiskd / muZygisk 进程可见"),
+    ("zygisk_process", "zygiskd 进程可见"),
     ("selinux_status", "SELinux 宽容模式可读"),
     ("debuggable", "ro.debuggable / ro.secure 可读"),
     ("magisk_files", "Magisk 常见路径存在"),

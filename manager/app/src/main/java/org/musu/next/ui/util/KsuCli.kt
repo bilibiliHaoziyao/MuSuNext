@@ -130,7 +130,7 @@ fun execKsud(args: String, newShell: Boolean = false, globalMnt: Boolean = false
 }
 
 /**
- * Like [execKsud], but hands back stdout. Commands such as `builtin list` answer with a single JSON
+ * Like [execKsud], but hands back stdout. Commands such as `snapshot create` answer with a single JSON
  * object and there is no other way to read it: the exit code alone cannot carry the reason.
  */
 fun execKsudForResult(args: String, newShell: Boolean = false, globalMnt: Boolean = false): Result<String> {

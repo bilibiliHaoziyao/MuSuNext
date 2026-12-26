@@ -348,7 +348,7 @@
 
     <!-- 快照備份與還原 -->
     <string name="snapshot_title">快照備份與還原</string>
-    <string name="snapshot_intro">快照會儲存模組開關、授權名單與內建元件設定，需要時可一鍵還原</string>
+    <string name="snapshot_intro">快照會儲存模組開關與授權名單，需要時可一鍵還原</string>
     <string name="snapshot_create">建立快照</string>
     <string name="snapshot_creating">正在建立快照…</string>
     <string name="snapshot_created_hint">已建立：%1$s</string>
@@ -366,7 +366,7 @@
     <string name="snapshot_restore">還原</string>
     <string name="snapshot_delete">刪除</string>
     <string name="snapshot_restore_confirm_title">確認還原這份快照？</string>
-    <string name="snapshot_restore_confirm_text">將覆蓋目前模組開關、授權名單與內建元件設定；還原前會自動建立一份快照。</string>
+    <string name="snapshot_restore_confirm_text">將覆蓋目前模組開關與授權名單；還原前會自動建立一份快照。</string>
     <string name="snapshot_restore_confirm">確認還原</string>
     <string name="snapshot_restoring">正在還原…</string>
     <string name="snapshot_deleting">正在刪除…</string>
@@ -376,8 +376,6 @@
     <string name="snapshot_settings_group">備份與還原</string>
     <string name="snapshot_settings_entry">快照備份與還原</string>
     <string name="snapshot_settings_entry_summary">建立設定快照，或還原現有快照</string>
-    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
-    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
     <string name="install_partition_unknown">無法識別裝置分區方案，為避免寫錯分區，已停用安裝入口。</string>
     <string name="settings_load_failed">部分設定讀取失敗：%1$s</string>
     <string name="settings_dynamic_managers">动态管理器</string>

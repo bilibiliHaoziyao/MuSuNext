@@ -35,7 +35,7 @@ enum Commands {
     /// show supported kmi versions
     SupportedKmis,
 
-    /// Backup and restore module states, root grants and builtin switches
+    /// Backup and restore module states and root grants
     Snapshot {
         #[command(subcommand)]
         command: Snapshot,

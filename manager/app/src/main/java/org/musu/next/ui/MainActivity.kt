@@ -88,7 +88,6 @@ import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.navigation3.rememberNavigator
 import org.musu.next.ui.screen.about.AboutScreen
 import org.musu.next.ui.screen.appprofile.AppProfileScreen
-import org.musu.next.ui.screen.builtin.BuiltinScreen
 import org.musu.next.ui.screen.colorpalette.ColorPaletteScreen
 import org.musu.next.ui.screen.executemoduleaction.ExecuteModuleActionScreen
 import org.musu.next.ui.screen.flash.FlashScreen
@@ -281,7 +280,6 @@ class MainActivity : ComponentActivity() {
                             entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ScreenSurface { ColorPaletteScreen() } }
                             entry<Route.DynamicManagers>(swipeDismiss = swipeDismiss) { ScreenSurface { DynamicManagersScreen() } }
                             entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { ScreenSurface { AppProfileTemplateScreen() } }
-                            entry<Route.Builtin>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { BuiltinScreen(key.id) } }
                             entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { TemplateEditorScreen(key.template, key.readOnly) } }
                             entry<Route.AppProfile>(swipeDismiss = swipeDismiss) { key -> ScreenSurface { AppProfileScreen(key.uid) } }
                             entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss) { ScreenSurface { ModuleRepoScreen() } }

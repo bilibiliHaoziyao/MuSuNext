@@ -48,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.musu.next.R
-import org.musu.next.data.model.BuiltinComponentId
 import org.musu.next.ui.UiMode
 import org.musu.next.ui.component.KsuIsValid
 import org.musu.next.ui.component.coui.CouiButton
@@ -64,7 +63,6 @@ import org.musu.next.ui.component.coui.CouiTopBar
 import org.musu.next.ui.component.coui.CouiSendLogSheet
 import org.musu.next.ui.component.coui.couiPressable
 import org.musu.next.ui.component.uninstalldialog.UninstallDialog
-import org.musu.next.ui.screen.builtin.builtinSummaryText
 import org.musu.next.ui.theme.CouiRadius
 import org.musu.next.ui.theme.CouiSpace
 import org.musu.next.ui.theme.CouiType
@@ -74,7 +72,7 @@ import org.musu.next.ui.theme.LocalCouiPalette
  * COUI variant of [SettingPagerLife].
  *
  * 任务 B：页面层不被 KsuIsValid 整体拦截——Appearance / Theme / About / 发送日志在未安装时也可见可点；
- * 仅需 root 的 section（更新开关 / ProfileTemplate / Feature / Builtin / Snapshot / Advanced / 卸载）保留 KsuIsValid。
+ * 仅需 root 的 section（更新开关 / ProfileTemplate / Feature / Snapshot / Advanced / 卸载）保留 KsuIsValid。
  * 不伪造 root 状态（AC-17）。
  */
 @Composable
@@ -109,7 +107,6 @@ fun SettingPagerCoui(
             KsuIsValid { CouiProfileTemplateSection(actions) }
             KsuIsValid {
                 CouiFeatureSection(uiState, actions)
-                CouiBuiltinSection(uiState, actions)
                 CouiDynamicManagersSection(actions)
                 CouiSnapshotSection(actions)
                 CouiAdvancedSection(uiState, actions)
@@ -281,26 +278,6 @@ private fun CouiFeatureSection(uiState: SettingsUiState, actions: SettingsScreen
         CouiToggleItem(Icons.Filled.RestartAlt, stringResource(R.string.settings_soft_reboot),
             stringResource(R.string.settings_soft_reboot_summary),
             uiState.isLateLoadMode || uiState.useSoftReboot, !uiState.isLateLoadMode, actions.onSetUseSoftReboot, false)
-    }
-}
-
-@Composable
-private fun CouiBuiltinSection(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    CouiCard {
-        CouiNavItem(
-            icon = Icons.Filled.Memory,
-            title = stringResource(R.string.builtin_zygisk_title),
-            subtitle = builtinSummaryText(uiState.builtin.component(BuiltinComponentId.Zygisk)),
-            onClick = actions.onOpenBuiltinZygisk,
-            showDivider = true,
-        )
-        CouiNavItem(
-            icon = Icons.Filled.Layers,
-            title = stringResource(R.string.builtin_meta_title),
-            subtitle = builtinSummaryText(uiState.builtin.component(BuiltinComponentId.Metamodule)),
-            onClick = actions.onOpenBuiltinMetamodule,
-            showDivider = false,
-        )
     }
 }
 

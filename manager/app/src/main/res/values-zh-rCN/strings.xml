@@ -395,85 +395,6 @@
     <string name="script_param_below_min">不能小于 %d</string>
     <string name="script_param_above_max">不能大于 %d</string>
     <string name="script_param_invalid">无效的值</string>
-
-    <!-- 内建组件：MuZygisk 与 MuMount -->
-    <string name="builtin_group">内建组件</string>
-    <string name="builtin_section_status">状态</string>
-    <string name="builtin_section_detail">详情</string>
-    <string name="builtin_zygisk_title" translatable="false">MuZygisk</string>
-    <string name="builtin_meta_title">MuMount</string>
-    <string name="builtin_zygisk_title_beta" translatable="false">MuZygisk（Beta）</string>
-    <string name="builtin_meta_title_beta">MuMount（Beta）</string>
-    <string name="builtin_tag_running">运行中</string>
-    <string name="builtin_tag_pending_reboot">待重启</string>
-    <string name="builtin_tag_off">已关闭</string>
-    <string name="builtin_tag_failed">启动失败</string>
-    <string name="builtin_tag_blocked">被占用</string>
-    <string name="builtin_tag_unknown">未知</string>
-    <string name="builtin_tag_unsupported">不支持</string>
-
-    <string name="builtin_zygisk_summary_off">已关闭 · 模块的 Zygisk 脚本不会被执行</string>
-    <string name="builtin_zygisk_summary_pending">已启用 · 重启后开始接管 Zygisk 模块</string>
-    <string name="builtin_zygisk_summary_active">运行中 · 已接管 %1$d 个 Zygisk 模块</string>
-    <string name="builtin_zygisk_summary_blocked">被「%1$s」占用 · 需先停用它</string>
-    <string name="builtin_zygisk_summary_unsupported">不支持 · 当前内核缺少 Zygisk 所需接口</string>
-    <string name="builtin_zygisk_summary_pending_disable">已关闭 · 重启后彻底停止</string>
-    <string name="builtin_summary_failed">启动失败 · 点状态区查看原因</string>
-    <string name="builtin_summary_unknown">读不到运行状态 · 点状态区重试</string>
-    <string name="builtin_meta_summary_off">已关闭 · 模块文件不会挂载进系统</string>
-    <string name="builtin_meta_summary_pending">已启用 · 完整重启后开始挂载</string>
-    <string name="builtin_meta_summary_active">运行中 · 已挂载 %1$d 个模块，%2$d 个失败</string>
-    <string name="builtin_meta_summary_blocked">被「%1$s」占用 · 需先停用它</string>
-    <string name="builtin_meta_summary_unsupported">不支持 · 当前内核不支持 overlayfs 挂载</string>
-    <string name="builtin_meta_summary_pending_disable">已关闭 · 完整重启后停止挂载</string>
-
-    <string name="builtin_status_label">运行状态</string>
-    <string name="builtin_zygisk_inject">注入</string>
-    <string name="builtin_zygisk_inject_ok">已注入 zygote64</string>
-    <string name="builtin_zygisk_inject_none">未注入</string>
-    <string name="builtin_zygisk_inject_error">注入异常</string>
-    <string name="builtin_zygisk_modules">Zygisk 模块</string>
-    <string name="builtin_zygisk_modules_value">%1$d 个已加载，共 %2$d 个</string>
-    <string name="builtin_zygisk_modules_empty">没有安装 Zygisk 模块</string>
-    <string name="builtin_meta_mount">挂载</string>
-    <string name="builtin_meta_mount_value">%1$d 个模块已挂载，%2$d 个失败</string>
-    <string name="builtin_meta_scope">接管范围</string>
-    <string name="builtin_meta_scope_hint">模块文件覆盖同名系统文件，原文件不被修改</string>
-    <string name="builtin_reboot_needed">需要重启</string>
-    <string name="builtin_reboot_needed_full">需要完整重启</string>
-    <string name="builtin_reboot_now">立即重启</string>
-    <string name="builtin_reboot_value_zygisk_enable">是 · 重启后开始接管</string>
-    <string name="builtin_reboot_value_zygisk_disable">是 · 关闭后生效</string>
-    <string name="builtin_reboot_value_meta_enable">是 · 开机挂载未执行</string>
-    <string name="builtin_reboot_value_meta_disable">是 · 已挂载的模块保留到下次重启</string>
-
-    <string name="builtin_conflict_blocked_by">「%1$s %2$s」正在提供 Zygisk 功能，MuZygisk 无法同时运行。要使用 MuZygisk，请先在模块列表停用 %1$s，然后重启设备。</string>
-    <string name="builtin_conflict_blocking">MuZygisk 正在运行，因此「%1$s」在模块列表里无法启用。要使用它，请先关闭 MuZygisk 并重启。</string>
-    <string name="builtin_conflict_goto_modules">去模块列表</string>
-    <string name="builtin_conflict_force_enable">仍然强制开启</string>
-    <string name="builtin_force_dialog_title">强制开启警告</string>
-    <string name="builtin_force_dialog_message">检测到「%1$s」正在占用。强制开启会让两者同时运行，可能导致无法开机或模块失效。只有在你愿意承担该风险时才继续。</string>
-    <string name="builtin_force_dialog_confirm">确认强制开启</string>
-    <string name="builtin_force_dialog_cancel">取消</string>
-    <string name="builtin_forced_notice">已强制开启，可能与「%1$s」冲突。若出现异常，请关闭并重启。</string>
-    <string name="builtin_failed">%1$s 启动失败（错误码 %2$d）。</string>
-    <string name="builtin_view_log">查看日志</string>
-    <string name="builtin_read_failed">读不到运行状态。</string>
-    <string name="builtin_retry">重试</string>
-    <string name="builtin_probing">正在读取状态…</string>
-
-    <string name="builtin_detail_type">类型</string>
-    <string name="builtin_detail_type_value">内建组件 · 不显示在模块列表</string>
-    <string name="builtin_detail_version">版本</string>
-    <string name="builtin_detail_version_value">%1$s（内建）</string>
-    <string name="builtin_detail_upstream">上游</string>
-    <string name="builtin_detail_license">许可证</string>
-    <string name="builtin_detail_size">占用空间</string>
-    <string name="builtin_detail_size_hint">卸载或更新时自动清理</string>
-
-    <string name="builtin_module_blocked_zygisk">MuZygisk 正在运行，停用它后才能启用此模块</string>
-    <string name="builtin_module_blocked_meta">MuMount 正在运行，停用它后才能启用此模块</string>
-    <string name="builtin_value_missing" translatable="false">—</string>
     <!-- 安全入口页 -->
     <string name="safety_entry_desc">管理 Root 访问记录与检测暴露面</string>
     <string name="safety_entry_audit_title">Root 审计面板</string>
@@ -508,7 +429,7 @@
 
     <!-- 快照备份与恢复 -->
     <string name="snapshot_title">快照备份与恢复</string>
-    <string name="snapshot_intro">快照保存模块开关、授权名单与内建组件设置，需要时可一键还原</string>
+    <string name="snapshot_intro">快照保存模块开关与授权名单，需要时可一键还原</string>
     <string name="snapshot_create">新建快照</string>
     <string name="snapshot_creating">正在创建快照…</string>
     <string name="snapshot_created_hint">已创建：%1$s</string>
@@ -526,7 +447,7 @@
     <string name="snapshot_restore">恢复</string>
     <string name="snapshot_delete">删除</string>
     <string name="snapshot_restore_confirm_title">确认恢复这份快照？</string>
-    <string name="snapshot_restore_confirm_text">将覆盖当前模块开关、授权名单与内建组件设置；恢复前会自动创建一份快照。</string>
+    <string name="snapshot_restore_confirm_text">将覆盖当前模块开关与授权名单；恢复前会自动创建一份快照。</string>
     <string name="snapshot_restore_confirm">确认恢复</string>
     <string name="snapshot_restoring">正在恢复…</string>
     <string name="snapshot_deleting">正在删除…</string>

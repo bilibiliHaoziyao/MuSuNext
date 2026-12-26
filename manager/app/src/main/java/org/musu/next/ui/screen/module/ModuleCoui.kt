@@ -392,7 +392,6 @@ private fun CouiModuleItem(
     var expanded by androidx.compose.runtime.saveable.rememberSaveable(module.id) { mutableStateOf(false) }
     var descriptionCanExpand by androidx.compose.runtime.saveable.rememberSaveable(module.id) { mutableStateOf(true) }
     val canOpenWebUi = module.hasWebUi && !module.remove && module.enabled
-    val blockedReason = module.blockedReason()
 
     CouiCard(onClick = {
         if (canOpenWebUi) actions.onOpenWebUi(module)
@@ -408,13 +407,12 @@ private fun CouiModuleItem(
                 Spacer(Modifier.height(CouiSpace.xs))
                 CouiText("${stringResource(R.string.module_version)}: ${module.version}", palette.textMuted, CouiType.caption, maxLines = 1)
                 CouiText("${stringResource(R.string.module_author)}: ${module.author}", palette.textMuted, CouiType.caption, maxLines = 1)
-                if (blockedReason != null) CouiText(blockedReason, palette.textMuted, CouiType.caption, maxLines = 2)
             }
             Spacer(Modifier.width(CouiSpace.sm))
             CouiSwitch(
                 checked = module.enabled,
                 onCheckedChange = { actions.onToggleModule(module) },
-                enabled = !module.update && blockedReason == null,
+                enabled = !module.update,
             )
         }
         if (module.description.isNotBlank()) {

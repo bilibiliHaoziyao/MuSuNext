@@ -189,7 +189,6 @@ private fun ModuleItemLife(
     var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
     var descriptionCanExpand by rememberSaveable(module.id) { mutableStateOf(true) }
     val canOpenWebUi = module.hasWebUi && !module.remove && module.enabled
-    val blockedReason = module.blockedReason()
 
     LifeCard(onClick = {
         if (canOpenWebUi) actions.onOpenWebUi(module)
@@ -221,15 +220,12 @@ private fun ModuleItemLife(
                     fontSize = LifeType.caption,
                     maxLines = 1,
                 )
-                if (blockedReason != null) {
-                    LifeText(blockedReason, palette.textMuted, LifeType.caption, maxLines = 2)
-                }
             }
             Spacer(Modifier.width(LifeSpace.sm))
             LifeSwitch(
                 checked = module.enabled,
                 onCheckedChange = { actions.onToggleModule(module) },
-                enabled = !module.update && blockedReason == null,
+                enabled = !module.update,
             )
         }
 
