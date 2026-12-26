@@ -54,32 +54,13 @@ fun WarningCard(
 }
 
 @Composable
-private fun WarningLevel.containerColor(): Color = when {
-    isDynamicColor -> when (this) {
-        WarningLevel.Error -> colorScheme.containerRed
-        WarningLevel.Notice -> colorScheme.secondary
-    }
-
-    isInDarkTheme() -> when (this) {
-        WarningLevel.Error -> Color(0xFF310808)
-        WarningLevel.Notice -> Color(0xFF3E2F1B)
-    }
-
-    else -> when (this) {
-        WarningLevel.Error -> Color(0xFFF8E2E2)
-        WarningLevel.Notice -> Color(0xFFFFF0DB)
-    }
+private fun WarningLevel.containerColor(): Color = when (this) {
+    WarningLevel.Error -> colorScheme.containerRed
+    WarningLevel.Notice -> colorScheme.containerOrange
 }
 
 @Composable
-private fun WarningLevel.contentColor(): Color = when {
-    isDynamicColor -> when (this) {
-        WarningLevel.Error -> colorScheme.error
-        WarningLevel.Notice -> colorScheme.primaryText
-    }
-
-    else -> when (this) {
-        WarningLevel.Error -> Color(0xFFF72727)
-        WarningLevel.Notice -> Color(0xFFF5A623)
-    }
+private fun WarningLevel.contentColor(): Color = when (this) {
+    WarningLevel.Error -> colorScheme.error
+    WarningLevel.Notice -> colorScheme.labelPrimary
 }

@@ -131,8 +131,7 @@ fun ExecuteModuleActionScreenCoui(
                             bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
                                     WindowInsets.captionBar.asPaddingValues().calculateBottomPadding() + 20.dp,
                             end = 20.dp
-                        )
-                        .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                        ),
                     content = {
                         Icon(
                             Icons.Rounded.Close,

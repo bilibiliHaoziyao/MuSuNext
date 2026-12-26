@@ -474,7 +474,7 @@ private fun SELinuxPanel(
                             borderColor = if (isDomainValid) {
                                 colorScheme.primary
                             } else {
-                                Color.Red.copy(alpha = if (isSystemInDarkTheme()) 0.3f else 0.6f)
+                                colorScheme.error
                             },
                         ),
                         keyboardOptions = KeyboardOptions(
@@ -494,7 +494,7 @@ private fun SELinuxPanel(
                             borderColor = if (isRulesValid) {
                                 colorScheme.primary
                             } else {
-                                Color.Red.copy(alpha = if (isSystemInDarkTheme()) 0.3f else 0.6f)
+                                colorScheme.error
                             },
                         ),
                         keyboardOptions = KeyboardOptions(

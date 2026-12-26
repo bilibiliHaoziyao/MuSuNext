@@ -305,8 +305,7 @@ private fun StatusCard(
                         colors = CardDefaults.defaultColors(
                             color = when {
                                 isDynamicColor -> colorScheme.secondaryContainer
-                                isInDarkTheme() -> Color(0xFF1A3825)
-                                else -> Color(0xFFDFFAE4)
+                                else -> colorScheme.containerGreen
                             }
                         ),
                         onClick = {
@@ -328,9 +327,9 @@ private fun StatusCard(
                                     modifier = Modifier.size(110.dp),
                                     imageVector = Icons.Rounded.CheckCircleOutline,
                                     tint = if (isDynamicColor) {
-                                        colorScheme.primary.copy(alpha = 0.8f)
+                                        colorScheme.primary
                                     } else {
-                                        Color(0xFF36D167)
+                                        colorScheme.success
                                     },
                                     contentDescription = null
                                 )
@@ -375,20 +374,8 @@ private fun StatusCard(
                                             Spacer(Modifier.width(8.dp))
                                             StatusTag(
                                                 label = stringResource(R.string.home_lkm_custom),
-                                                contentColor = if (isDynamicColor) {
-                                                    colorScheme.primaryText
-                                                } else if (isInDarkTheme()) {
-                                                    Color(0xFFB8E8C5)
-                                                } else {
-                                                    Color(0xFF164A29)
-                                                },
-                                                backgroundColor = if (isDynamicColor) {
-                                                    colorScheme.secondary
-                                                } else if (isInDarkTheme()) {
-                                                    Color(0xFF315D3E)
-                                                } else {
-                                                    Color(0xFFB8E8C5)
-                                                },
+                                                contentColor = colorScheme.primaryText,
+                                                backgroundColor = colorScheme.secondary,
                                             )
                                         }
                                     }

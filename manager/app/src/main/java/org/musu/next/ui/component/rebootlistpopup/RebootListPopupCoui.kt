@@ -9,7 +9,6 @@ import androidx.compose.ui.res.stringResource
 import org.musu.next.R
 import org.musu.next.ui.component.KsuIsValid
 import org.musu.next.ui.component.ListPopupDefaults
-import org.musu.next.ui.component.coui.DropdownItem
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.ListPopupColumn
@@ -18,6 +17,7 @@ import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Close2
 import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.basic.DropdownImpl
 
 @Composable
 fun RebootListPopupCoui(
@@ -72,13 +72,14 @@ fun RebootDropdownItem(
     index: Int,
     onReboot: (String) -> Unit,
 ) {
-    DropdownItem(
+    DropdownImpl(
         text = stringResource(option.labelRes),
         optionSize = optionSize,
         onSelectedIndexChange = {
             showTopPopup.value = false
             onReboot(option.reason)
         },
-        index = index
+        index = index,
+        isSelected = false,
     )
 }

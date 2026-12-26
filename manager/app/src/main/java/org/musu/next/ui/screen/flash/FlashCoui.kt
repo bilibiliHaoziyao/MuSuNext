@@ -102,8 +102,7 @@ fun FlashScreenCoui(
                             bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
                                     WindowInsets.captionBar.asPaddingValues().calculateBottomPadding() + 20.dp,
                             end = 20.dp
-                        )
-                        .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                        ),
                     onClick = {
                         if (!state.actionInProgress) {
                             if (isRebootAction) actions.onReboot() else actions.onClose()

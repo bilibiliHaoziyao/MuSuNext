@@ -6,7 +6,7 @@ description: How to install MuSu Next on Android GKI devices. Check device suppo
 
 ## Check if your device is supported
 
-Download the latest MuSu Next manager (currently **v0.1.2**) from [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) and install it on your device. Version 0.1.2 fixes the duplicate COUI entry and Material/popup crashes from 0.1.1 (0.1.1 has been withdrawn) and rebuilds the About screen with official COUI components; since 0.1.0 the kernel, UAPI and ksud are synced with upstream KernelSU v3.3.2:
+Download the latest MuSu Next manager (currently **v0.1.3**) from [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) and install it on your device. Version 0.1.3 fixes module page button/badge/divider color anomalies and replaces remaining custom search/input/dropdown/dialog controls with official COUI components (on top of 0.1.2's COUI crash fixes and rebuilt About page); since 0.1.0 the kernel, UAPI and ksud are synced with upstream KernelSU v3.3.2:
 
 - If the app shows `Unsupported`, it means that **you should compile the kernel yourself**, MuSu Next won't and will never provide a boot.img file for you to flash.
 - If the app shows `Not installed`, then your device is officially supported by MuSu Next.

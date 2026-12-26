@@ -394,4 +394,5 @@
     <string name="settings_manager_title_hint">自定义名称</string>
     <string name="settings_manager_title_save">保存</string>
     <string name="settings_manager_title_cancel">取消</string>
+    <string name="search_hint">搜尋</string>
 </resources>

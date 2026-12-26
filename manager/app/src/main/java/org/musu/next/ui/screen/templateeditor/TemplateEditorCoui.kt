@@ -30,7 +30,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.musu.next.R
-import org.musu.next.ui.component.coui.EditText
 import org.musu.next.ui.component.profile.RootProfileConfig
 import org.musu.next.ui.theme.LocalEnableBlur
 import org.musu.next.ui.util.BlurredBar
@@ -51,6 +50,7 @@ import io.github.suqi8.coui.kmp.icon.extended.Ok
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.preference.InputPreference
 
 /**
  * @author weishu
@@ -116,6 +116,7 @@ fun TemplateEditorScreenCoui(
                             label = stringResource(id = R.string.app_profile_template_id),
                             text = state.template.id,
                             isError = state.idErrorHint.isNotEmpty(),
+                            errorText = state.idErrorHint,
                             enabled = !state.readOnly,
                             onValueChange = actions.onIdChange,
                         )
@@ -221,21 +222,22 @@ private fun TextEdit(
     label: String,
     text: String,
     isError: Boolean = false,
+    errorText: String = "",
     enabled: Boolean = true,
     onValueChange: (String) -> Unit = {}
 ) {
     val editText = remember(text) { mutableStateOf(text) }
-    EditText(
-        title = label.uppercase(),
+    InputPreference(
+        title = label,
         value = editText.value,
         onValueChange = { newText ->
             editText.value = newText
             onValueChange(newText)
         },
+        errorMessage = if (isError) errorText.ifBlank { label } else "",
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Ascii,
         ),
-        isError = isError,
         enabled = enabled,
     )
 }

@@ -51,7 +51,6 @@ import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.ui.component.AppIconImage
 import org.musu.next.ui.component.ListPopupDefaults
-import org.musu.next.ui.component.coui.DropdownItem
 import org.musu.next.ui.component.profile.AppProfileConfig
 import org.musu.next.ui.component.profile.RootProfileConfig
 import org.musu.next.ui.component.profile.TemplateConfig
@@ -86,6 +85,7 @@ import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.basic.DropdownImpl
 
 /**
  * @author weishu
@@ -287,19 +287,19 @@ private fun AppProfileInner(
                     if (userId != 0) {
                         StatusTag(
                             label = "USER $userId",
-                            backgroundColor = colorScheme.primary.copy(alpha = 0.8f),
-                            contentColor = colorScheme.onPrimary
+                            backgroundColor = colorScheme.secondary,
+                            contentColor = colorScheme.primaryText
                         )
                         StatusTag(
                             label = "UID $appId",
-                            backgroundColor = colorScheme.primary.copy(alpha = 0.8f),
-                            contentColor = colorScheme.onPrimary
+                            backgroundColor = colorScheme.secondary,
+                            contentColor = colorScheme.primaryText
                         )
                     } else {
                         StatusTag(
                             label = "UID $appUid",
-                            backgroundColor = colorScheme.primary.copy(alpha = 0.8f),
-                            contentColor = colorScheme.onPrimary
+                            backgroundColor = colorScheme.secondary,
+                            contentColor = colorScheme.primaryText
                         )
                     }
                 }
@@ -545,7 +545,7 @@ private fun TopBar(
                                 )
 
                                 items.forEachIndexed { index, text ->
-                                    DropdownItem(
+                                    DropdownImpl(
                                         text = text,
                                         optionSize = items.size,
                                         index = index,
@@ -556,7 +556,8 @@ private fun TopBar(
                                                 2 -> onRestartApp(packageName, userId)
                                             }
                                             showTopPopup.value = false
-                                        }
+                                        },
+                                        isSelected = false,
                                     )
                                 }
                             }

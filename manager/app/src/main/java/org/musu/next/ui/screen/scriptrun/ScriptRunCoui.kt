@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import org.musu.next.R
 import org.musu.next.data.script.PreparedScript
 import org.musu.next.data.script.ScriptParam
-import org.musu.next.ui.component.coui.EditText
 import org.musu.next.ui.theme.LocalEnableBlur
 import org.musu.next.ui.util.BlurredBar
 import org.musu.next.ui.util.ShellHighlightColors
@@ -75,6 +74,7 @@ import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.preference.InputPreference
 
 @Composable
 internal fun ScriptRunScreenCoui(
@@ -227,18 +227,27 @@ private fun ParamsFormCoui(state: ScriptRunUiState, prepared: PreparedScript, ac
                 )
 
                 is ScriptParam.Text, is ScriptParam.Integer -> {
-                    EditText(
+                    val errMsg = error?.let { paramErrorText(param, it) }
+                    InputPreference(
                         title = param.label,
                         value = value,
                         onValueChange = { actions.onValueChange(param.key, it) },
-                        summary = error?.let { paramErrorText(param, it) } ?: param.description,
+                        errorMessage = errMsg.orEmpty(),
                         keyboardOptions = if (param is ScriptParam.Integer) {
                             KeyboardOptions(keyboardType = integerKeyboardType(param))
                         } else {
                             KeyboardOptions.Default
                         },
-                        isError = error != null,
                     )
+                    val desc = param.description
+                    if (errMsg == null && !desc.isNullOrBlank()) {
+                        Text(
+                            text = desc,
+                            fontSize = 12.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                        )
+                    }
                 }
             }
         }

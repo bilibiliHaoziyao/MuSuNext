@@ -65,9 +65,6 @@ import org.musu.next.R
 import org.musu.next.ui.component.ListPopupDefaults
 import org.musu.next.ui.component.ScrollToTopOnChange
 import org.musu.next.ui.component.SearchStatus
-import org.musu.next.ui.component.coui.SearchBarFake
-import org.musu.next.ui.component.coui.SearchBox
-import org.musu.next.ui.component.coui.SearchPager
 import org.musu.next.ui.component.coui.WarningCard
 import org.musu.next.ui.component.statustag.StatusTag
 import org.musu.next.ui.theme.LocalEnableBlur
@@ -102,6 +99,13 @@ import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import io.github.suqi8.coui.kmp.basic.rememberTopAppBarSearchState
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchContent
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchResults
+import org.musu.next.ui.component.coui.CouiTopSearchBar
 
 @Composable
 fun SulogScreenCoui(
@@ -127,6 +131,7 @@ fun SulogScreenCoui(
         stringResource(R.string.refresh_complete),
     )
     var searchStatus by remember { mutableStateOf(SearchStatus("")) }
+    val topSearchState = rememberTopAppBarSearchState(active = searchStatus.shouldExpand())
     var selectedEntry by remember { mutableStateOf<SulogEntry?>(null) }
 
     LaunchedEffect(state.searchText, state.visibleEntries) {
@@ -153,8 +158,7 @@ fun SulogScreenCoui(
         Scaffold(
             topBar = {
                 BlurredBar(backdrop) {
-                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                        TopAppBar(
+                    TopAppBar(
                             color = barColor,
                             title = stringResource(R.string.settings_sulog),
                             navigationIcon = {
@@ -222,40 +226,21 @@ fun SulogScreenCoui(
                                 }
                             },
                             scrollBehavior = scrollBehavior,
-                            bottomContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                        .onGloballyPositioned { coordinates ->
-                                            with(density) {
-                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                                if (searchStatus.offsetY != newOffsetY) {
-                                                    onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                                }
-                                            }
-                                        }
-                                        .then(
-                                            if (searchStatus.isCollapsed()) {
-                                                Modifier.pointerInput(Unit) {
-                                                    detectTapGestures {
-                                                        onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
-                                                    }
-                                                }
-                                            } else Modifier,
-                                        ),
-                                ) {
-                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
-                                }
-                            }
+                            searchState = topSearchState,
+                            bottomContent = { CouiTopSearchBar(searchStatus = searchStatus, onSearchStatusChange = ::onSearchStatusChange) }
                         )
-                    }
                 }
             },
 
             contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),
         ) { innerPadding ->
             val layoutDirection = LocalLayoutDirection.current
-            searchStatus.SearchBox {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topAppBarSearchContent(topSearchState)
+                ) {
                 PullToRefresh(
                     isRefreshing = state.isLoading || state.isRefreshing,
                     pullToRefreshState = pullToRefreshState,
@@ -331,15 +316,22 @@ fun SulogScreenCoui(
                         }
                     }
                 }
-            }
-        }
-
-        searchStatus.SearchPager(
-                        onSearchStatusChange = ::onSearchStatusChange,
-                        defaultResult = {},
-                        searchBarTopPadding = dynamicTopPadding,
+            
+                }
+                if (topSearchState.isResultsVisible) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colorScheme.backgroundWithCard)
+                            .topAppBarSearchResults(topSearchState)
+                            .padding(top = innerPadding.calculateTopPadding())
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {},
+                            )
                     ) {
-                        val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -358,6 +350,11 @@ fun SulogScreenCoui(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        
     }
 }
 

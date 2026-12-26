@@ -82,10 +82,6 @@ import org.musu.next.ui.component.SearchStatus
 import org.musu.next.ui.component.dialog.ConfirmDialogHandle
 import org.musu.next.ui.component.dialog.rememberConfirmDialog
 import org.musu.next.ui.component.markdown.GithubMarkdown
-import org.musu.next.ui.component.coui.SearchBarFake
-import org.musu.next.ui.component.coui.SearchBox
-import org.musu.next.ui.component.coui.SearchPager
-import org.musu.next.ui.component.coui.deferredTopPadding
 import org.musu.next.ui.screen.module.ExpandableDescriptionText
 import org.musu.next.ui.screen.scriptrun.lastRunText
 import org.musu.next.ui.theme.LocalEnableBlur
@@ -133,6 +129,10 @@ import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 import java.text.NumberFormat
+import io.github.suqi8.coui.kmp.basic.rememberTopAppBarSearchState
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchContent
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchResults
+import org.musu.next.ui.component.coui.CouiTopSearchBar
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -141,6 +141,7 @@ fun ModuleRepoScreenCoui(
     actions: ModuleRepoActions,
 ) {
     val searchStatus = state.searchStatus
+    val topSearchState = rememberTopAppBarSearchState(active = searchStatus.shouldExpand())
     val density = LocalDensity.current
 
     LaunchedEffect(searchStatus.searchText) {
@@ -161,8 +162,7 @@ fun ModuleRepoScreenCoui(
         Scaffold(
             topBar = {
                 BlurredBar(backdrop) {
-                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                        TopAppBar(
+                    TopAppBar(
                             color = barColor,
                             title = stringResource(R.string.module_repos),
                             actions = {
@@ -219,33 +219,9 @@ fun ModuleRepoScreenCoui(
                                     )
                                 }
                             },
-                            scrollBehavior = scrollBehavior, bottomContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                        .onGloballyPositioned { coordinates ->
-                                            with(density) {
-                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                                if (searchStatus.offsetY != newOffsetY) {
-                                                    actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                                }
-                                            }
-                                        }
-                                        .then(
-                                            if (searchStatus.isCollapsed()) {
-                                                Modifier.pointerInput(Unit) {
-                                                    detectTapGestures {
-                                                        actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
-                                                    }
-                                                }
-                                            } else Modifier,
-                                        ),
-                                ) {
-                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
-                                }
-                            }
+                            scrollBehavior = scrollBehavior, searchState = topSearchState,
+                            bottomContent = { CouiTopSearchBar(searchStatus = searchStatus, onSearchStatusChange = actions.onSearchStatusChange) }
                         )
-                    }
                 }
             },
 
@@ -256,7 +232,12 @@ fun ModuleRepoScreenCoui(
             val contentReady = hadDataOnEntry || rememberContentReady()
             val emptyMessage = state.emptyStateMessage
 
-            searchStatus.SearchBox {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topAppBarSearchContent(topSearchState)
+                ) {
                 val pullToRefreshState = rememberPullToRefreshState()
                 val lazyListState = rememberLazyListState()
                 val refreshTick = remember { mutableIntStateOf(0) }
@@ -400,7 +381,7 @@ fun ModuleRepoScreenCoui(
                                             HorizontalDivider(
                                                 modifier = Modifier.padding(vertical = 8.dp),
                                                 thickness = 0.5.dp,
-                                                color = colorScheme.outline.copy(alpha = 0.5f)
+                                                color = colorScheme.divider
                                             )
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
@@ -436,15 +417,22 @@ fun ModuleRepoScreenCoui(
                         }
                     }
                 }
-            }
-        }
-
-        searchStatus.SearchPager(
-                        onSearchStatusChange = actions.onSearchStatusChange,
-                        defaultResult = {},
-                        searchBarTopPadding = dynamicTopPadding,
+            
+                }
+                if (topSearchState.isResultsVisible) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colorScheme.backgroundWithCard)
+                            .topAppBarSearchResults(topSearchState)
+                            .padding(top = innerPadding.calculateTopPadding())
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {},
+                            )
                     ) {
-                        LazyColumn(
+LazyColumn(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .overScrollVertical(),
@@ -515,6 +503,11 @@ fun ModuleRepoScreenCoui(
                             }
                         }
                     }
+                }
+            }
+        }
+
+        
     }
 }
 
@@ -591,15 +584,15 @@ private fun RepoBadgesCoui(
     if (metamodule) {
         CouiTag(
             text = "META",
-            background = colorScheme.secondary.copy(alpha = 0.6f),
-            tint = colorScheme.primaryText.copy(alpha = 0.8f),
+            background = colorScheme.secondary,
+            tint = colorScheme.primaryText,
         )
     }
     if (isScript) {
         CouiTag(
             text = stringResource(R.string.module_repo_script_badge),
-            background = colorScheme.secondary.copy(alpha = 0.6f),
-            tint = colorScheme.primaryText.copy(alpha = 0.8f),
+            background = colorScheme.secondary,
+            tint = colorScheme.primaryText,
         )
     }
     when (installState) {
@@ -611,8 +604,8 @@ private fun RepoBadgesCoui(
 
         RepoInstallState.INSTALLED -> CouiTag(
             text = stringResource(R.string.module_repo_installed),
-            background = colorScheme.secondaryContainer.copy(alpha = 0.8f),
-            tint = colorScheme.labelTertiary,
+            background = colorScheme.secondaryButton,
+            tint = colorScheme.labelSecondary,
         )
 
         RepoInstallState.NONE -> {}
@@ -872,7 +865,7 @@ fun ReleasesPage(
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
                                     thickness = 0.5.dp,
-                                    color = colorScheme.outline.copy(alpha = 0.5f)
+                                    color = colorScheme.divider
                                 )
                                 val descReady = rememberContentReady()
                                 var descLoaded by remember(changelog) { mutableStateOf(false) }
@@ -917,7 +910,7 @@ fun ReleasesPage(
                         HorizontalDivider(
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                             thickness = 0.5.dp,
-                            color = colorScheme.outline.copy(alpha = 0.5f)
+                            color = colorScheme.divider
                         )
                         ReleaseZipRowCoui(
                             release = rel,
@@ -1006,6 +999,7 @@ private fun ReleaseZipRowCoui(
         val downloadedUri = handle.downloadedUri
         IconButton(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            material = false,
             backgroundColor = secondaryContainer,
             minHeight = 35.dp,
             minWidth = 35.dp,
@@ -1087,6 +1081,7 @@ private fun InfoRowCoui(
         }
         if (!url.isNullOrEmpty()) {
             IconButton(
+                material = false,
                 backgroundColor = secondaryContainer,
                 minHeight = 35.dp,
                 minWidth = 35.dp,
@@ -1121,7 +1116,7 @@ private fun InfoCardCoui(title: String, rows: List<@Composable () -> Unit>) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
                         thickness = 0.5.dp,
-                        color = colorScheme.outline.copy(alpha = 0.5f)
+                        color = colorScheme.divider
                     )
                 }
             }
@@ -1295,8 +1290,8 @@ fun ModuleRepoDetailScreenCoui(
 ) {
     val context = LocalContext.current
     val enableBlur = LocalEnableBlur.current
-    val actionIconTint = colorScheme.labelPrimary.copy(alpha = if (isInDarkTheme()) 0.7f else 0.9f)
-    val secondaryContainer = colorScheme.secondaryContainer.copy(alpha = 0.8f)
+    val actionIconTint = colorScheme.labelPrimary
+    val secondaryContainer = colorScheme.secondaryButton
     val module = state.module
     val scope = rememberCoroutineScope()
     val confirmTitle = stringResource(if (state.isScript) R.string.script_run_title else R.string.module_install)
@@ -1352,7 +1347,7 @@ fun ModuleRepoDetailScreenCoui(
                             modifier = Modifier
                                 .padding(horizontal = 12.dp)
                                 .padding(bottom = 6.dp)
-                                .deferredTopPadding(dynamicTopPadding)
+                                .padding(top = dynamicTopPadding())
                         ) {
                             TabRow(
                                 tabs = tabs,

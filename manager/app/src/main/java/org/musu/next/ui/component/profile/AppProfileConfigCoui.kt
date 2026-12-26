@@ -11,8 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.musu.next.Natives
 import org.musu.next.R
-import org.musu.next.ui.component.coui.EditText
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.preference.InputPreference
 
 @Composable
 fun AppProfileConfigCoui(
@@ -24,7 +24,7 @@ fun AppProfileConfigCoui(
 ) {
     Column(modifier = modifier) {
         if (!fixedName) {
-            EditText(
+            InputPreference(
                 title = stringResource(R.string.profile_name),
                 value = profile.name,
                 onValueChange = { onProfileChange(profile.copy(name = it)) },

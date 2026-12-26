@@ -482,4 +482,5 @@
     <string name="settings_manager_title_hint">Custom name</string>
     <string name="settings_manager_title_save">Save</string>
     <string name="settings_manager_title_cancel">Cancel</string>
+    <string name="search_hint">Search</string>
 </resources>

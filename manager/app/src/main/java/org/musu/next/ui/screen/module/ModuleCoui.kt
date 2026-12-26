@@ -108,9 +108,6 @@ import org.musu.next.ui.component.ScrollToTopOnChange
 import org.musu.next.ui.component.SearchStatus
 import org.musu.next.ui.component.dialog.rememberConfirmDialog
 import org.musu.next.ui.component.dialog.rememberLoadingDialog
-import org.musu.next.ui.component.coui.SearchBarFake
-import org.musu.next.ui.component.coui.SearchBox
-import org.musu.next.ui.component.coui.SearchPager
 import org.musu.next.ui.theme.LocalEnableBlur
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
 import org.musu.next.ui.theme.isInDarkTheme
@@ -153,6 +150,12 @@ import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import io.github.suqi8.coui.kmp.basic.rememberTopAppBarSearchState
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchContent
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchResults
+import org.musu.next.ui.component.coui.CouiTopSearchBar
 
 @SuppressLint("StringFormatInvalid", "LocalContextGetResourceValueCall")
 @Composable
@@ -165,6 +168,7 @@ fun ModulePagerCoui(
 ) {
     val modules = uiState.moduleList
     val searchStatus = uiState.searchStatus
+    val topSearchState = rememberTopAppBarSearchState(active = searchStatus.shouldExpand())
 
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -262,9 +266,8 @@ fun ModulePagerCoui(
         Scaffold(
             topBar = {
                 BlurredBar(backdrop) {
-                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                        TopAppBar(
-                            color = barColor,
+                    TopAppBar(
+                        color = barColor,
                             title = stringResource(R.string.module),
                             actions = {
                                 Box {
@@ -325,33 +328,9 @@ fun ModulePagerCoui(
                                 }
                             },
                             scrollBehavior = scrollBehavior,
-                            bottomContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                        .onGloballyPositioned { coordinates ->
-                                            with(density) {
-                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                                if (searchStatus.offsetY != newOffsetY) {
-                                                    actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                                }
-                                            }
-                                        }
-                                        .then(
-                                            if (searchStatus.isCollapsed()) {
-                                                Modifier.pointerInput(Unit) {
-                                                    detectTapGestures {
-                                                        actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
-                                                    }
-                                                }
-                                            } else Modifier,
-                                        ),
-                                ) {
-                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
-                                }
-                            }
+                            searchState = topSearchState,
+                            bottomContent = { CouiTopSearchBar(searchStatus = searchStatus, onSearchStatusChange = actions.onSearchStatusChange) }
                         )
-                    }
                 }
             },
             floatingActionButton = {
@@ -397,8 +376,7 @@ fun ModulePagerCoui(
                     }
                     FloatingActionButton(
                         modifier = Modifier
-                            .padding(bottom = bottomInnerPadding + 20.dp, end = 20.dp)
-                            .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                            .padding(bottom = bottomInnerPadding + 20.dp, end = 20.dp),
                         shadowElevation = 0.dp,
                         onClick = {
                             // Select the zip files to install
@@ -448,7 +426,12 @@ fun ModulePagerCoui(
                 return@Scaffold
             }
             val layoutDirection = LocalLayoutDirection.current
-            searchStatus.SearchBox {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topAppBarSearchContent(topSearchState)
+                ) {
                 val pullToRefreshState = rememberPullToRefreshState()
                 val refreshTexts = listOf(
                     stringResource(R.string.refresh_pulling),
@@ -500,7 +483,7 @@ fun ModulePagerCoui(
                                 uiState.hasLoaded -> Text(
                                     stringResource(R.string.module_empty),
                                     textAlign = TextAlign.Center,
-                                    color = Color.Gray,
+                                    color = colorScheme.labelSecondaryVariant,
                                 )
                             }
                         }
@@ -533,13 +516,20 @@ fun ModulePagerCoui(
                         }
                     }
                 }
-            }
-        }
-
-        searchStatus.SearchPager(
-                        onSearchStatusChange = actions.onSearchStatusChange,
-                        defaultResult = {},
-                        searchBarTopPadding = dynamicTopPadding,
+            
+                }
+                if (topSearchState.isResultsVisible) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colorScheme.backgroundWithCard)
+                            .topAppBarSearchResults(topSearchState)
+                            .padding(top = innerPadding.calculateTopPadding())
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {},
+                            )
                     ) {
                         val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
                         ModuleList(
@@ -558,6 +548,9 @@ fun ModulePagerCoui(
                             ),
                         )
                     }
+                }
+            }
+        }
     }
     ModuleShortcutDialog(
         show = showShortcutDialog.value,
@@ -622,7 +615,7 @@ private fun ModuleShortcutDialog(
                         Box(
                             modifier = Modifier
                                 .size(100.dp)
-                                .background(Color.White)
+                                .background(colorScheme.card)
                         )
                         Image(
                             painter = painterResource(id = R.drawable.ic_logo_rounded),
@@ -780,10 +773,12 @@ fun ModuleItem(
     onAddActionShortcut: (ShortcutType) -> Unit,
     onOpenWebUi: () -> Unit
 ) {
-    val secondaryContainer = colorScheme.secondaryContainer.copy(alpha = 0.8f)
-    val actionIconTint = colorScheme.labelPrimary.copy(alpha = if (isInDarkTheme()) 0.7f else 0.9f)
-    val updateBg = colorScheme.secondary.copy(alpha = 0.6f)
-    val updateTint = colorScheme.primaryText.copy(alpha = 0.8f)
+    val secondaryContainer = colorScheme.secondaryButton
+    val actionIconTint = colorScheme.labelPrimary
+    val metaBg = colorScheme.secondary
+    val metaTint = colorScheme.primaryText
+    val updateBg = colorScheme.primary
+    val updateTint = colorScheme.onPrimary
     val hasUpdate = updateUrl.isNotEmpty()
     val textDecoration = if (module.remove) TextDecoration.LineThrough else null
     val hasDescription = module.description.isNotBlank()
@@ -819,10 +814,10 @@ fun ModuleItem(
                             Text(
                                 text = "META",
                                 fontSize = 12.sp,
-                                color = updateTint,
+                                color = metaTint,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(updateBg)
+                                    .background(metaBg)
                                     .padding(horizontal = 6.dp, vertical = 2.dp),
                                 fontWeight = FontWeight(750),
                                 maxLines = 1,
@@ -906,9 +901,7 @@ fun ModuleItem(
         }
 
         HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            thickness = 0.5.dp,
-            color = colorScheme.outline.copy(alpha = 0.5f)
+            modifier = Modifier.padding(vertical = 8.dp)
         )
 
         Row {
@@ -997,6 +990,7 @@ fun ModuleItem(
             ) {
                 IconButton(
                     modifier = Modifier.padding(end = 8.dp),
+                    material = false,
                     backgroundColor = updateBg,
                     enabled = !module.remove,
                     minHeight = 35.dp,
@@ -1028,11 +1022,8 @@ fun ModuleItem(
                 minHeight = 35.dp,
                 minWidth = 35.dp,
                 onClick = if (module.remove) onUndoUninstall else onUninstall,
-                backgroundColor = if (module.remove) {
-                    secondaryContainer.copy(alpha = 0.8f)
-                } else {
-                    secondaryContainer
-                },
+                material = false,
+                backgroundColor = secondaryContainer,
             ) {
                 val animatedPadding by animateDpAsState(
                     targetValue = if (!hasUpdate) 10.dp else 0.dp,

@@ -68,9 +68,6 @@ import org.musu.next.ui.component.AppIconImage
 import org.musu.next.ui.component.ListPopupDefaults
 import org.musu.next.ui.component.ScrollToTopOnChange
 import org.musu.next.ui.component.SearchStatus
-import org.musu.next.ui.component.coui.SearchBarFake
-import org.musu.next.ui.component.coui.SearchBox
-import org.musu.next.ui.component.coui.SearchPager
 import org.musu.next.ui.component.statustag.StatusTag
 import org.musu.next.ui.theme.LocalEnableBlur
 import org.musu.next.ui.theme.isInDarkTheme
@@ -102,6 +99,12 @@ import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
 import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import io.github.suqi8.coui.kmp.basic.rememberTopAppBarSearchState
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchContent
+import io.github.suqi8.coui.kmp.basic.topAppBarSearchResults
+import org.musu.next.ui.component.coui.CouiTopSearchBar
 
 @Composable
 fun SuperUserPagerCoui(
@@ -110,6 +113,14 @@ fun SuperUserPagerCoui(
     bottomInnerPadding: Dp,
 ) {
     val searchStatus = uiState.searchStatus
+    val topSearchState = rememberTopAppBarSearchState(active = searchStatus.shouldExpand())
+    val expandedSearchUids = remember { mutableStateOf(setOf<Int>()) }
+                        LaunchedEffect(uiState.searchResults) {
+                            expandedSearchUids.value = uiState.searchResults
+                                .filter { it.apps.size > 1 }
+                                .map { it.uid }
+                                .toSet()
+                        }
     val enableBlur = LocalEnableBlur.current
     val density = LocalDensity.current
 
@@ -126,8 +137,7 @@ fun SuperUserPagerCoui(
         Scaffold(
             topBar = {
                 BlurredBar(backdrop) {
-                    searchStatus.TopAppBarAnim(backgroundColor = barColor) {
-                        TopAppBar(
+                    TopAppBar(
                             color = barColor,
                             title = stringResource(R.string.superuser),
                             navigationIcon = {
@@ -257,33 +267,9 @@ fun SuperUserPagerCoui(
                                 }
                             },
                             scrollBehavior = scrollBehavior,
-                            bottomContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
-                                        .onGloballyPositioned { coordinates ->
-                                            with(density) {
-                                                val newOffsetY = coordinates.positionInWindow().y.toDp()
-                                                if (searchStatus.offsetY != newOffsetY) {
-                                                    actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
-                                                }
-                                            }
-                                        }
-                                        .then(
-                                            if (searchStatus.isCollapsed()) {
-                                                Modifier.pointerInput(Unit) {
-                                                    detectTapGestures {
-                                                        actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
-                                                    }
-                                                }
-                                            } else Modifier,
-                                        ),
-                                ) {
-                                    SearchBarFake(searchStatus.label, dynamicTopPadding)
-                                }
-                            }
+                            searchState = topSearchState,
+                            bottomContent = { CouiTopSearchBar(searchStatus = searchStatus, onSearchStatusChange = actions.onSearchStatusChange) }
                         )
-                    }
                 }
             },
 
@@ -291,7 +277,12 @@ fun SuperUserPagerCoui(
         ) { innerPadding ->
             val layoutDirection = LocalLayoutDirection.current
             val lazyListState = rememberLazyListState()
-            searchStatus.SearchBox {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .topAppBarSearchContent(topSearchState)
+                ) {
                 val refreshTick = remember { mutableIntStateOf(0) }
                 val latestGroupedApps = rememberUpdatedState(uiState.groupedApps)
                 val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
@@ -375,20 +366,23 @@ fun SuperUserPagerCoui(
                         }
                     }
                 }
-            }
-        }
-
-        val expandedSearchUids = remember { mutableStateOf(setOf<Int>()) }
-                    LaunchedEffect(uiState.searchResults) {
-                        expandedSearchUids.value = uiState.searchResults
-                            .filter { it.apps.size > 1 }
-                            .map { it.uid }
-                            .toSet()
-                    }
-                    searchStatus.SearchPager(
-                        onSearchStatusChange = actions.onSearchStatusChange,
-                        defaultResult = {
-                            val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+            
+                }
+                if (topSearchState.isResultsVisible) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(colorScheme.backgroundWithCard)
+                            .topAppBarSearchResults(topSearchState)
+                            .padding(top = innerPadding.calculateTopPadding())
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {},
+                            )
+                    ) {
+if (searchStatus.searchText.isBlank()) {
+val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
                             if (uiState.recentlyInstalledResults.isNotEmpty()) {
                                 LazyColumn(
                                     modifier = Modifier
@@ -432,10 +426,8 @@ fun SuperUserPagerCoui(
                                     }
                                 }
                             }
-                        },
-                        searchBarTopPadding = dynamicTopPadding,
-                    ) {
-                        val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+} else {
+val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -485,7 +477,14 @@ fun SuperUserPagerCoui(
                                 Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
                             }
                         }
+}
                     }
+                }
+            }
+        }
+
+        
+                    
     }
 }
 
@@ -533,12 +532,12 @@ private fun GroupItem(
     onClickPrimary: () -> Unit,
 ) {
     val isInDarkTheme = isInDarkTheme()
-    val bg = colorScheme.secondaryContainer.copy(alpha = 0.8f)
-    val rootBg = colorScheme.secondary.copy(alpha = 0.6f)
-    val unmountBg = if (isInDarkTheme) Color.White.copy(alpha = 0.4f) else Color.Black.copy(alpha = 0.3f)
-    val fg = colorScheme.labelTertiary
-    val rootFg = colorScheme.primaryText.copy(alpha = 0.8f)
-    val unmountFg = if (isInDarkTheme) Color.Black.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.8f)
+    val bg = colorScheme.secondaryButton
+    val rootBg = colorScheme.secondary
+    val unmountBg = colorScheme.containerOrange
+    val fg = colorScheme.labelSecondary
+    val rootFg = colorScheme.primaryText
+    val unmountFg = colorScheme.labelPrimary
 
     val userId = group.uid / 100000
     val tags = remember(group.anyAllowSu, group.shouldUmount, group.anyCustom, userId) {

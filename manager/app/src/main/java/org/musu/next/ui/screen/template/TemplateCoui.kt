@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.sp
 import org.musu.next.R
 import org.musu.next.data.model.TemplateInfo
 import org.musu.next.ui.component.ListPopupDefaults
-import org.musu.next.ui.component.coui.DropdownItem
 import org.musu.next.ui.theme.LocalEnableBlur
 import org.musu.next.ui.util.BlurredBar
 import org.musu.next.ui.util.rememberBlurBackdrop
@@ -96,6 +95,7 @@ import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import io.github.suqi8.coui.kmp.basic.DropdownImpl
 
 /**
  * @author weishu
@@ -168,8 +168,7 @@ fun AppProfileTemplateScreenCoui(
                         bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
                                 WindowInsets.captionBar.asPaddingValues().calculateBottomPadding() + 20.dp,
                         end = 20.dp
-                    )
-                    .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                    ),
                 content = {
                     Icon(
                         Icons.Rounded.Add,
@@ -333,7 +332,7 @@ private fun TemplateItem(
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 8.dp),
                 thickness = 0.5.dp,
-                color = colorScheme.outline.copy(alpha = 0.5f)
+                color = colorScheme.divider
             )
 
             FlowRow(
@@ -363,7 +362,7 @@ private fun InfoChip(icon: ImageVector, text: String) {
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(14.dp),
-            tint = colorScheme.labelSecondary.copy(alpha = 0.8f)
+            tint = colorScheme.labelSecondary
         )
         Text(
             modifier = Modifier.padding(start = 4.dp),
@@ -419,7 +418,7 @@ private fun TopBar(
                                 stringResource(id = R.string.app_profile_export_to_clipboard)
                             )
                             items.forEachIndexed { index, text ->
-                                DropdownItem(
+                                DropdownImpl(
                                     text = text,
                                     optionSize = items.size,
                                     index = index,
@@ -430,7 +429,8 @@ private fun TopBar(
                                             onExport()
                                         }
                                         showTopPopup.value = false
-                                    }
+                                    },
+                                    isSelected = false,
                                 )
                             }
                         }

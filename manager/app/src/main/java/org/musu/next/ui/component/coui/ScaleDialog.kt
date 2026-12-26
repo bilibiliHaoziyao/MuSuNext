@@ -1,25 +1,16 @@
 package org.musu.next.ui.component.coui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
+import io.github.suqi8.coui.kmp.overlay.OverlayInputDialog
 import org.musu.next.R
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.basic.TextField
-import io.github.suqi8.coui.kmp.overlay.OverlayDialog
-import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 
 @Composable
 fun ScaleDialog(
@@ -28,56 +19,34 @@ fun ScaleDialog(
     volumeState: () -> Float,
     onVolumeChange: (Float) -> Unit,
 ) {
-    OverlayDialog(
+    var text by remember(show) {
+        mutableStateOf((volumeState() * 100).toInt().toString())
+    }
+    OverlayInputDialog(
         show = show,
+        value = text,
+        onValueChange = { newValue ->
+            if (newValue.all { it.isDigit() } && newValue.length <= 4) {
+                text = newValue
+            }
+        },
         title = stringResource(R.string.settings_page_scale),
         summary = "80% - 110%",
+        label = "%",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        negative = DialogButtonBarAction(
+            text = stringResource(android.R.string.cancel),
+            onClick = onDismissRequest,
+        ),
+        positive = DialogButtonBarAction(
+            text = stringResource(android.R.string.ok),
+            onClick = {
+                val parsed = text.toIntOrNull()
+                val clamped = parsed?.coerceIn(80, 110) ?: (volumeState() * 100).toInt()
+                onVolumeChange(clamped / 100f)
+                onDismissRequest()
+            },
+        ),
         onDismissRequest = onDismissRequest,
-        content = {
-            var text by remember(show) {
-                mutableStateOf((volumeState() * 100).toInt().toString())
-            }
-            TextField(
-                modifier = Modifier.padding(bottom = 16.dp),
-                value = text,
-                maxLines = 1,
-                trailingIcon = {
-                    Text(
-                        text = "%",
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = colorScheme.labelTertiary,
-                    )
-                },
-                onValueChange = { newValue ->
-                    if (newValue.isEmpty()) {
-                        text = ""
-                    } else {
-                        val valid = newValue.all { it.isDigit() }
-                        if (valid) {
-                            text = newValue
-                        }
-                    }
-                },
-            )
-            Row(horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(
-                    text = stringResource(android.R.string.cancel),
-                    onClick = onDismissRequest,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(20.dp))
-                TextButton(
-                    text = stringResource(android.R.string.ok),
-                    onClick = {
-                        val parsed = text.toIntOrNull()
-                        val clamped = parsed?.coerceIn(80, 110) ?: (volumeState() * 100).toInt()
-                        onVolumeChange(clamped / 100f)
-                        onDismissRequest()
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
-        }
     )
 }

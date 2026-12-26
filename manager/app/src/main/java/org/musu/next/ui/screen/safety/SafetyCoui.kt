@@ -396,8 +396,8 @@ private fun AuditAppCardCoui(stat: AuditAppStat) {
                 if (stat.sucompat > 0) {
                     StatusTag(
                         label = "${stringResource(R.string.sulog_filter_sucompat)} ${stat.sucompat}",
-                        backgroundColor = colorScheme.secondaryContainer,
-                        contentColor = colorScheme.labelTertiary,
+                        backgroundColor = colorScheme.secondaryButton,
+                        contentColor = colorScheme.labelSecondary,
                     )
                 }
                 if (stat.ioctlGrantRoot > 0) {

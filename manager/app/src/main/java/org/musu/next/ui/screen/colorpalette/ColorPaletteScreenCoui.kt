@@ -550,14 +550,13 @@ private fun ThemePreviewCardCoui(
     val textColor = if (couiMonet) dynamicCs.onSurface else colorScheme.labelPrimary
     val accentCardColor = when {
         couiMonet -> dynamicCs.secondaryContainer
-        isDark -> Color(0xFF1A3825)
-        else -> Color(0xFFDFFAE4)
+        else -> colorScheme.containerGreen
     }
     val cardColor = if (couiMonet) dynamicCs.surfaceContainerHighest else colorScheme.card
     val navBarColor = if (couiMonet) dynamicCs.surfaceContainer else colorScheme.backgroundWithCard
     val iconColor = if (couiMonet) dynamicCs.primary else colorScheme.primary
     val navSelectedColor = colorScheme.labelPrimary
-    val navUnselectedColor = colorScheme.labelPrimary.copy(alpha = 0.5f)
+    val navUnselectedColor = colorScheme.labelSecondary
 
     Box(
         modifier = Modifier

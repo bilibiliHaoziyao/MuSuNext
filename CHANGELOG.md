@@ -2,6 +2,21 @@
 
 All notable changes to MuSu Next will be documented in this file.
 
+## [0.1.3] - 2026-12-26
+
+### Fixed
+- **修复模块页色彩异常（黑炭按钮 / 蓝底蓝字 / 发黑分割线）**：根因为 COUI 预置低透明度色槽（`secondaryContainer` 8% 黑、`secondary` 15% 蓝、`outline` 15% 黑）被 `.copy(alpha = ...)` 直接替换透明度（变成 80% 黑、60% 蓝、50% 黑）。统一改用官方不透明槽位 `secondaryButton` / `secondary` / `primaryText` / `primary` / `onPrimary` 与默认 `HorizontalDivider`；模块卡片「执行 / 卸载」胶囊与圆形图标按钮关闭 `IconButton` 默认玻璃材质层（`material = false`），消除无离屏背景提供者时的黑炭色混合块
+- **同类配色问题全量排查修复**：模块仓库徽章与详情按钮、超级用户标签（Root / 卸载 / 普通）、模板、App 配置 UID/USER 标签、安全中心、调色板强调卡、主页工作正常卡片与 LKM 标签、SELinux 输入错误边框、警告卡片（`containerRed` / `containerOrange` + 高对比文字）统一使用官方色槽
+- **修复搜索取消后被自动焦点回弹重新展开、收起后点胶囊无响应**：`focusManager.clearFocus()` 触发 Android 根焦点重分配使焦点回到输入框（`onFocusChanged` 重发 `onExpandedChange(true)`），同时焦点残留导致再次点击不触发焦点变化；新增收起防回弹保护与收起态点击胶囊直接展开（不影响真实触摸与键盘）
+
+### Changed
+- **“换皮没换骨”伪 COUI 组件全面替换为官方组件并删除自绘实现**：
+  - 删除自绘 `SuperSearchBar.kt`（`SearchBox` / `SearchPager` / `SearchBarFake`），模块、模块仓库、SU 日志、超级用户四页迁移至官方 `TopAppBarSearchBar` + `TopAppBar.searchState` + `topAppBarSearchContent` / `topAppBarSearchResults`，搜索提示文字补全五语言资源
+  - 删除自绘 `EditText.kt`，App 配置名称、脚本参数、模板编辑器输入项改用官方 `InputPreference`（错误提示走官方 `errorMessage` 槽位）
+  - 删除自绘 `DropdownItem.kt`，App 配置、模板、重启菜单下拉项改用官方 `DropdownImpl`
+  - `ScaleDialog` / `SuperEditArrow` 数值弹窗改用官方 `OverlayInputDialog` + `DialogButtonBarAction`（含范围与整数校验）
+- 版本号升级至 `0.1.3`（`versionCode 23`），0.1.2 正式版正常保留
+
 ## [0.1.2] - 2026-12-26
 
 ### Fixed

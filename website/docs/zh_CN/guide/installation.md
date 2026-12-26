@@ -2,7 +2,7 @@
 
 ## 检查您的设备是否被支持 {#check-if-supported}
 
-从 [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) 下载最新版 MuSu Next 管理器（当前为 **v0.1.2**，修复 0.1.1 的界面风格重复与 Material/弹窗闪退并将关于页改用官方 COUI 组件，0.1.1 已撤回；内核、UAPI 与 ksud 自 0.1.0 起已同步上游 KernelSU v3.3.2），然后将应用程序安装到设备并打开：
+从 [GitHub Releases](https://github.com/bilibiliHaoziyao/MuSuNext/releases/latest) 下载最新版 MuSu Next 管理器（当前为 **v0.1.3**，修复模块页按钮/标签/分割线色彩异常，并将搜索、输入、下拉与数值弹窗全面替换为官方 COUI 组件；内核、UAPI 与 ksud 自 0.1.0 起已同步上游 KernelSU v3.3.2），然后将应用程序安装到设备并打开：
 
 - 如果应用程序显示 “不支持”，则表示您的设备不支持 MuSu Next，你需要自己编译设备的内核才能使用，MuSu Next 官方不会也永远不会为你提供一个可以刷写的 boot 镜像。
 - 如果应用程序显示 “未安装”，那么 MuSu Next 支持您的设备；可以进行下一步操作。

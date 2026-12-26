@@ -1,28 +1,21 @@
 package org.musu.next.ui.component.coui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
-import org.musu.next.R
-import org.musu.next.ui.component.filter.FilterNumber
 import io.github.suqi8.coui.kmp.basic.BasicComponentColors
 import io.github.suqi8.coui.kmp.basic.BasicComponentDefaults
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
-import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.basic.TextField
-import io.github.suqi8.coui.kmp.overlay.OverlayDialog
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
+import io.github.suqi8.coui.kmp.overlay.OverlayInputDialog
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import org.musu.next.R
 
 @Composable
 fun SuperEditArrow(
@@ -53,16 +46,15 @@ fun SuperEditArrow(
         enabled = enabled
     )
 
-    EditDialog(
-        title = title,
-        show = showDialog.value,
-        onDismissRequest = { showDialog.value = false },
-        dialogTextFieldValue = defaultValue,
-        onValueChange = {
-            onValueChange?.invoke(it)
-        }
-    )
-
+    if (showDialog.value) {
+        EditDialog(
+            title = title,
+            show = true,
+            onDismissRequest = { showDialog.value = false },
+            dialogTextFieldValue = defaultValue,
+            onValueChange = { onValueChange?.invoke(it) }
+        )
+    }
 }
 
 @Composable
@@ -73,55 +65,36 @@ private fun EditDialog(
     dialogTextFieldValue: Int,
     onValueChange: (Int) -> Unit,
 ) {
-    val filter = remember(dialogTextFieldValue) { FilterNumber(dialogTextFieldValue) }
+    var text by remember(show, dialogTextFieldValue) { mutableStateOf(dialogTextFieldValue.toString()) }
 
-    OverlayDialog(
+    OverlayInputDialog(
         show = show,
-        title = title,
-        onDismissRequest = {
-            onDismissRequest()
-            filter.setInputValue(dialogTextFieldValue.toString())
-        },
-        content = {
-            TextField(
-                modifier = Modifier.padding(bottom = 16.dp),
-                value = filter.getInputValue(),
-                maxLines = 1,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                ),
-                onValueChange = filter.onValueChange()
-            )
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                TextButton(
-                    text = stringResource(android.R.string.cancel),
-                    onClick = {
-                        onDismissRequest()
-                        filter.setInputValue(dialogTextFieldValue.toString())
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(20.dp))
-                TextButton(
-                    text = stringResource(R.string.confirm),
-                    onClick = {
-                        onDismissRequest()
-                        with(filter.getInputValue().text) {
-                            if (isEmpty()) {
-                                onValueChange(0)
-                                filter.setInputValue("0")
-                            } else {
-                                onValueChange(this@with.toInt())
-                            }
-
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary()
-                )
+        value = text,
+        onValueChange = { input ->
+            val cleaned = buildString {
+                if (input.startsWith('-')) append('-')
+                for (c in input.drop(if (input.startsWith('-')) 1 else 0)) {
+                    if (c.isDigit()) append(c)
+                }
             }
-        }
+            val longVal = cleaned.toLongOrNull()
+            if (cleaned.isEmpty() || cleaned == "-" || (longVal != null && longVal in Int.MIN_VALUE..Int.MAX_VALUE)) {
+                text = cleaned
+            }
+        },
+        title = title,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        negative = DialogButtonBarAction(
+            text = stringResource(android.R.string.cancel),
+            onClick = onDismissRequest,
+        ),
+        positive = DialogButtonBarAction(
+            text = stringResource(R.string.confirm),
+            onClick = {
+                onValueChange(text.toIntOrNull() ?: 0)
+                onDismissRequest()
+            },
+        ),
+        onDismissRequest = onDismissRequest,
     )
 }

@@ -290,4 +290,5 @@
     <string name="install_partition_unknown">この端末のパーティション構成を判別できませんでした。誤ったパーティションへの書き込みを避けるため、インストールは無効化されています。</string>
     <string name="settings_load_failed">一部の設定を読み込めませんでした: %1$s</string>
     <string name="action_back">戻る</string>
+    <string name="search_hint">検索</string>
 </resources>
