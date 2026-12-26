@@ -1,77 +1,184 @@
 package org.musu.next.ui.screen.executemoduleaction
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.musu.next.R
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiButtonStyle
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiLogOutput
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.CouiTone
-import org.musu.next.ui.component.coui.CouiStatusTag
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.KeyEventBlocker
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.rememberBlurBackdrop
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
-/** COUI variant of [ExecuteModuleActionScreenLife]. */
 @Composable
 fun ExecuteModuleActionScreenCoui(
     state: ExecuteModuleActionUiState,
     actions: ExecuteModuleActionScreenActions,
-    snackBarHost: SnackbarHostState,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(
-            title = state.title ?: stringResource(R.string.action),
-            navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-            navigationIconContentDescription = null,
-            onNavigationClick = actions.onBack,
-            actions = {
-                val palette = LocalCouiPalette.current
-                Box(
-                    modifier = Modifier
-                        .size(CouiSpace.touchTarget)
-                        .couiPressable(true, actions.onSaveLog, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8, showFocusRing = false),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiIcon(Icons.Filled.Save, stringResource(R.string.save_log), palette.text, Modifier.size(24.dp))
-                }
-            },
-        )
-        Column(modifier = Modifier.fillMaxSize()) {
-            CouiLogOutput(text = state.text, modifier = Modifier.weight(1f))
-            state.resultNotice?.let { CouiResultNotice(it, Modifier.padding(horizontal = CouiSpace.pageGutter)) }
+    val scrollState = rememberScrollState()
+    val threshold = with(LocalDensity.current) { 100.dp.toPx() }
+    val fabVisible by remember {
+        var previousScroll = 0
+        var scrollDelta = 0f
+        var visible = true
+        derivedStateOf {
+            val currentScroll = scrollState.value
+            val delta = (currentScroll - previousScroll).toFloat()
+            scrollDelta = (scrollDelta + delta).coerceIn(-threshold, threshold)
+            previousScroll = currentScroll
+            if (currentScroll <= 0) {
+                visible = scrollState.maxValue <= 0
+                scrollDelta = 0f
+            } else if (!visible && scrollDelta >= threshold) {
+                visible = true
+                scrollDelta = 0f
+            } else if (visible && scrollDelta <= -threshold) {
+                visible = false
+                scrollDelta = 0f
+            }
+            visible
+        }
+    }
+    val offsetHeight by animateDpAsState(
+        targetValue = if (fabVisible) 0.dp else 180.dp + WindowInsets.systemBars.asPaddingValues().calculateBottomPadding(),
+        animationSpec = tween(durationMillis = 350),
+    )
+    val enableBlur = LocalEnableBlur.current
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+
+    BackHandler(enabled = !state.isComplete) { }
+
+    Scaffold(
+        topBar = {
+            TopBar(
+                onBack = actions.onBack,
+                onSave = actions.onSaveLog,
+                title = state.title ?: stringResource(R.string.action),
+                backdrop = backdrop,
+                barColor = barColor,
+            )
+        },
+        popupHost = { },
+        floatingActionButton = {
             if (state.isComplete) {
-                CouiButton(
-                    text = stringResource(R.string.close),
+                FloatingActionButton(
+                    containerColor = colorScheme.primary,
+                    shadowElevation = 0.dp,
                     onClick = actions.onClose,
-                    icon = Icons.Filled.Close,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = CouiSpace.pageGutter)
-                        .padding(bottom = CouiSpace.lg),
+                        .offset {
+                            IntOffset(x = 0, y = offsetHeight.roundToPx())
+                        }
+                        .padding(
+                            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                                    WindowInsets.captionBar.asPaddingValues().calculateBottomPadding() + 20.dp,
+                            end = 20.dp
+                        )
+                        .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                    content = {
+                        Icon(
+                            Icons.Rounded.Close,
+                            null,
+                            Modifier.size(40.dp),
+                            tint = colorScheme.onPrimary
+                        )
+                    },
+                )
+            }
+        },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout)
+            .only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
+        KeyEventBlocker {
+            it.key == Key.VolumeDown || it.key == Key.VolumeUp
+        }
+        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize(1f)
+                    .scrollEndHaptic()
+                    .padding(
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection),
+                    )
+                    .verticalScroll(scrollState),
+            ) {
+                LaunchedEffect(state.text) {
+                    scrollState.animateScrollTo(scrollState.maxValue)
+                }
+                Spacer(Modifier.height(innerPadding.calculateTopPadding()))
+                Text(
+                    modifier = Modifier.padding(8.dp),
+                    text = state.text,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                )
+                state.resultNotice?.let { ResultNoticeCoui(it) }
+                Spacer(
+                    Modifier.height(
+                        12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                                WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
+                    )
                 )
             }
         }
@@ -79,21 +186,64 @@ fun ExecuteModuleActionScreenCoui(
 }
 
 @Composable
-private fun CouiResultNotice(notice: ActionResultNotice, modifier: Modifier = Modifier) {
-    val palette = LocalCouiPalette.current
-    val tone = when (notice.kind) {
-        ActionResultKind.SUCCESS -> CouiTone.Success
-        ActionResultKind.NOT_APPLICABLE -> CouiTone.Info
-        ActionResultKind.FAILURE -> CouiTone.Danger
+private fun TopBar(
+    onBack: () -> Unit = {},
+    onSave: () -> Unit = {},
+    title: String,
+    backdrop: LayerBackdrop?,
+    barColor: Color,
+) {
+    BlurredBar(backdrop) {
+        SmallTopAppBar(
+            color = barColor,
+            title = title,
+            navigationIcon = {
+                IconButton(
+                    onClick = onBack
+                ) {
+                    val layoutDirection = LocalLayoutDirection.current
+                    Icon(
+                        modifier = Modifier.graphicsLayer {
+                            if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                        },
+                        imageVector = COUIIcons.Back,
+                        contentDescription = null,
+                        tint = colorScheme.labelPrimary
+                    )
+                }
+            },
+            actions = {
+                IconButton(
+                    onClick = onSave
+                ) {
+                    Icon(
+                        imageVector = COUIIcons.Download,
+                        contentDescription = stringResource(id = R.string.save_log),
+                        tint = colorScheme.labelPrimary
+                    )
+                }
+            }
+        )
     }
-    val fg = when (notice.kind) {
-        ActionResultKind.SUCCESS -> palette.successText
-        ActionResultKind.NOT_APPLICABLE -> palette.infoText
-        ActionResultKind.FAILURE -> palette.errorText
+}
+
+@Composable
+private fun ResultNoticeCoui(notice: ActionResultNotice) {
+    val color = when (notice.kind) {
+        ActionResultKind.SUCCESS -> colorScheme.primary
+        ActionResultKind.NOT_APPLICABLE -> colorScheme.labelSecondaryVariant
+        ActionResultKind.FAILURE -> colorScheme.error
     }
-    CouiCard(modifier = modifier.padding(top = CouiSpace.sm)) {
-        CouiStatusTag(text = notice.text, tone = tone)
-        Spacer(Modifier.height(CouiSpace.xs))
-        CouiText(notice.text, fg, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 3)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = notice.text,
+            color = color,
+            fontSize = 15.sp,
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }

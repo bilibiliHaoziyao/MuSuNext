@@ -26,27 +26,11 @@ import androidx.compose.ui.unit.sp
 import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiButtonStyle
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.life.LifeButton
-import org.musu.next.ui.component.life.LifeButtonStyle
-import org.musu.next.ui.component.life.LifeCard
-import org.musu.next.ui.component.life.LifeIcon
-import org.musu.next.ui.component.life.LifeText
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LifeSpace
-import org.musu.next.ui.theme.LifeType
-import org.musu.next.ui.theme.LocalCouiPalette
-import org.musu.next.ui.theme.LocalLifePalette
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Card as CouiCard
+import io.github.suqi8.coui.kmp.basic.Icon as CouiIcon
+import io.github.suqi8.coui.kmp.basic.Text as CouiText
+import io.github.suqi8.coui.kmp.basic.TextButton as CouiTextButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 /**
  * 模块列表**读取失败**的整页提示（四套风格一致的一份）。
@@ -66,8 +50,6 @@ fun ModuleLoadErrorState(
 ) {
     when (LocalUiMode.current) {
         UiMode.Material -> ModuleLoadErrorMaterial(message, onRetry, modifier)
-        UiMode.Miuix -> ModuleLoadErrorMiuix(message, onRetry, modifier)
-        UiMode.Life -> ModuleLoadErrorLife(message, onRetry, modifier)
         UiMode.Coui -> ModuleLoadErrorCoui(message, onRetry, modifier)
     }
 }
@@ -118,9 +100,9 @@ private fun ModuleLoadErrorMaterial(message: String?, onRetry: () -> Unit, modif
 }
 
 @Composable
-private fun ModuleLoadErrorMiuix(message: String?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+private fun ModuleLoadErrorCoui(message: String?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     val detail = errorDetail(message)
-    MiuixCard(
+    CouiCard(
         modifier = modifier.fillMaxWidth(),
         insideMargin = PaddingValues(24.dp),
     ) {
@@ -129,28 +111,28 @@ private fun ModuleLoadErrorMiuix(message: String?, onRetry: () -> Unit, modifier
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MiuixIcon(
+            CouiIcon(
                 imageVector = Icons.Outlined.ErrorOutline,
                 contentDescription = null,
-                tint = MiuixTheme.colorScheme.error,
+                tint = COUITheme.colorScheme.error,
                 modifier = Modifier.size(32.dp),
             )
-            MiuixText(
+            CouiText(
                 text = stringResource(R.string.module_load_failed),
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                 fontSize = 17.sp,
                 textAlign = TextAlign.Center,
             )
             if (detail != null) {
-                MiuixText(
+                CouiText(
                     text = detail,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                 )
             }
-            MiuixTextButton(
+            CouiTextButton(
                 text = stringResource(R.string.network_retry),
                 onClick = onRetry,
             )
@@ -158,93 +140,3 @@ private fun ModuleLoadErrorMiuix(message: String?, onRetry: () -> Unit, modifier
     }
 }
 
-@Composable
-private fun ModuleLoadErrorLife(message: String?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = LocalLifePalette.current
-    val detail = errorDetail(message)
-    LifeCard(modifier = modifier) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            LifeIcon(
-                imageVector = Icons.Outlined.ErrorOutline,
-                contentDescription = null,
-                tint = palette.danger,
-                modifier = Modifier.size(32.dp),
-            )
-            Spacer(Modifier.height(LifeSpace.md))
-            LifeText(
-                text = stringResource(R.string.module_load_failed),
-                color = palette.text,
-                fontSize = LifeType.body,
-                lineHeight = LifeType.bodyLineHeight,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-            )
-            if (detail != null) {
-                Spacer(Modifier.height(LifeSpace.sm))
-                LifeText(
-                    text = detail,
-                    color = palette.textMuted,
-                    fontSize = LifeType.caption,
-                    lineHeight = LifeType.captionLineHeight,
-                    textAlign = TextAlign.Center,
-                    maxLines = 3,
-                )
-            }
-            Spacer(Modifier.height(LifeSpace.md))
-            LifeButton(
-                text = stringResource(R.string.network_retry),
-                onClick = onRetry,
-                style = LifeButtonStyle.Secondary,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ModuleLoadErrorCoui(message: String?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val palette = LocalCouiPalette.current
-    val detail = errorDetail(message)
-    CouiCard(modifier = modifier) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            CouiIcon(
-                imageVector = Icons.Outlined.ErrorOutline,
-                contentDescription = null,
-                tint = palette.error,
-                modifier = Modifier.size(32.dp),
-            )
-            Spacer(Modifier.height(CouiSpace.md))
-            CouiText(
-                text = stringResource(R.string.module_load_failed),
-                color = palette.text,
-                fontSize = CouiType.content,
-                fontWeight = CouiType.medium,
-                lineHeight = CouiType.contentLineHeight,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-            )
-            if (detail != null) {
-                Spacer(Modifier.height(CouiSpace.sm))
-                CouiText(
-                    text = detail,
-                    color = palette.textMuted,
-                    fontSize = CouiType.body,
-                    lineHeight = CouiType.bodyLineHeight,
-                    textAlign = TextAlign.Center,
-                    maxLines = 3,
-                )
-            }
-            Spacer(Modifier.height(CouiSpace.md))
-            CouiButton(
-                text = stringResource(R.string.network_retry),
-                onClick = onRetry,
-                style = CouiButtonStyle.Secondary,
-            )
-        }
-    }
-}

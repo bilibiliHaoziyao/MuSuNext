@@ -2,6 +2,19 @@
 
 All notable changes to MuSu Next will be documented in this file.
 
+## [0.1.1] - 2026-12-26
+
+### Removed
+- **移除 Life Design 与旧版自绘 COUI（Beta）设计语言**：删除两套分支的全部页面、组件、主题与入口（113 个专属文件），清理 38 处界面分发器；设置页「界面风格」由四选一收敛为二选一
+- 移除 Miuix 品牌标识与 `top.yukonga.miuix.kmp` 依赖
+
+### Changed
+- **原 Miuix 分支全量迁移至官方 COUI 2.3.0**：`io.github.suqi8.coui.kmp`（`coui-ui` / `coui-preference` / `coui-icons` / `coui-nav` / `coui-blur`）；按官方 AI 指南对齐 `COUITheme` 色槽与文本样式、`Scaffold` + `Overlay*`、设置页 `PreferenceCategory + Card + CardListGroup`、材质模糊与 WebUI 配色
+- `UiMode` 收敛为 `Coui` / `Material`，`fromValue()` 将旧 `miuix` / `life` / 旧 `coui` 归一到官方 COUI，`SettingsRepositoryImpl` 读取后自动回写，老用户升级无感
+- 角标与导航适配 COUI 2.3 API（`badge: Int?`、`BadgeBox`、`NavigationRailDisplayMode`）；`rememberLayerBackdrop(backgroundColor = ...)` 与 `rememberContentReady()` 适配 2.x 行为差异
+- Pager 手势工具从 Miuix 0.9.4（Apache-2.0）本地移植至 `org.musu.next.ui.util`，移除对库内 internal API 的调用
+- 官网四语言界面风格文档、首页与 FAQ 同步更新；新增 `docs/release-notes-0.1.1.md`
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

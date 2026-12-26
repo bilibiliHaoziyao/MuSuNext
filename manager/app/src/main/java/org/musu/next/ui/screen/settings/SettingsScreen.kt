@@ -51,7 +51,7 @@ fun SettingPager(
         onSetCheckModuleUpdate = viewModel::setCheckModuleUpdate,
         onOpenTheme = { navigator.push(Route.ColorPalette) },
         onSetUiModeIndex = { index ->
-            viewModel.setUiMode((UiMode.entries.getOrNull(index) ?: UiMode.Miuix).value)
+            viewModel.setUiMode((UiMode.entries.getOrNull(index) ?: UiMode.Coui).value)
         },
         onOpenProfileTemplate = { navigator.push(Route.AppProfileTemplate) },
         onSetSuCompatMode = viewModel::setSuCompatMode,
@@ -72,10 +72,8 @@ fun SettingPager(
     )
 
     when (LocalUiMode.current) {
-        UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
-        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
-        UiMode.Life -> SettingPagerLife(uiState, actions, bottomInnerPadding)
         UiMode.Coui -> SettingPagerCoui(uiState, actions, bottomInnerPadding)
+        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
     }
 
     if (showManagerTitleDialog) {

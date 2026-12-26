@@ -97,9 +97,7 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Life -> FlashScreenLife(state, actions, snackbarHost)
-        UiMode.Miuix -> FlashScreenMiuix(state, actions)
+        UiMode.Coui -> FlashScreenCoui(state, actions)
         UiMode.Material -> FlashScreenMaterial(state, actions, snackbarHost)
-        UiMode.Coui -> FlashScreenCoui(state, actions, snackbarHost)
     }
 }

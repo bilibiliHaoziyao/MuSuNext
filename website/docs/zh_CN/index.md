@@ -26,6 +26,6 @@ features:
     details: MuSu Next 可以自定义 `su` 的 uid, gid, groups, capabilities 和 SELinux 规则：把 root 权限关进笼子里。
   - title: Metamodule 模块系统
     details: 可插拔的模块基础架构，支持无系统修改。安装 meta-overlayfs 等 metamodule 来启用模块挂载。
-  - title: 四套界面风格
-    details: Miuix、Material、Life Design、COUI 四套原生界面，设置里随时切换，不影响深色模式。
+  - title: 两种界面风格
+    details: COUI（官方 ColorOS 17 组件库）与 Material 两套原生界面，设置里随时切换，不影响深色模式。
 

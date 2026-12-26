@@ -21,7 +21,7 @@
         android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         tools:node="remove" />
 
-    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
+    <uses-sdk tools:overrideLibrary="io.github.suqi8.coui.kmp.blur" />
 
     <application
         android:name=".MuSuNextApplication"

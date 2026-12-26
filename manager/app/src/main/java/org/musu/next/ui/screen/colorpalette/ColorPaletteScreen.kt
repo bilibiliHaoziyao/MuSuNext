@@ -42,7 +42,7 @@ fun ColorPaletteScreen() {
     val actions = ColorPaletteScreenActions(
         onBack = dropUnlessResumed { navigator.pop() },
         onSetThemeMode = viewModel::setThemeMode,
-        onSetMiuixMonet = viewModel::setMiuixMonet,
+        onSetCouiMonet = viewModel::setCouiMonet,
         onSetKeyColor = viewModel::setKeyColor,
         onSetColorMode = viewModel::setColorMode,
         onSetColorStyle = viewModel::setColorStyle,
@@ -63,9 +63,7 @@ fun ColorPaletteScreen() {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Life -> ColorPaletteScreenLife(state, actions)
-        UiMode.Miuix -> ColorPaletteScreenMiuix(state, actions)
-        UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
         UiMode.Coui -> ColorPaletteScreenCoui(state, actions)
+        UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
     }
 }

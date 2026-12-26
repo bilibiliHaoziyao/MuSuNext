@@ -1,85 +1,126 @@
 package org.musu.next.ui.component.uninstalldialog
 
-import androidx.compose.foundation.layout.Column
+import android.widget.Toast
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import org.musu.next.R
-import org.musu.next.ui.component.coui.CouiDialogActions
-import org.musu.next.ui.component.coui.CouiDialogFrame
-import org.musu.next.ui.component.coui.CouiListItem
 import org.musu.next.ui.component.dialog.rememberConfirmDialog
 import org.musu.next.ui.navigation3.LocalNavigator
 import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.screen.flash.FlashIt
 import org.musu.next.ui.screen.flash.UninstallType
+import org.musu.next.ui.screen.flash.UninstallType.NONE
 import org.musu.next.ui.screen.flash.UninstallType.PERMANENT
 import org.musu.next.ui.screen.flash.UninstallType.RESTORE_STOCK_IMAGE
+import org.musu.next.ui.screen.flash.UninstallType.TEMPORARY
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.overlay.OverlayDialog
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
-/**
- * COUI 版卸载对话框（对应 UninstallDialogLife / Material / Miuix）。
- * 选项、路由跳转、二次确认流程与另三套完全一致，只换 COUI 视觉层。
- */
 @Composable
 fun UninstallDialogCoui(
     show: Boolean,
-    onDismissRequest: () -> Unit,
+    onDismissRequest: () -> Unit
 ) {
+    val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val options = listOf(PERMANENT, RESTORE_STOCK_IMAGE)
-    val showConfirmDialog = remember { mutableStateOf(false) }
-    val runType = remember { mutableStateOf<UninstallType?>(null) }
+    val options = listOf(
+        // TEMPORARY,
+        PERMANENT,
+        RESTORE_STOCK_IMAGE
+    )
+    val showTodo = {
+        Toast.makeText(context, "TODO", Toast.LENGTH_SHORT).show()
+    }
+    val showConfirmDialog = remember(show) { mutableStateOf(false) }
+    val runType = remember(show) { mutableStateOf<UninstallType?>(null) }
 
     val run = { type: UninstallType ->
         when (type) {
             PERMANENT -> navigator.push(Route.Flash(FlashIt.FlashUninstall))
+
             RESTORE_STOCK_IMAGE -> navigator.push(Route.Flash(FlashIt.FlashRestore))
-            else -> Unit
+
+            TEMPORARY -> showTodo()
+            NONE -> Unit
         }
     }
 
-    CouiDialogFrame(
-        visible = show,
+    OverlayDialog(
+        show = show,
         onDismissRequest = onDismissRequest,
-        title = stringResource(R.string.settings_uninstall),
-    ) {
-        Column {
+        insideMargin = DpSize(0.dp, 0.dp),
+        content = {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 24.dp, bottom = 12.dp),
+                text = stringResource(R.string.uninstall),
+                fontSize = COUITheme.textStyles.headlineS.fontSize,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                color = COUITheme.colorScheme.labelPrimary
+            )
             options.forEach { type ->
-                CouiListItem(
-                    title = stringResource(type.title),
-                    subtitle = stringResource(type.message),
-                    icon = type.icon,
-                    showChevron = true,
+                ArrowPreference(
                     onClick = {
                         showConfirmDialog.value = true
                         runType.value = type
                     },
+                    title = stringResource(type.title),
+                    startAction = {
+                        Icon(
+                            imageVector = type.icon,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 16.dp),
+                            tint = COUITheme.colorScheme.labelPrimary
+                        )
+                    },
+                    insideMargin = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
                 )
             }
+            TextButton(
+                text = stringResource(id = android.R.string.cancel),
+                onClick = onDismissRequest,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp, bottom = 24.dp)
+                    .padding(horizontal = 24.dp)
+            )
         }
-        CouiDialogActions(
-            confirmText = stringResource(android.R.string.cancel),
-            onConfirm = onDismissRequest,
-        )
-    }
-
+    )
     val confirmDialog = rememberConfirmDialog(
         onConfirm = {
             showConfirmDialog.value = false
             onDismissRequest()
-            runType.value?.let { type -> run(type) }
+            runType.value?.let { type ->
+                run(type)
+            }
         },
-        onDismiss = { showConfirmDialog.value = false },
+        onDismiss = {
+            showConfirmDialog.value = false
+        }
     )
-
     val dialogTitle = runType.value?.let { type ->
         options.find { it == type }?.let { stringResource(it.title) }
     } ?: ""
     val dialogContent = runType.value?.let { type ->
         options.find { it == type }?.let { stringResource(it.message) }
     }
-
     if (showConfirmDialog.value) {
         confirmDialog.showConfirm(title = dialogTitle, content = dialogContent)
     }

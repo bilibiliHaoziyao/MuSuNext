@@ -6,7 +6,7 @@
 
 ## 界面风格怎么换？
 
-「设置 → 界面风格」，四选一：Miuix、Material、Life Design（Beta）、COUI（Beta）。点一下立即生效，不需要重启，也不影响深色 / 浅色 / AMOLED 模式。详见[界面风格](../features/ui-styles.md)。
+「设置 → 界面风格」，二选一：**COUI**（默认，基于官方 COUI 的 ColorOS 17 原生风格）或 **Material**。点一下立即生效，不需要重启，也不影响深色 / 浅色 / AMOLED 模式。0.1.1 起 Life Design、旧仿 COUI 与 Miuix 选项已移除，原 Miuix 用户会自动使用 COUI。详见[界面风格](../features/ui-styles.md)。
 
 ## MuSu Next 是否支持我的设备？
 

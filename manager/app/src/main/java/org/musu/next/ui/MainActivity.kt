@@ -72,10 +72,6 @@ import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.ui.component.ScreenSurface
 import org.musu.next.ui.component.bottombar.BottomBar
-import org.musu.next.ui.component.coui.CouiBottomBar
-import org.musu.next.ui.component.coui.CouiSideRail
-import org.musu.next.ui.component.life.LifeBottomBar
-import org.musu.next.ui.component.life.LifeSideRail
 import org.musu.next.ui.component.bottombar.MainPagerState
 import org.musu.next.ui.component.bottombar.NavigationBadgeState
 import org.musu.next.ui.component.bottombar.SideRail
@@ -114,9 +110,6 @@ import org.musu.next.ui.theme.LocalEnableFloatingBottomBar
 import org.musu.next.ui.theme.LocalEnableFloatingBottomBarBlur
 import org.musu.next.ui.theme.LocalEnableNavigationBadge
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
-import org.musu.next.ui.theme.LifeScaffold
-import org.musu.next.ui.theme.CouiScaffold
-import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.util.getSuperuserCount
 import org.musu.next.ui.util.install
 import org.musu.next.ui.util.queryRootAvailable
@@ -126,18 +119,18 @@ import org.musu.next.ui.viewmodel.MainActivityViewModel
 import org.musu.next.ui.viewmodel.MainPagerConfig
 import org.musu.next.ui.viewmodel.ModuleViewModel
 import org.musu.next.ui.viewmodel.SuperUserViewModel
-import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.nav.core.NavDisplay
-import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
-import top.yukonga.miuix.kmp.nav.core.rememberNavSystemCornerRadius
-import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
-import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
-import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
-import top.yukonga.miuix.kmp.utils.pagerGestureOverride
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
+import io.github.suqi8.coui.kmp.nav.core.NavDisplay
+import io.github.suqi8.coui.kmp.nav.core.NavDisplayEffects
+import io.github.suqi8.coui.kmp.nav.core.rememberNavSystemCornerRadius
+import io.github.suqi8.coui.kmp.nav.transition.NavSwipeDirection
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import org.musu.next.ui.util.PagerGestureNestedScrollConnection
+import org.musu.next.ui.util.PagerInterceptionMode
+import org.musu.next.ui.util.PagerNavigationSpringSpec
+import org.musu.next.ui.util.pagerGestureOverride
 
 private const val TAG = "MainActivity"
 
@@ -325,10 +318,8 @@ class MainActivity : ComponentActivity() {
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ) { navDisplay() }
 
-                        UiMode.Miuix -> Scaffold { navDisplay() }
+                        UiMode.Coui -> Scaffold { navDisplay() }
 
-                        UiMode.Life -> LifeScaffold { navDisplay() }
-                        UiMode.Coui -> CouiScaffold { navDisplay() }
                     }
                     SideEffect { contentReady = true }
                 }
@@ -436,16 +427,11 @@ fun MainScreen(
     val uiMode = LocalUiMode.current
     val surfaceColor = when (uiMode) {
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
-        UiMode.Miuix -> MiuixTheme.colorScheme.surface
-        UiMode.Life -> LocalLifePalette.current.surface
-        UiMode.Coui -> org.musu.next.ui.theme.LocalCouiPalette.current.surface
+        UiMode.Coui -> COUITheme.colorScheme.backgroundWithCard
     }
     val blurBackdrop = rememberBlurBackdrop(enableBlur)
 
-    val backdrop = rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
-    }
+    val backdrop = rememberLayerBackdrop(backgroundColor = surfaceColor)
 
     val settledPage = mainPagerState.pagerState.settledPage
     LaunchedEffect(settledPage) {
@@ -523,7 +509,7 @@ fun MainScreen(
                     }
                 }
 
-                UiMode.Miuix -> Scaffold { _ ->
+                UiMode.Coui -> Scaffold { _ ->
                     Row {
                         SideRail(navigationBadge)
                         Box(
@@ -536,31 +522,7 @@ fun MainScreen(
                     }
                 }
 
-                UiMode.Life -> LifeScaffold {
-                    Row {
-                        LifeSideRail(navigationBadge)
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .consumeWindowInsets(startInsets)
-                        ) {
-                            pagerContent(navBarBottomPadding)
-                        }
-                    }
-                }
 
-                UiMode.Coui -> CouiScaffold {
-                    Row {
-                        CouiSideRail(navigationBadge)
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .consumeWindowInsets(startInsets)
-                        ) {
-                            pagerContent(navBarBottomPadding)
-                        }
-                    }
-                }
             }
         } else {
             val bottomBar = @Composable {
@@ -575,31 +537,6 @@ fun MainScreen(
                     )
                 }
             }
-            val lifeBottomBar = @Composable {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                ) {
-                    LifeBottomBar(
-                        navigationBadge = navigationBadge,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
-                }
-            }
-            val couiBottomBar = @Composable {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                ) {
-                    CouiBottomBar(
-                        navigationBadge = navigationBadge,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
-                }
-            }
-
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
@@ -608,17 +545,11 @@ fun MainScreen(
                     pagerContent(innerPadding.calculateBottomPadding())
                 }
 
-                UiMode.Miuix -> Scaffold(bottomBar = bottomBar) { innerPadding ->
+                UiMode.Coui -> Scaffold(bottomBar = bottomBar) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
                 }
 
-                UiMode.Life -> LifeScaffold(bottomBar = lifeBottomBar) {
-                    pagerContent(0.dp)
-                }
 
-                UiMode.Coui -> CouiScaffold(bottomBar = couiBottomBar) {
-                    pagerContent(0.dp)
-                }
             }
         }
     }

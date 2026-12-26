@@ -1,273 +1,171 @@
 package org.musu.next.ui.screen.appprofile
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.ui.component.AppIconImage
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiListItem
-import org.musu.next.ui.component.coui.CouiMenuPopup
-import org.musu.next.ui.component.coui.CouiMenuItem
-import org.musu.next.ui.component.coui.CouiSwitch
-import org.musu.next.ui.component.coui.CouiTag
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.component.profile.AppProfileConfigCoui
-import org.musu.next.ui.component.profile.RootProfileConfigCoui
-import org.musu.next.ui.component.profile.TemplateConfigCoui
-import org.musu.next.ui.screen.superuser.GroupedApps
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.ListPopupDefaults
+import org.musu.next.ui.component.coui.DropdownItem
+import org.musu.next.ui.component.profile.AppProfileConfig
+import org.musu.next.ui.component.profile.RootProfileConfig
+import org.musu.next.ui.component.profile.TemplateConfig
+import org.musu.next.ui.component.statustag.StatusTag
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.listAppProfileTemplates
 import org.musu.next.ui.util.ownerNameForUid
+import org.musu.next.ui.util.rememberBlurBackdrop
+import org.musu.next.ui.util.setSepolicy
+import org.musu.next.ui.viewmodel.SuperUserViewModel
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.ListPopupColumn
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.PopupPositionProvider
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.MoreCircle
+import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
-/** COUI variant of [AppProfileScreenMaterial]. Mode box and menus mirror the Life variant. */
+/**
+ * @author weishu
+ * @date 2023/5/16.
+ */
 @Composable
 fun AppProfileScreenCoui(
     state: AppProfileUiState,
     actions: AppProfileActions,
-    snackBarHost: SnackbarHostState,
 ) {
-    Column(modifier = Modifier.fillMaxSize().background(LocalCouiPalette.current.background)) {
-        CouiTopBar(
-            title = stringResource(R.string.profile),
-            navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-            navigationIconContentDescription = null,
-            onNavigationClick = actions.onBack,
-            actions = {
-                if (!state.isUidGroup) {
-                    AppActionsMenuCoui(
-                        packageName = state.packageName,
-                        userId = state.uid / 100000,
-                        onLaunch = actions.onLaunchApp,
-                        onForceStop = actions.onForceStopApp,
-                        onRestart = actions.onRestartApp,
-                    )
-                }
-            },
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = CouiSpace.xl),
-            verticalArrangement = Arrangement.spacedBy(CouiSpace.itemGap),
-        ) {
-            ProfileHeaderCoui(state)
-            ProfileModeSectionCoui(state = state, actions = actions)
-            if (state.isUidGroup) {
-                AffectedAppsSectionCoui(state.appGroup)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileHeaderCoui(state: AppProfileUiState) {
-    val palette = LocalCouiPalette.current
-    val primary = state.appGroup.primary
-    val appLabel = if (state.isUidGroup) ownerNameForUid(primary.uid) else primary.label
-    val appUid = state.uid
-    val appId = appUid % 100000
-    val userId = appUid / 100000
-    val subtitle = when {
-        primary.special -> state.packageName
-        !state.isUidGroup -> {
-            val pi = primary.packageInfo
-            val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                pi.longVersionCode
-            } else {
-                @Suppress("DEPRECATION") pi.versionCode.toLong()
-            }
-            "${pi.versionName ?: ""} ($code) · ${state.packageName}"
-        }
-
-        state.sharedUserId.isNotEmpty() -> state.sharedUserId
-        else -> ""
-    }
-    CouiCard(
-        modifier = Modifier
-            .padding(horizontal = CouiSpace.pageGutter)
-            .padding(top = CouiSpace.sm),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIconImage(
-                packageInfo = primary.packageInfo,
-                label = primary.label,
-                modifier = Modifier.size(CouiSpace.touchTarget),
+    val enableBlur = LocalEnableBlur.current
+    val scrollBehavior = COUIScrollBehavior()
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    Scaffold(
+        topBar = {
+            TopBar(
+                onBack = actions.onBack,
+                showActions = !state.isUidGroup && !state.appGroup.primary.isWebViewZygote,
+                packageName = state.packageName,
+                userId = state.uid / 100000,
+                onLaunchApp = actions.onLaunchApp,
+                onForceStopApp = actions.onForceStopApp,
+                onRestartApp = actions.onRestartApp,
+                scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
+                barColor = barColor,
             )
-            Spacer(Modifier.size(CouiSpace.md))
-            Column(modifier = Modifier.weight(1f)) {
-                CouiText(
-                    text = appLabel,
-                    color = palette.textOnSurface,
-                    fontSize = CouiType.title,
-                    fontWeight = CouiType.medium,
-                    lineHeight = CouiType.titleLineHeight,
-                    maxLines = 1,
-                )
-                if (subtitle.isNotEmpty()) {
-                    Spacer(Modifier.height(CouiSpace.xs))
-                    CouiText(
-                        text = subtitle,
-                        color = palette.textMutedOnSurface,
-                        fontSize = CouiType.caption,
-                        lineHeight = CouiType.captionLineHeight,
-                        maxLines = 2,
-                    )
-                }
-            }
-            Column {
-                if (userId != 0) {
-                    CouiTag(text = "USER $userId")
-                    Spacer(Modifier.height(CouiSpace.xs))
-                    CouiTag(text = "UID $appId")
-                } else {
-                    CouiTag(text = "UID $appUid")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileModeSectionCoui(
-    state: AppProfileUiState,
-    actions: AppProfileActions,
-) {
-    val primary = state.appGroup.primary
-    val profile = state.profile
-    val isRootGranted = !primary.special && profile.allowSu
-
-    CouiCard(modifier = Modifier.padding(horizontal = CouiSpace.pageGutter)) {
-        if (!primary.special) {
-            CouiListItem(
-                title = stringResource(R.string.superuser),
-                icon = Icons.Filled.Security,
-                showChevron = false,
-                trailing = {
-                    CouiSwitch(
-                        checked = isRootGranted,
-                        onCheckedChange = { actions.onProfileChange(profile.copy(allowSu = it)) },
-                    )
-                },
-                showDivider = true,
-            )
-        }
-        CouiListItem(
-            title = stringResource(R.string.profile),
-            icon = Icons.Filled.AccountCircle,
-            showChevron = false,
-            showDivider = false,
-        )
-    }
-    ProfileConfigBodyCoui(state = state, actions = actions, isRootGranted = isRootGranted)
-}
-
-@Composable
-private fun ProfileConfigBodyCoui(
-    state: AppProfileUiState,
-    actions: AppProfileActions,
-    isRootGranted: Boolean,
-) {
-    val profile = state.profile
-    val initialRootMode = if (profile.rootUseDefault) {
-        Mode.Default
-    } else if (profile.rootTemplate != null) {
-        Mode.Template
-    } else {
-        Mode.Custom
-    }
-    var rootMode by rememberSaveable(profile) { mutableStateOf(initialRootMode) }
-    val nonRootMode = if (profile.nonRootUseDefault) Mode.Default else Mode.Custom
-    val mode = if (isRootGranted) rootMode else nonRootMode
-
-    CouiProfileBox(
-        mode = mode,
-        hasTemplate = true,
-        onModeChange = { selected ->
-            if (selected == Mode.Default || selected == Mode.Custom) {
-                actions.onProfileChange(
-                    profile.copy(rootUseDefault = selected == Mode.Default, rootTemplate = null)
-                )
-            }
-            rootMode = selected
         },
-    )
-    Crossfade(targetState = isRootGranted, label = "couiProfileConfig") { current ->
-        Column(modifier = Modifier.padding(bottom = CouiSpace.lg)) {
-            if (current) {
-                AnimatedVisibility(
-                    visible = mode == Mode.Template,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    TemplateConfigCoui(
-                        profile = profile,
+        popupHost = { },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(top = 16.dp)
+                    .scrollEndHaptic()
+                    .overScrollVertical()
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = innerPadding,
+                overscrollEffect = null
+            ) {
+                item {
+                    AppProfileInner(
+                        packageName = if (state.isUidGroup) {
+                            ""
+                        } else {
+                            state.appGroup.primary.displayIdentifier
+                        },
+                        appLabel = if (state.isUidGroup) ownerNameForUid(state.appGroup.primary.uid) else state.appGroup.primary.label,
+                        appIcon = {
+                            AppIconImage(
+                                packageInfo = state.appGroup.primary.packageInfo,
+                                label = state.appGroup.primary.label,
+                                modifier = Modifier.size(64.dp)
+                            )
+                        },
+                        appUid = state.uid,
+                        sharedUserId = if (state.isUidGroup) state.sharedUserId else "",
+                        appVersionName = if (state.isUidGroup) "" else (state.appGroup.primary.packageInfo.versionName ?: ""),
+                        appVersionCode = if (state.isUidGroup) 0L else {
+                    val pi = state.appGroup.primary.packageInfo
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) pi.longVersionCode
+                    else @Suppress("DEPRECATION") pi.versionCode.toLong()
+                },
+                        profile = state.profile,
+                        isUidGroup = state.isUidGroup,
+                        isSpecialApp = state.appGroup.primary.special,
+                        affectedApps = state.appGroup.apps,
                         onViewTemplate = actions.onViewTemplate,
                         onManageTemplate = actions.onManageTemplate,
                         onProfileChange = actions.onProfileChange,
                     )
-                }
-                AnimatedVisibility(
-                    visible = mode == Mode.Custom,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    RootProfileConfigCoui(
-                        enabled = mode == Mode.Custom,
-                        profile = profile,
-                        onProfileChange = actions.onProfileChange,
-                    )
-                }
-            } else {
-                AnimatedVisibility(
-                    visible = true,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    AppProfileConfigCoui(
-                        fixedName = true,
-                        profile = profile,
-                        enabled = mode == Mode.Custom,
-                        onProfileChange = actions.onProfileChange,
+                    Spacer(
+                        Modifier.height(
+                            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                                    WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
+                        )
                     )
                 }
             }
@@ -276,122 +174,451 @@ private fun ProfileConfigBodyCoui(
 }
 
 @Composable
-private fun CouiProfileBox(
+private fun AppProfileInner(
+    modifier: Modifier = Modifier,
+    packageName: String,
+    appLabel: String,
+    appIcon: @Composable (() -> Unit),
+    appUid: Int,
+    sharedUserId: String = "",
+    appVersionName: String,
+    appVersionCode: Long,
+    profile: Natives.Profile,
+    isUidGroup: Boolean = false,
+    isSpecialApp: Boolean = false,
+    affectedApps: List<SuperUserViewModel.AppInfo> = emptyList(),
+    onViewTemplate: (id: String) -> Unit = {},
+    onManageTemplate: () -> Unit = {},
+    onProfileChange: (Natives.Profile) -> Unit,
+) {
+    val isRootGranted = !isSpecialApp && profile.allowSu
+    val userId = appUid / 100000
+    val appId = appUid % 100000
+    val templates = remember { listAppProfileTemplates() }
+
+    Column(
+        modifier = modifier
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 12.dp),
+            insideMargin = PaddingValues(start = 12.dp, end = 16.dp, top = 10.dp, bottom = 10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                appIcon()
+                Column(
+                    modifier = Modifier
+                        .padding(start = 12.dp, end = 8.dp)
+                        .weight(1f),
+                ) {
+                    Text(
+                        text = appLabel,
+                        color = colorScheme.labelPrimary,
+                        fontWeight = FontWeight(550),
+                        modifier = Modifier
+                            .basicMarquee(),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    if (isSpecialApp) {
+                        Text(
+                            text = packageName,
+                            fontSize = 12.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.basicMarquee(),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    } else if (!isUidGroup) {
+                        Text(
+                            text = "$appVersionName ($appVersionCode)",
+                            fontSize = 12.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .basicMarquee(),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Text(
+                            text = packageName,
+                            fontSize = 12.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .basicMarquee(),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    } else {
+                        if (sharedUserId.isNotEmpty()) {
+                            Text(
+                                text = sharedUserId,
+                                fontSize = 12.sp,
+                                color = colorScheme.labelSecondaryVariant,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier
+                                    .basicMarquee(),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.group_contains_apps, affectedApps.size),
+                            fontSize = 12.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .basicMarquee(),
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier,
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (userId != 0) {
+                        StatusTag(
+                            label = "USER $userId",
+                            backgroundColor = colorScheme.primary.copy(alpha = 0.8f),
+                            contentColor = colorScheme.onPrimary
+                        )
+                        StatusTag(
+                            label = "UID $appId",
+                            backgroundColor = colorScheme.primary.copy(alpha = 0.8f),
+                            contentColor = colorScheme.onPrimary
+                        )
+                    } else {
+                        StatusTag(
+                            label = "UID $appUid",
+                            backgroundColor = colorScheme.primary.copy(alpha = 0.8f),
+                            contentColor = colorScheme.onPrimary
+                        )
+                    }
+                }
+            }
+        }
+
+        if (!isSpecialApp) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 12.dp),
+            ) {
+                SwitchPreference(
+                    startAction = {
+                        Icon(
+                            imageVector = Icons.Rounded.Security,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 6.dp),
+                            tint = colorScheme.labelPrimary
+                        )
+                    },
+                    title = stringResource(id = R.string.superuser),
+                    checked = isRootGranted,
+                    onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
+                )
+            }
+        }
+
+        val initialRootMode = if (profile.rootUseDefault) {
+            Mode.Default
+        } else if (profile.rootTemplate != null) {
+            Mode.Template
+        } else {
+            Mode.Custom
+        }
+        var rootMode by rememberSaveable {
+            mutableStateOf(initialRootMode)
+        }
+        val nonRootMode = if (profile.nonRootUseDefault) Mode.Default else Mode.Custom
+        val dropdownMode = if (isRootGranted) rootMode else nonRootMode
+        ProfileBox(dropdownMode, isRootGranted) { mode ->
+            if (isRootGranted) {
+                when (mode) {
+                    Mode.Default, Mode.Custom -> {
+                        onProfileChange(
+                            profile.copy(
+                                rootUseDefault = mode == Mode.Default,
+                                rootTemplate = null
+                            )
+                        )
+                        rootMode = mode
+                    }
+
+                    Mode.Template -> {
+                        if (templates.isNotEmpty()) {
+                            val selected = profile.rootTemplate ?: templates[0]
+                            val info = org.musu.next.ui.viewmodel.getTemplateInfoById(selected)
+                            if (info != null && setSepolicy(selected, info.rules.joinToString("\n"))) {
+                                onProfileChange(
+                                    profile.copy(
+                                        rootUseDefault = false,
+                                        rootTemplate = selected,
+                                        uid = info.uid,
+                                        gid = info.gid,
+                                        groups = info.groups,
+                                        capabilities = info.capabilities,
+                                        context = info.context,
+                                        namespace = info.namespace,
+                                    )
+                                )
+                            } else if (profile.rootTemplate != selected || profile.rootUseDefault) {
+                                onProfileChange(
+                                    profile.copy(
+                                        rootUseDefault = false,
+                                        rootTemplate = selected
+                                    )
+                                )
+                            }
+                            rootMode = Mode.Template
+                        }
+                    }
+                }
+            } else {
+                onProfileChange(profile.copy(nonRootUseDefault = (mode == Mode.Default)))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        AnimatedVisibility(
+            visible = isRootGranted,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = if (rootMode != Mode.Default) 12.dp else 0.dp),
+            ) {
+                AnimatedVisibility(
+                    visible = rootMode == Mode.Template,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    TemplateConfig(
+                        profile = profile,
+                        onViewTemplate = onViewTemplate,
+                        onManageTemplate = onManageTemplate,
+                        onProfileChange = onProfileChange
+                    )
+                }
+                AnimatedVisibility(
+                    visible = rootMode == Mode.Custom,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    RootProfileConfig(
+                        fixedName = true,
+                        enabled = rootMode == Mode.Custom,
+                        profile = profile,
+                        onProfileChange = onProfileChange
+                    )
+                }
+            }
+        }
+        AnimatedVisibility(
+            visible = !isRootGranted,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = if (nonRootMode != Mode.Default) 12.dp else 0.dp),
+            ) {
+                AnimatedVisibility(
+                    visible = nonRootMode == Mode.Custom,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    AppProfileConfig(
+                        fixedName = true,
+                        profile = profile,
+                        enabled = true,
+                        onProfileChange = onProfileChange
+                    )
+                }
+            }
+        }
+
+        if (isUidGroup) {
+            SmallTitle(
+                text = stringResource(R.string.app_profile_affects_following_apps),
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 12.dp),
+            ) {
+                Spacer(Modifier.height(3.dp))
+                affectedApps.forEach { app ->
+                    BasicComponent(
+                        startAction = {
+                            AppIconImage(
+                                packageInfo = app.packageInfo,
+                                label = app.label,
+                                modifier = Modifier
+                                    .padding(end = 1.dp)
+                                    .size(48.dp)
+                            )
+                        },
+                        title = app.label,
+                        summary = app.displayIdentifier,
+                        insideMargin = PaddingValues(start = 11.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                    )
+                }
+                Spacer(Modifier.height(3.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopBar(
+    onBack: () -> Unit,
+    showActions: Boolean = true,
+    packageName: String,
+    userId: Int,
+    onLaunchApp: (String, Int) -> Unit = { _, _ -> },
+    onForceStopApp: (String, Int) -> Unit = { _, _ -> },
+    onRestartApp: (String, Int) -> Unit = { _, _ -> },
+    scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
+    barColor: Color,
+) {
+    BlurredBar(backdrop) {
+        TopAppBar(
+            color = barColor,
+            title = stringResource(R.string.profile),
+            navigationIcon = {
+                IconButton(
+                    onClick = onBack
+                ) {
+                    val layoutDirection = LocalLayoutDirection.current
+                    Icon(
+                        modifier = Modifier.graphicsLayer {
+                            if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                        },
+                        imageVector = COUIIcons.Back,
+                        contentDescription = null,
+                        tint = colorScheme.labelPrimary
+                    )
+                }
+            },
+            actions = {
+                if (showActions) {
+                    val showTopPopup = remember { mutableStateOf(false) }
+                    IconButton(
+                        onClick = { showTopPopup.value = true },
+                        holdDownState = showTopPopup.value
+                    ) {
+                        Icon(
+                            imageVector = COUIIcons.MoreCircle,
+                            tint = colorScheme.labelPrimary,
+                            contentDescription = stringResource(id = R.string.settings)
+                        )
+                    }
+                    OverlayListPopup(
+                        show = showTopPopup.value,
+                        popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                        alignment = PopupPositionProvider.Align.TopEnd,
+                        onDismissRequest = { showTopPopup.value = false },
+                        content = {
+                            ListPopupColumn {
+                                val items = listOf(
+                                    stringResource(id = R.string.launch_app),
+                                    stringResource(id = R.string.force_stop_app),
+                                    stringResource(id = R.string.restart_app)
+                                )
+
+                                items.forEachIndexed { index, text ->
+                                    DropdownItem(
+                                        text = text,
+                                        optionSize = items.size,
+                                        index = index,
+                                        onSelectedIndexChange = { selectedIndex ->
+                                            when (selectedIndex) {
+                                                0 -> onLaunchApp(packageName, userId)
+                                                1 -> onForceStopApp(packageName, userId)
+                                                2 -> onRestartApp(packageName, userId)
+                                            }
+                                            showTopPopup.value = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    )
+                }
+            },
+            scrollBehavior = scrollBehavior
+        )
+    }
+}
+
+@Composable
+private fun ProfileBox(
     mode: Mode,
     hasTemplate: Boolean,
     onModeChange: (Mode) -> Unit,
 ) {
-    val palette = LocalCouiPalette.current
-    val options = listOf(Mode.Default, Mode.Template, Mode.Custom)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.sm),
-        horizontalArrangement = Arrangement.spacedBy(CouiSpace.xs),
-    ) {
-        options.forEach { option ->
-            val selected = mode == option
-            val enabled = option != Mode.Template || hasTemplate
-            val shape = RoundedCornerShape(CouiRadius.r8)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .background(if (selected) palette.primary else palette.surface, shape)
-                    .couiPressable(
-                        enabled = enabled,
-                        onClick = { if (enabled) onModeChange(option) },
-                        pressedColor = palette.cardPressed,
-                        focusColor = palette.focus,
-                        hoverColor = palette.hoverOverlay(),
-                        shapeRadius = CouiRadius.r8,
-                    )
-                    .padding(CouiSpace.xs),
-                contentAlignment = Alignment.Center,
-            ) {
-                CouiText(
-                    text = option.text,
-                    color = if (selected) palette.onPrimary else if (enabled) palette.text else palette.textTertiary,
-                    fontSize = CouiType.body,
-                    fontWeight = if (selected) CouiType.medium else CouiType.regular,
-                    maxLines = 1,
-                )
+    val defaultText = stringResource(R.string.profile_default)
+    val templateText = stringResource(R.string.profile_template)
+    val customText = stringResource(R.string.profile_custom)
+    val list =
+        remember(hasTemplate, defaultText, templateText, customText) {
+            buildList {
+                add(defaultText)
+                if (hasTemplate) {
+                    add(templateText)
+                }
+                add(customText)
             }
         }
-    }
-}
 
-@Composable
-private fun AppActionsMenuCoui(
-    packageName: String,
-    userId: Int,
-    onLaunch: (String, Int) -> Unit,
-    onForceStop: (String, Int) -> Unit,
-    onRestart: (String, Int) -> Unit,
-) {
-    var showMenu by rememberSaveable { mutableStateOf(false) }
-    val palette = LocalCouiPalette.current
-    Box {
-        Box(
-            modifier = Modifier
-                .size(CouiSpace.touchTarget)
-                .couiPressable(
-                    enabled = true,
-                    onClick = { showMenu = !showMenu },
-                    pressedColor = palette.cardPressed,
-                    focusColor = palette.focus,
-                    hoverColor = palette.hoverOverlay(),
-                    shapeRadius = CouiRadius.r8,
-                ),
-            contentAlignment = Alignment.Center,
+    val modesAndTitles = remember(hasTemplate, defaultText, templateText, customText) {
+        buildList {
+            add(Mode.Default to defaultText)
+            if (hasTemplate) {
+                add(Mode.Template to templateText)
+            }
+            add(Mode.Custom to customText)
+        }
+    }
+    val selectedIndex = modesAndTitles.indexOfFirst { it.first == mode }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp),
+    ) {
+        OverlayDropdownPreference(
+            title = stringResource(R.string.profile),
+            items = list,
+            startAction = {
+                Icon(
+                    Icons.Rounded.AccountCircle,
+                    modifier = Modifier.padding(end = 6.dp),
+                    contentDescription = null,
+                    tint = colorScheme.labelPrimary
+                )
+            },
+            selectedIndex = if (selectedIndex == -1) 0 else selectedIndex,
         ) {
-            CouiIcon(
-                imageVector = Icons.Filled.MoreVert,
-                contentDescription = stringResource(R.string.settings),
-                tint = palette.text,
-                modifier = Modifier.size(CouiSpace.xl),
-            )
-        }
-        CouiMenuPopup(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-            CouiMenuItem(
-                text = stringResource(R.string.launch_app),
-                onClick = { onLaunch(packageName, userId); showMenu = false },
-            )
-            CouiMenuItem(
-                text = stringResource(R.string.force_stop_app),
-                onClick = { onForceStop(packageName, userId); showMenu = false },
-            )
-            CouiMenuItem(
-                text = stringResource(R.string.restart_app),
-                onClick = { onRestart(packageName, userId); showMenu = false },
-            )
-        }
-    }
-}
-
-@Composable
-private fun AffectedAppsSectionCoui(group: GroupedApps) {
-    CouiCard(modifier = Modifier.padding(horizontal = CouiSpace.pageGutter)) {
-        CouiText(
-            text = stringResource(R.string.app_profile_affects_following_apps),
-            color = LocalCouiPalette.current.textMutedOnSurface,
-            fontSize = CouiType.body,
-            fontWeight = CouiType.medium,
-            maxLines = 1,
-        )
-        group.apps.forEach { app ->
-            CouiListItem(
-                title = app.label,
-                subtitle = app.displayIdentifier,
-                showChevron = false,
-                trailing = {
-                    AppIconImage(
-                        packageInfo = app.packageInfo,
-                        label = app.label,
-                        modifier = Modifier.size(CouiSpace.xl),
-                    )
-                },
-                showDivider = true,
-            )
+            onModeChange(modesAndTitles[it].first)
         }
     }
 }

@@ -43,13 +43,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.musu.next.BuildConfig
 import org.musu.next.R
-import org.musu.next.ui.component.coui.CouiSendLogSheet
 import org.musu.next.ui.component.dialog.rememberLoadingDialog
 import org.musu.next.ui.util.getBugreportFile
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
-
 private tailrec fun Context.findComponentActivity(): ComponentActivity? {
     return when (this) {
         is ComponentActivity -> this
@@ -63,19 +60,7 @@ fun SendLogBottomSheet(
     onDismiss: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
-    when (org.musu.next.ui.LocalUiMode.current) {
-        org.musu.next.ui.UiMode.Life -> org.musu.next.ui.component.life.LifeSendLogSheet(
-            onDismiss = onDismiss,
-            snackbarHostState = snackbarHostState,
-        )
-
-        org.musu.next.ui.UiMode.Coui -> CouiSendLogSheet(
-            onDismiss = onDismiss,
-            snackbarHostState = snackbarHostState,
-        )
-
-        org.musu.next.ui.UiMode.Miuix, org.musu.next.ui.UiMode.Material -> SendLogBottomSheetImpl(onDismiss, snackbarHostState)
-    }
+    SendLogBottomSheetImpl(onDismiss, snackbarHostState)
 }
 
 @Composable
@@ -126,7 +111,6 @@ private fun SendLogBottomSheetImpl(
         onDismissRequest = { dismiss() },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         content = {
-            WindowNavigationEventBridge()
             Row(
                 modifier = Modifier
                     .padding(top = 16.dp, bottom = 32.dp)

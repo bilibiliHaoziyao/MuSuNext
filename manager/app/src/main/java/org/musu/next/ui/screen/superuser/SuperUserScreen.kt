@@ -100,17 +100,6 @@ fun SuperUserPager(
             actions = actions,
             bottomInnerPadding = bottomInnerPadding,
         )
-        UiMode.Life -> SuperUserPagerLife(
-            uiState = uiState,
-            actions = actions,
-            bottomInnerPadding = bottomInnerPadding,
-        )
-
-        UiMode.Miuix -> SuperUserPagerMiuix(
-            uiState = uiState,
-            actions = actions,
-            bottomInnerPadding = bottomInnerPadding,
-        )
 
         UiMode.Material -> SuperUserPagerMaterial(
             uiState = uiState,

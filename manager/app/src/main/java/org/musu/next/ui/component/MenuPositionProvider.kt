@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.basic.PopupPositionProvider
+import io.github.suqi8.coui.kmp.basic.PopupPositionProvider
 
 object ListPopupDefaults {
     val MenuPositionProvider = object : PopupPositionProvider {

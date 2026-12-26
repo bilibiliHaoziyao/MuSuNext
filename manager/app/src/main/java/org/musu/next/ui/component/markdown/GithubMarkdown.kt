@@ -32,8 +32,6 @@ import org.musu.next.data.registry.RegistryUrls
 import org.musu.next.ksuApp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
-import org.musu.next.ui.theme.LocalCouiPalette
-import org.musu.next.ui.theme.LocalLifePalette
 import org.musu.next.ui.theme.isInDarkTheme
 import org.musu.next.ui.util.adjustLightnessArgb
 import org.musu.next.ui.util.cssColorFromArgb
@@ -49,7 +47,7 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.ext.task.list.items.TaskListItemsExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.theme.COUITheme
 import java.io.ByteArrayInputStream
 import java.nio.charset.StandardCharsets
 import kotlin.math.abs
@@ -520,29 +518,8 @@ private fun getMarkdownColors(containerColor: androidx.compose.ui.graphics.Color
             )
         }
 
-        UiMode.Life -> {
-            val palette = LocalLifePalette.current
-            MarkdownColors(
-                bgCode = cssColorFromArgb(palette.surfaceAlt.toArgb()),
-                bgRowAlt = cssColorFromArgb(palette.surface.toArgb()),
-                fgDefault = cssColorFromArgb(palette.text.toArgb()),
-                fgLink = cssColorFromArgb(palette.accent.toArgb())
-            )
-        }
-
         UiMode.Coui -> {
-            // COUI：码块用 bar 底成组、正文 90% 灰阶、链接用派生动作蓝（小字 5:1+）。
-            val palette = LocalCouiPalette.current
-            MarkdownColors(
-                bgCode = cssColorFromArgb(palette.bar.toArgb()),
-                bgRowAlt = cssColorFromArgb(palette.surface.toArgb()),
-                fgDefault = cssColorFromArgb(palette.text.toArgb()),
-                fgLink = cssColorFromArgb(palette.accent.toArgb())
-            )
-        }
-
-        UiMode.Miuix -> {
-            val bgArgb = containerColor?.toArgb() ?: MiuixTheme.colorScheme.surfaceContainer.toArgb()
+            val bgArgb = containerColor?.toArgb() ?: COUITheme.colorScheme.cardBackground.toArgb()
             val bgLuminance = relativeLuminance(bgArgb)
 
             fun makeVariant(delta: Float, ratio: Double): Int {
@@ -557,8 +534,8 @@ private fun getMarkdownColors(containerColor: androidx.compose.ui.graphics.Color
             MarkdownColors(
                 bgCode = cssColorFromArgb(makeVariant(codeDelta, 1.1)),
                 bgRowAlt = cssColorFromArgb(makeVariant(rowAltDelta, 1.05)),
-                fgDefault = cssColorFromArgb(MiuixTheme.colorScheme.onSurface.toArgb()),
-                fgLink = cssColorFromArgb(MiuixTheme.colorScheme.primary.toArgb())
+                fgDefault = cssColorFromArgb(COUITheme.colorScheme.labelPrimary.toArgb()),
+                fgLink = cssColorFromArgb(COUITheme.colorScheme.primary.toArgb())
             )
         }
     }

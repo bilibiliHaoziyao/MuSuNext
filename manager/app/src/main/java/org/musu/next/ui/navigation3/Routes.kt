@@ -11,7 +11,7 @@ import org.musu.next.ui.util.RepoModuleArgSerializer
 import org.musu.next.ui.util.ScriptRunArgSerializer
 import org.musu.next.ui.util.TemplateInfoSerializer
 import org.musu.next.ui.viewmodel.TemplateViewModel
-import top.yukonga.miuix.kmp.nav.core.NavKey
+import io.github.suqi8.coui.kmp.nav.core.NavKey
 
 /**
  * Type-safe navigation keys for miuix-nav.

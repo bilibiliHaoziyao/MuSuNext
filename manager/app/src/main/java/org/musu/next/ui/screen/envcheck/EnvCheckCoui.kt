@@ -5,114 +5,217 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.musu.next.R
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiStatusTag
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.CouiTone
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.statustag.StatusTag
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.rememberBlurBackdrop
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 
-/** COUI variant of [EnvCheckScreenLife]. state / actions 逐字一致。 */
 @Composable
-fun EnvCheckScreenCoui(state: EnvCheckUiState, actions: EnvCheckActions) {
-    val palette = LocalCouiPalette.current
+fun EnvCheckScreenCoui(
+    state: EnvCheckUiState,
+    actions: EnvCheckActions,
+) {
+    val enableBlur = LocalEnableBlur.current
+    val scrollBehavior = COUIScrollBehavior()
+    val dynamicTopPadding by remember {
+        derivedStateOf { 12.dp * (1f - scrollBehavior.state.collapsedFraction) }
+    }
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val layoutDirection = LocalLayoutDirection.current
     val viewLabel = state.result?.takeIf { it.ok }?.let { envCheckViewLabel(it) }
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(
-            title = stringResource(R.string.envcheck_title),
-            navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-            navigationIconContentDescription = null,
-            onNavigationClick = actions.onBack,
-        )
+
+    Scaffold(
+        topBar = {
+            BlurredBar(backdrop) {
+                TopAppBar(
+                    color = barColor,
+                    title = stringResource(R.string.envcheck_title),
+                    navigationIcon = {
+                        IconButton(onClick = actions.onBack) {
+                            val direction = LocalLayoutDirection.current
+                            Icon(
+                                modifier = Modifier.graphicsLayer {
+                                    if (direction == LayoutDirection.Rtl) scaleX = -1f
+                                },
+                                imageVector = COUIIcons.Back,
+                                contentDescription = null,
+                                tint = colorScheme.labelPrimary,
+                            )
+                        }
+                    },
+                    scrollBehavior = scrollBehavior,
+                )
+            }
+        },
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = CouiSpace.pageGutter, end = CouiSpace.pageGutter, top = CouiSpace.md, bottom = CouiSpace.xl),
-            verticalArrangement = Arrangement.spacedBy(CouiSpace.itemGap),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(layoutDirection) + 12.dp,
+                end = padding.calculateEndPadding(layoutDirection) + 12.dp,
+                top = padding.calculateTopPadding() + dynamicTopPadding + 8.dp,
+                bottom = padding.calculateBottomPadding() + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "intro") {
-                CouiCard {
-                    CouiText(stringResource(R.string.envcheck_intro), palette.textMuted, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 12)
-                    Spacer(Modifier.height(CouiSpace.lg))
-                    CouiButton(
-                        text = stringResource(if (state.isChecking) R.string.envcheck_checking else R.string.envcheck_start),
-                        onClick = actions.onCheck,
-                        enabled = !state.isChecking,
-                        icon = Icons.Filled.Refresh,
-                    )
-                }
-            }
-            state.errorMessage?.let { message ->
-                item(key = "shell_error") {
-                    CouiCard {
-                        CouiText(stringResource(R.string.envcheck_error_detail, message), palette.errorText, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 12)
+                Card {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.envcheck_intro),
+                            fontSize = 14.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        TextButton(
+                            text = stringResource(
+                                if (state.isChecking) R.string.envcheck_checking
+                                else R.string.envcheck_start
+                            ),
+                            onClick = actions.onCheck,
+                            enabled = !state.isChecking,
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                        )
                     }
                 }
             }
+
+            state.errorMessage?.let { message ->
+                item(key = "shell_error") {
+                    Card {
+                        Text(
+                            text = stringResource(R.string.envcheck_error_detail, message),
+                            fontSize = 14.sp,
+                            color = colorScheme.error,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
+            }
+
             val result = state.result
             if (result != null && !result.ok) {
                 item(key = "backend_error") {
-                    CouiCard {
-                        CouiText(stringResource(R.string.envcheck_error_title), palette.errorText, CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, maxLines = 2)
-                        Spacer(Modifier.height(CouiSpace.sm))
-                        CouiText(
-                            stringResource(R.string.envcheck_error_detail, result.error ?: stringResource(R.string.envcheck_error_unknown)),
-                            palette.text, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 12,
-                        )
+                    Card {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = stringResource(R.string.envcheck_error_title),
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.error,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.envcheck_error_detail,
+                                    result.error ?: stringResource(R.string.envcheck_error_unknown),
+                                ),
+                                fontSize = 14.sp,
+                                color = colorScheme.labelPrimary,
+                            )
+                        }
                     }
                 }
                 if (result.partialItems.isNotEmpty()) {
                     item(key = "partial_title") {
-                        CouiText(stringResource(R.string.envcheck_partial_title), palette.accent, CouiType.body, fontWeight = CouiType.medium)
+                        SmallTitle(
+                            text = stringResource(R.string.envcheck_partial_title),
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
                     }
-                    items(result.partialItems, key = { "partial_${it.id}" }) { item -> CouiEnvCheckItemCard(item) }
+                    items(result.partialItems, key = { "partial_${it.id}" }) { item ->
+                        EnvCheckItemCardCoui(item)
+                    }
                 }
             } else if (result != null) {
                 if (viewLabel != null) {
                     item(key = "view") {
-                        CouiText(viewLabel, palette.textMuted, CouiType.caption, maxLines = 2)
+                        Text(
+                            text = viewLabel,
+                            fontSize = 13.sp,
+                            color = colorScheme.labelSecondaryVariant,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
                     }
                 }
+
                 if (result.items.isEmpty()) {
                     item(key = "empty_items") {
-                        CouiCard { CouiText(stringResource(R.string.envcheck_empty), palette.textMuted, CouiType.body) }
+                        Card {
+                            Text(
+                                text = stringResource(R.string.envcheck_empty),
+                                fontSize = 14.sp,
+                                color = colorScheme.labelSecondaryVariant,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        }
                     }
                 } else {
-                    items(result.items, key = { it.id }) { item -> CouiEnvCheckItemCard(item) }
+                    items(result.items, key = { it.id }) { item ->
+                        EnvCheckItemCardCoui(item)
+                    }
                 }
+
                 item(key = "summary") {
-                    CouiCard {
-                        CouiText(
-                            stringResource(R.string.envcheck_exposed_count, result.effectiveExposedCount),
-                            if (result.effectiveExposedCount > 0) palette.errorText else palette.accent,
-                            CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, maxLines = 1,
-                        )
-                        result.checkedAt?.let { checkedAt ->
-                            Spacer(Modifier.height(CouiSpace.sm))
-                            CouiText(stringResource(R.string.envcheck_checked_at, checkedAt), palette.textMuted, CouiType.caption, maxLines = 1)
+                    Card {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = stringResource(R.string.envcheck_exposed_count, result.effectiveExposedCount),
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (result.effectiveExposedCount > 0) colorScheme.error else colorScheme.primary,
+                            )
+                            result.checkedAt?.let { checkedAt ->
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = stringResource(R.string.envcheck_checked_at, checkedAt),
+                                    fontSize = 13.sp,
+                                    color = colorScheme.labelSecondaryVariant,
+                                )
+                            }
                         }
                     }
                 }
@@ -122,36 +225,51 @@ fun EnvCheckScreenCoui(state: EnvCheckUiState, actions: EnvCheckActions) {
 }
 
 @Composable
-private fun CouiEnvCheckItemCard(item: EnvCheckItem) {
-    val palette = LocalCouiPalette.current
-    val color = when (item.exposed) {
-        true -> palette.errorText
-        false -> palette.successText
-        null -> palette.textMuted
+private fun EnvCheckItemCardCoui(item: EnvCheckItem) {
+    val (background, foreground) = when (item.exposed) {
+        true -> colorScheme.containerRed to colorScheme.error
+        false -> colorScheme.containerTheme to colorScheme.labelOnColor
+        null -> colorScheme.card to colorScheme.labelSecondaryVariant
     }
-    val tone = when (item.exposed) {
-        true -> CouiTone.Danger
-        false -> CouiTone.Success
-        null -> CouiTone.Neutral
-    }
-    val icon: ImageVector = when (item.exposed) {
+    val icon = when (item.exposed) {
         true -> Icons.Filled.Warning
         false -> Icons.Filled.CheckCircle
         null -> Icons.AutoMirrored.Filled.HelpOutline
     }
-    CouiCard {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            CouiIcon(icon, null, color, Modifier.size(24.dp))
-            Spacer(Modifier.width(CouiSpace.md))
+
+    Card {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = foreground,
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                CouiText(item.label, palette.text, CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, maxLines = 2)
-                if (item.detail != null) {
-                    Spacer(Modifier.height(CouiSpace.xs))
-                    CouiText(item.detail, palette.textMuted, CouiType.caption, lineHeight = CouiType.captionLineHeight, maxLines = 6)
+                Text(
+                    text = item.label,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.labelPrimary,
+                )
+                item.detail?.let { detail ->
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = detail,
+                        fontSize = 13.sp,
+                        color = colorScheme.labelSecondaryVariant,
+                    )
                 }
             }
-            Spacer(Modifier.width(CouiSpace.sm))
-            CouiStatusTag(text = envCheckStatusLabel(item.exposed), tone = tone, icon = icon)
+            StatusTag(
+                label = envCheckStatusLabel(item.exposed),
+                backgroundColor = background,
+                contentColor = foreground,
+            )
         }
     }
 }

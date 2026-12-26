@@ -26,6 +26,6 @@ features:
     details: プラグ可能なモジュールインフラストラクチャにより、systemless方式で/systemを変更可能。metamodule(meta-overlayfsなど)をインストールすることでモジュールのマウント機能を有効化。
   - title: オープンソース
     details: MuSu Next は GPL-3 でライセンスされたオープンソースプロジェクトです。
-  - title: 4 つのインターフェーススタイル
-    details: Miuix、Material、Life Design、COUI の 4 つをネイティブで用意。設定からいつでも切り替えられ、ダークモードには影響しません。
+  - title: 2 つのインターフェーススタイル
+    details: 公式 COUI（ColorOS 17）と Material の 2 つのネイティブスタイルを用意。設定からいつでも切り替えられ、ダークモードには影響しません。
 

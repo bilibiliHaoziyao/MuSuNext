@@ -1,297 +1,317 @@
 package org.musu.next.ui.screen.scriptrun
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.musu.next.R
 import org.musu.next.data.script.PreparedScript
 import org.musu.next.data.script.ScriptParam
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiButtonStyle
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiListItem
-import org.musu.next.ui.component.coui.CouiSingleSelectDialog
-import org.musu.next.ui.component.coui.CouiSwitch
-import org.musu.next.ui.component.coui.CouiTextField
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
-
-/** COUI variant of [ScriptRunScreenLife]. Parameter form / source live here. */
-@Composable
-internal fun ScriptRunScreenCoui(state: ScriptRunUiState, actions: ScriptRunActions) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(
-            title = stringResource(R.string.script_run_title),
-            navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-            navigationIconContentDescription = null,
-            onNavigationClick = actions.onBack,
-        )
-        when {
-            state.phase == ScriptRunPhase.FAILED -> CouiFailedView(state, actions)
-            state.prepared == null -> CouiPreparingView()
-            else -> CouiReadyView(state, state.prepared, actions)
-        }
-    }
-}
+import org.musu.next.ui.component.coui.EditText
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.ShellHighlightColors
+import org.musu.next.ui.util.rememberBlurBackdrop
+import org.musu.next.ui.util.rememberShellHighlight
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.SmallTitle
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.ExpandLess
+import io.github.suqi8.coui.kmp.icon.extended.ExpandMore
+import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
 @Composable
-private fun CouiFailedView(state: ScriptRunUiState, actions: ScriptRunActions) {
-    val palette = LocalCouiPalette.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(CouiSpace.pageGutter),
-    ) {
-        CouiCard {
-            CouiText(
-                text = stringResource(R.string.script_error_title),
-                color = palette.errorText,
-                fontSize = CouiType.title,
-                fontWeight = CouiType.medium,
-                lineHeight = CouiType.titleLineHeight,
-                maxLines = 1,
+internal fun ScriptRunScreenCoui(
+    state: ScriptRunUiState,
+    actions: ScriptRunActions,
+) {
+    val enableBlur = LocalEnableBlur.current
+    val scrollBehavior = COUIScrollBehavior()
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val barColor = if (backdrop != null) Color.Transparent else colorScheme.backgroundWithCard
+
+    Scaffold(
+        topBar = {
+            TopBar(
+                onBack = actions.onBack,
+                scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
+                barColor = barColor,
             )
-            Spacer(Modifier.height(CouiSpace.sm))
-            CouiText(
-                text = state.error.orEmpty(),
-                color = palette.textMuted,
-                fontSize = CouiType.body,
-                lineHeight = CouiType.bodyLineHeight,
-                maxLines = 8,
-            )
-        }
-        if (state.offerInstall) {
-            Spacer(Modifier.height(CouiSpace.itemGap))
-            CouiInstallAnywayCard(actions)
-        }
-    }
-}
-
-@Composable
-private fun CouiPreparingView() {
-    val palette = LocalCouiPalette.current
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CouiText(
-            text = stringResource(R.string.script_preparing),
-            color = palette.textMuted,
-            fontSize = CouiType.body,
-            lineHeight = CouiType.bodyLineHeight,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun CouiReadyView(state: ScriptRunUiState, prepared: PreparedScript, actions: ScriptRunActions) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.md),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(CouiSpace.itemGap),
-    ) {
-        CouiScriptInfo(state, prepared)
-        if (state.offerInstall) CouiInstallAnywayCard(actions)
-        CouiParamsForm(state, prepared, actions)
-        CouiSourceSection(prepared)
-        CouiButton(
-            text = stringResource(R.string.script_run),
-            onClick = actions.onRun,
-            enabled = state.canRun,
-            icon = Icons.Filled.PlayArrow,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun CouiInstallAnywayCard(actions: ScriptRunActions) {
-    val palette = LocalCouiPalette.current
-    CouiCard {
-        CouiText(
-            text = stringResource(R.string.script_local_notice),
-            color = palette.textMuted,
-            fontSize = CouiType.body,
-            lineHeight = CouiType.bodyLineHeight,
-            maxLines = 4,
-        )
-        Spacer(Modifier.height(CouiSpace.sm))
-        CouiButton(
-            text = stringResource(R.string.script_install_anyway),
-            onClick = actions.onInstallAsModule,
-            style = CouiButtonStyle.Secondary,
-        )
-    }
-}
-
-@Composable
-private fun CouiScriptInfo(state: ScriptRunUiState, prepared: PreparedScript) {
-    val context = LocalContext.current
-    val palette = LocalCouiPalette.current
-    val manifest = prepared.manifest
-    CouiCard {
-        CouiText(manifest.name, palette.text, CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, maxLines = 1)
-        Spacer(Modifier.height(CouiSpace.xs))
-        CouiText(scriptSubtitle(manifest.id, manifest.version, manifest.versionCode), palette.textMuted, CouiType.caption, maxLines = 1)
-        if (manifest.author.isNotBlank()) {
-            CouiText("${stringResource(R.string.module_author)}: ${manifest.author}", palette.textMuted, CouiType.caption, maxLines = 1)
-        }
-        if (manifest.description.isNotBlank()) {
-            Spacer(Modifier.height(CouiSpace.xs))
-            CouiText(manifest.description, palette.textMuted, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 3)
-        }
-        Spacer(Modifier.height(CouiSpace.sm))
-        CouiText(stringResource(R.string.script_notice), palette.text, CouiType.body, maxLines = 2)
-        CouiText(lastRunText(context, state.lastRun), palette.textMuted, CouiType.caption, maxLines = 1)
-    }
-}
-
-@Composable
-private fun CouiParamsForm(state: ScriptRunUiState, prepared: PreparedScript, actions: ScriptRunActions) {
-    val params = prepared.params.params
-    if (params.isEmpty()) return
-    CouiCard {
-        params.forEachIndexed { index, param ->
-            val value = state.values[param.key] ?: param.defaultValue
-            val error = state.errors[param.key]
-            val showDivider = index != params.lastIndex
-            when (param) {
-                is ScriptParam.Bool -> CouiListItem(
-                    title = param.label,
-                    subtitle = param.description,
-                    trailing = { CouiSwitch(checked = value == "true", onCheckedChange = { actions.onValueChange(param.key, it.toString()) }) },
-                    showDivider = showDivider,
-                )
-                is ScriptParam.Choice -> {
-                    CouiChoiceParam(
-                        label = param.label,
-                        subtitle = param.description,
-                        options = param.options.map { it.label ?: it.value },
-                        values = param.options.map { it.value },
-                        selectedValue = value,
-                        onSelect = { actions.onValueChange(param.key, it) },
-                        showDivider = showDivider,
+        },
+        popupHost = { },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        val prepared = state.prepared
+        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+            if (prepared == null && state.phase != ScriptRunPhase.FAILED) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        InfiniteProgressIndicator()
+                        Text(
+                            text = stringResource(R.string.script_preparing),
+                            color = colorScheme.labelSecondaryVariant,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
+                return@Box
+            }
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .imePadding()
+                    .scrollEndHaptic()
+                    .overScrollVertical()
+                    .nestedScroll(scrollBehavior.nestedScrollConnection)
+                    .padding(top = 12.dp)
+                    .padding(horizontal = 16.dp),
+                contentPadding = innerPadding,
+                overscrollEffect = null,
+            ) {
+                item {
+                    if (prepared == null) {
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            BasicComponent(
+                                title = stringResource(R.string.script_error_title),
+                                summary = state.error,
+                            )
+                        }
+                        if (state.offerInstall) InstallAnywayCardCoui(actions)
+                    } else {
+                        ScriptInfoCoui(state, prepared, actions)
+                        ParamsFormCoui(state, prepared, actions)
+                        SourceSectionCoui(prepared)
+                        TextButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            text = stringResource(R.string.script_run),
+                            enabled = state.canRun,
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                            onClick = actions.onRun,
+                        )
+                    }
+                    Spacer(
+                        Modifier.height(
+                            12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                                    WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
+                        )
                     )
                 }
-                is ScriptParam.Text, is ScriptParam.Integer -> CouiTextField(
-                    value = value,
-                    onValueChange = { actions.onValueChange(param.key, it) },
-                    label = param.label,
-                    placeholder = param.description,
-                    singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = if (param is ScriptParam.Integer) integerKeyboardType(param) else KeyboardType.Unspecified,
-                    ),
-                )
             }
         }
     }
 }
 
 @Composable
-private fun CouiChoiceParam(
-    label: String,
-    subtitle: String?,
-    options: List<String>,
-    values: List<String>,
-    selectedValue: String,
-    onSelect: (String) -> Unit,
-    showDivider: Boolean,
-) {
-    var showDialog by remember { mutableStateOf(false) }
-    val selectedIndex = values.indexOfFirst { it == selectedValue }.coerceAtLeast(0)
-    if (showDialog) {
-        CouiSingleSelectDialog(
-            visible = true,
-            title = label,
-            items = options.indices.toList(),
-            selectedItem = selectedIndex,
-            itemTitle = { options[it] },
-            onConfirm = { onSelect(values[it]); showDialog = false },
-            onDismiss = { showDialog = false },
+private fun ScriptInfoCoui(state: ScriptRunUiState, prepared: PreparedScript, actions: ScriptRunActions) {
+    val context = LocalContext.current
+    val manifest = prepared.manifest
+    Card(modifier = Modifier.fillMaxWidth()) {
+        BasicComponent(
+            title = manifest.name,
+            summary = buildString {
+                append(scriptSubtitle(manifest.id, manifest.version, manifest.versionCode))
+                if (manifest.author.isNotBlank()) {
+                    append('\n').append(stringResource(R.string.module_author)).append(": ").append(manifest.author)
+                }
+                if (manifest.description.isNotBlank()) append('\n').append(manifest.description)
+            },
+        )
+        BasicComponent(
+            title = stringResource(R.string.script_notice),
+            summary = lastRunText(context, state.lastRun),
         )
     }
-    CouiListItem(
-        title = label,
-        subtitle = subtitle,
-        value = options.getOrNull(selectedIndex),
-        onClick = { showDialog = true },
-        showChevron = true,
-        showDivider = showDivider,
-    )
+    if (state.offerInstall) InstallAnywayCardCoui(actions)
+}
+
+/** A local ZIP can still be installed as a module, also when it cannot be run as a script. */
+@Composable
+private fun InstallAnywayCardCoui(actions: ScriptRunActions) {
+    Card(
+        modifier = Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+    ) {
+        BasicComponent(summary = stringResource(R.string.script_local_notice))
+        TextButton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            text = stringResource(R.string.script_install_anyway),
+            onClick = actions.onInstallAsModule,
+        )
+    }
 }
 
 @Composable
-private fun CouiSourceSection(prepared: PreparedScript) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val palette = LocalCouiPalette.current
-    CouiCard {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .couiPressable(true, { expanded = !expanded }, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r4),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = CouiSpace.listItemHorizontal, vertical = CouiSpace.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CouiText(stringResource(R.string.script_source), palette.text, CouiType.body, modifier = Modifier.weight(1f), maxLines = 1)
-                if (prepared.actionSourceTruncated) {
-                    CouiText(stringResource(R.string.script_source_truncated), palette.textMuted, CouiType.caption, maxLines = 1)
+private fun ParamsFormCoui(state: ScriptRunUiState, prepared: PreparedScript, actions: ScriptRunActions) {
+    val params = prepared.params.params
+    if (params.isEmpty()) return
+    SmallTitle(text = stringResource(R.string.script_params), modifier = Modifier.padding(top = 6.dp))
+    Card(modifier = Modifier.fillMaxWidth()) {
+        params.forEach { param ->
+            val value = state.values[param.key] ?: param.defaultValue
+            val error = state.errors[param.key]
+            when (param) {
+                is ScriptParam.Bool -> SwitchPreference(
+                    title = param.label,
+                    summary = param.description,
+                    checked = value == "true",
+                    onCheckedChange = { actions.onValueChange(param.key, it.toString()) },
+                )
+
+                is ScriptParam.Choice -> OverlayDropdownPreference(
+                    items = param.options.map { it.label ?: it.value },
+                    selectedIndex = param.options.indexOfFirst { it.value == value }.coerceAtLeast(0),
+                    title = param.label,
+                    summary = param.description,
+                    onSelectedIndexChange = { index -> actions.onValueChange(param.key, param.options[index].value) },
+                )
+
+                is ScriptParam.Text, is ScriptParam.Integer -> {
+                    EditText(
+                        title = param.label,
+                        value = value,
+                        onValueChange = { actions.onValueChange(param.key, it) },
+                        summary = error?.let { paramErrorText(param, it) } ?: param.description,
+                        keyboardOptions = if (param is ScriptParam.Integer) {
+                            KeyboardOptions(keyboardType = integerKeyboardType(param))
+                        } else {
+                            KeyboardOptions.Default
+                        },
+                        isError = error != null,
+                    )
                 }
-                CouiIcon(
-                    Icons.Filled.ExpandMore,
-                    stringResource(R.string.expand),
-                    palette.textMuted,
-                    Modifier
-                        .size(24.dp)
-                        .rotate(if (expanded) 180f else 0f),
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceSectionCoui(prepared: PreparedScript) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Card(
+        modifier = Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+    ) {
+        BasicComponent(
+            title = stringResource(R.string.script_source),
+            summary = if (prepared.actionSourceTruncated) stringResource(R.string.script_source_truncated) else null,
+            onClick = { expanded = !expanded },
+            endActions = {
+                Icon(
+                    if (expanded) COUIIcons.ExpandLess else COUIIcons.ExpandMore,
+                    modifier = Modifier.size(16.dp),
+                    tint = colorScheme.labelTertiary,
+                    contentDescription = null,
+                )
+            }
+        )
+        if (expanded) {
+            val source = rememberShellHighlight(
+                prepared.actionSource,
+                ShellHighlightColors.forBackground(colorScheme.cardBackground),
+            )
+            SelectionContainer {
+                Text(
+                    text = source,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    softWrap = false,
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                 )
             }
         }
-        if (expanded) {
-            CouiText(
-                text = prepared.actionSource,
-                color = palette.text,
-                fontSize = CouiType.caption,
-                lineHeight = CouiType.captionLineHeight,
-                maxLines = 20,
-            )
-        }
+    }
+}
+
+@Composable
+private fun TopBar(
+    onBack: () -> Unit,
+    scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
+    barColor: Color,
+) {
+    BlurredBar(backdrop) {
+        TopAppBar(
+            color = barColor,
+            title = stringResource(R.string.script_run_title),
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    val layoutDirection = LocalLayoutDirection.current
+                    Icon(
+                        modifier = Modifier.graphicsLayer {
+                            if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                        },
+                        imageVector = COUIIcons.Back,
+                        tint = colorScheme.labelPrimary,
+                        contentDescription = null,
+                    )
+                }
+            },
+            scrollBehavior = scrollBehavior
+        )
     }
 }

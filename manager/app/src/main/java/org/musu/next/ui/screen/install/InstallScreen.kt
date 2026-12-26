@@ -48,7 +48,7 @@ import org.musu.next.ui.util.getSlotSuffix
 import org.musu.next.ui.util.isAbDevice
 import org.musu.next.ui.util.probeRemoteBootPartitions
 import org.musu.next.ui.util.queryRootAvailable
-import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState as CouiSnackbarHostState
 
 /** A/B partition scheme as reported by ksud. [Unknown] means the answer could not be read. */
 private enum class PartitionScheme { Loading, Ab, NonAb, Unknown }
@@ -58,7 +58,7 @@ fun InstallScreen() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
-    val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
+    val couiSnackbarHost = remember { CouiSnackbarHostState() }
     val uiMode = LocalUiMode.current
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
@@ -143,10 +143,10 @@ fun InstallScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            // Miuix 变体在自己的 Scaffold 里渲染 miuixSnackbarHost；
+            // Coui 变体在自己的 Scaffold 里渲染 couiSnackbarHost；
             // Material 变体与 Life/COUI 共用下面那层风格无关的 SnackbarHost。
-            if (uiMode == UiMode.Miuix) {
-                miuixSnackbarHost.showSnackbar(message)
+            if (uiMode == UiMode.Coui) {
+                couiSnackbarHost.showSnackbar(message)
             } else {
                 snackbarHost.showSnackbar(message)
             }
@@ -351,22 +351,14 @@ fun InstallScreen() {
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (LocalUiMode.current) {
-            UiMode.Life -> InstallScreenLife(state, actions, snackbarHost)
-            UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
+            UiMode.Coui -> InstallScreenCoui(state, actions, couiSnackbarHost)
             UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
-            UiMode.Coui -> InstallScreenCoui(state, actions, snackbarHost)
         }
 
         // Life / COUI 变体只收 snackbarHost 参数、函数体内不渲染宿主（SnackbarHost( 命中 0），
         // 于是安装失败 / 保存日志在这两套风格下完全静默。这里在分发外层统一挂一个风格无关的宿主。
         // Material 变体已在自己的 Scaffold 内渲染同一个 state，故这里不重复渲染（否则同一条提示会显示两次）。
-        if (uiMode == UiMode.Life || uiMode == UiMode.Coui) {
-            SnackbarHost(
-                hostState = snackbarHost,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding(),
-            )
-        }
+
+
     }
 }

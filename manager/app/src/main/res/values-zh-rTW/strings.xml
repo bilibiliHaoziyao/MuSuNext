@@ -170,12 +170,9 @@
     <string name="settings_theme_summary">選擇應用的主題模式。</string>
     <string name="settings_ui_mode">介面風格</string>
     <string name="settings_ui_mode_summary">選擇應用的介面風格。</string>
-    <string name="settings_ui_mode_miuix">Miuix</string>
     <string name="settings_ui_mode_material">Material</string>
-    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
-    <string name="settings_ui_mode_life_design_summary">獨立於 Miuix 與 Material 的視覺風格。</string>
-    <string name="settings_ui_mode_coui">COUI（Beta）</string>
-    <string name="settings_ui_mode_coui_summary">ColorOS 17 風格，獨立於其他介面風格。</string>
+    <string name="settings_ui_mode_coui">COUI</string>
+    <string name="settings_ui_mode_coui_summary">基於 COUI 的 ColorOS 17 原生設計</string>
     <string name="settings_sucompat">傳統 su 命令支援</string>
     <string name="settings_sucompat_summary">允許透過 /system/bin/su 獲取 Root 權限，僅對新行程生效。</string>
     <string name="settings_kernel_umount">核心處理解除掛載模組</string>

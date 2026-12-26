@@ -39,28 +39,10 @@ import org.musu.next.Natives
 import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiButtonStyle
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.component.life.LifeButton
-import org.musu.next.ui.component.life.LifeButtonStyle
-import org.musu.next.ui.component.life.LifeIcon
-import org.musu.next.ui.component.life.LifeText
-import org.musu.next.ui.component.life.lifePressable
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LifeSpace
-import org.musu.next.ui.theme.LifeType
-import org.musu.next.ui.theme.LocalCouiPalette
-import org.musu.next.ui.theme.LocalLifePalette
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import io.github.suqi8.coui.kmp.basic.Icon as CouiIcon
+import io.github.suqi8.coui.kmp.basic.Text as CouiText
+import io.github.suqi8.coui.kmp.basic.TextButton as CouiTextButton
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 /**
  * KernelSU 是否可用。判据与 [KsuIsValid] 完全一致（同一处真相，不另造一套判断）：
@@ -94,8 +76,6 @@ fun RootRequiredHint(
 ) {
     when (LocalUiMode.current) {
         UiMode.Material -> RootRequiredHintMaterial(title, onInstallClick, onBack, modifier)
-        UiMode.Miuix -> RootRequiredHintMiuix(title, onInstallClick, onBack, modifier)
-        UiMode.Life -> RootRequiredHintLife(title, onInstallClick, onBack, modifier)
         UiMode.Coui -> RootRequiredHintCoui(title, onInstallClick, onBack, modifier)
     }
 }
@@ -175,10 +155,10 @@ private fun RootRequiredHintMaterial(
     }
 }
 
-/* ------------------------------------------------------------------ Miuix */
+/* ------------------------------------------------------------------ Coui */
 
 @Composable
-private fun RootRequiredHintMiuix(
+private fun RootRequiredHintCoui(
     title: String,
     onInstallClick: () -> Unit,
     onBack: (() -> Unit)?,
@@ -187,12 +167,12 @@ private fun RootRequiredHintMiuix(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MiuixTheme.colorScheme.background),
+            .background(COUITheme.colorScheme.backgroundElevated),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MiuixTheme.colorScheme.surface)
+                .background(COUITheme.colorScheme.backgroundWithCard)
                 .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
                 .heightIn(min = 56.dp)
                 .padding(horizontal = 12.dp),
@@ -205,19 +185,19 @@ private fun RootRequiredHintMiuix(
                         .clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    MiuixIcon(
+                    CouiIcon(
                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                         // 纯图标按钮：没有可见文字，读屏只能靠这个名称。
                         contentDescription = stringResource(R.string.action_back),
-                        tint = MiuixTheme.colorScheme.onSurface,
+                        tint = COUITheme.colorScheme.labelPrimary,
                         modifier = Modifier.size(24.dp),
                     )
                 }
                 Spacer(Modifier.width(4.dp))
             }
-            MiuixText(
+            CouiText(
                 text = title,
-                color = MiuixTheme.colorScheme.onSurface,
+                color = COUITheme.colorScheme.labelPrimary,
                 fontSize = 20.sp,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
             )
@@ -232,26 +212,26 @@ private fun RootRequiredHintMiuix(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                MiuixIcon(
+                CouiIcon(
                     imageVector = Icons.Outlined.Lock,
                     contentDescription = null,
-                    tint = MiuixTheme.colorScheme.error,
+                    tint = COUITheme.colorScheme.error,
                     modifier = Modifier.size(40.dp),
                 )
-                MiuixText(
+                CouiText(
                     text = stringResource(R.string.root_required_title),
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = COUITheme.colorScheme.labelPrimary,
                     fontSize = 17.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                     textAlign = TextAlign.Center,
                 )
-                MiuixText(
+                CouiText(
                     text = stringResource(R.string.root_required_desc),
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    color = COUITheme.colorScheme.labelSecondaryVariant,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                 )
-                MiuixTextButton(
+                CouiTextButton(
                     text = stringResource(R.string.root_required_action),
                     onClick = onInstallClick,
                 )
@@ -262,200 +242,5 @@ private fun RootRequiredHintMiuix(
 
 /* ------------------------------------------------------------------- Life */
 
-@Composable
-private fun RootRequiredHintLife(
-    title: String,
-    onInstallClick: () -> Unit,
-    onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalLifePalette.current
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(palette.background),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(palette.surface)
-                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
-                .heightIn(min = 56.dp)
-                .padding(horizontal = LifeSpace.gutter),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                Box(
-                    modifier = Modifier
-                        .size(LifeSpace.touchTarget)
-                        .lifePressable(
-                            enabled = true,
-                            onClick = onBack,
-                            pressedColor = palette.surfaceAlt,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LifeIcon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        // 纯图标按钮：没有可见文字，读屏只能靠这个名称。
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = palette.text,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                Spacer(Modifier.width(LifeSpace.xs))
-            }
-            LifeText(
-                text = title,
-                color = palette.text,
-                fontSize = LifeType.title,
-                fontWeight = LifeType.semiBold,
-                lineHeight = LifeType.titleLineHeight,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(LifeSpace.xl),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                LifeIcon(
-                    imageVector = Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = palette.danger,
-                    modifier = Modifier.size(40.dp),
-                )
-                Spacer(Modifier.height(LifeSpace.md))
-                LifeText(
-                    text = stringResource(R.string.root_required_title),
-                    color = palette.text,
-                    fontSize = LifeType.body,
-                    fontWeight = LifeType.semiBold,
-                    lineHeight = LifeType.bodyLineHeight,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                )
-                Spacer(Modifier.height(LifeSpace.sm))
-                LifeText(
-                    text = stringResource(R.string.root_required_desc),
-                    color = palette.textMuted,
-                    fontSize = LifeType.caption,
-                    lineHeight = LifeType.captionLineHeight,
-                    textAlign = TextAlign.Center,
-                    maxLines = 4,
-                )
-                Spacer(Modifier.height(LifeSpace.lg))
-                LifeButton(
-                    text = stringResource(R.string.root_required_action),
-                    onClick = onInstallClick,
-                    style = LifeButtonStyle.Primary,
-                )
-            }
-        }
-    }
-}
-
 /* ------------------------------------------------------------------- COUI */
 
-@Composable
-private fun RootRequiredHintCoui(
-    title: String,
-    onInstallClick: () -> Unit,
-    onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalCouiPalette.current
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(palette.background),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(palette.surface)
-                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top))
-                .heightIn(min = 56.dp)
-                .padding(horizontal = CouiSpace.pageGutter),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                Box(
-                    modifier = Modifier
-                        .size(CouiSpace.touchTarget)
-                        .couiPressable(
-                            true,
-                            onBack,
-                            palette.cardPressed,
-                            palette.focus,
-                            palette.hoverOverlay(),
-                            CouiRadius.r8,
-                            showFocusRing = false,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiIcon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                        // 纯图标按钮：没有可见文字，读屏只能靠这个名称。
-                        contentDescription = stringResource(R.string.action_back),
-                        tint = palette.text,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                Spacer(Modifier.width(CouiSpace.xs))
-            }
-            CouiText(
-                text = title,
-                color = palette.text,
-                fontSize = CouiType.title,
-                fontWeight = CouiType.medium,
-                lineHeight = CouiType.titleLineHeight,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(CouiSpace.xl),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                CouiIcon(
-                    imageVector = Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = palette.error,
-                    modifier = Modifier.size(40.dp),
-                )
-                Spacer(Modifier.height(CouiSpace.md))
-                CouiText(
-                    text = stringResource(R.string.root_required_title),
-                    color = palette.text,
-                    fontSize = CouiType.content,
-                    fontWeight = CouiType.medium,
-                    lineHeight = CouiType.contentLineHeight,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                )
-                Spacer(Modifier.height(CouiSpace.sm))
-                CouiText(
-                    text = stringResource(R.string.root_required_desc),
-                    color = palette.textMuted,
-                    fontSize = CouiType.body,
-                    lineHeight = CouiType.bodyLineHeight,
-                    textAlign = TextAlign.Center,
-                    maxLines = 4,
-                )
-                Spacer(Modifier.height(CouiSpace.lg))
-                CouiButton(
-                    text = stringResource(R.string.root_required_action),
-                    onClick = onInstallClick,
-                    style = CouiButtonStyle.Primary,
-                )
-            }
-        }
-    }
-}

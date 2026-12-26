@@ -48,7 +48,7 @@ class SettingsViewModel(
                 val customManagerTitle = repo.customManagerTitle
                 val checkModuleUpdate = repo.checkModuleUpdate
                 val themeMode = repo.themeMode
-                val miuixMonet = repo.miuixMonet
+                val couiMonet = repo.couiMonet
                 val keyColor = repo.keyColor
                 val enablePredictiveBack = repo.enablePredictiveBack
                 val enableSwipeDismiss = repo.enableSwipeDismiss
@@ -112,7 +112,7 @@ class SettingsViewModel(
                         customManagerTitle = customManagerTitle,
                         checkModuleUpdate = checkModuleUpdate,
                         themeMode = themeMode,
-                        miuixMonet = miuixMonet,
+                        couiMonet = couiMonet,
                         keyColor = keyColor,
                         enablePredictiveBack = enablePredictiveBack,
                         enableSwipeDismiss = enableSwipeDismiss,
@@ -177,28 +177,26 @@ class SettingsViewModel(
         val currentThemeMode = repo.themeMode
 
         val newThemeMode = when {
-            // 目标 Life（I1）：原样透传，不在渲染层之外改写 themeMode。
-            mode == UiMode.Life.value -> currentThemeMode
 
             // 以下两条为现有行为，逐字保留（I2：M↔Ma 现有迁移不变）。
-            oldMode == UiMode.Material.value && mode == UiMode.Miuix.value -> {
+            oldMode == UiMode.Material.value && mode == UiMode.Coui.value -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 val baseMode = if (colorMode == ColorMode.DARK_AMOLED) 2 else currentThemeMode
-                if (repo.miuixMonet && !colorMode.isMonet) {
+                if (repo.couiMonet && !colorMode.isMonet) {
                     ColorMode.fromValue(baseMode).toMonetMode()
-                } else if (!repo.miuixMonet && colorMode.isMonet) {
+                } else if (!repo.couiMonet && colorMode.isMonet) {
                     ColorMode.fromValue(baseMode).toNonMonetMode()
                 } else baseMode
             }
 
-            oldMode == UiMode.Miuix.value && mode == UiMode.Material.value -> {
+            oldMode == UiMode.Coui.value && mode == UiMode.Material.value -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 if (colorMode.isMonet) {
                     colorMode.toNonMonetMode()
                 } else currentThemeMode
             }
 
-            // 含 Life→Miuix / Life→Material（I1）及同风格不变：均不改写。
+            // 含 Life→Coui / Life→Material（I1）及同风格不变：均不改写。
             else -> currentThemeMode
         }
 
@@ -214,7 +212,7 @@ class SettingsViewModel(
 
     fun setThemeMode(mode: Int) {
         val currentUiMode = repo.uiMode
-        val effectiveMode = if (currentUiMode == "miuix" && _uiState.value.miuixMonet) {
+        val effectiveMode = if (currentUiMode == UiMode.Coui.value && _uiState.value.couiMonet) {
             mode + 3
         } else {
             mode
@@ -228,7 +226,7 @@ class SettingsViewModel(
         _uiState.update { it.copy(themeMode = mode.value) }
     }
 
-    fun setMiuixMonet(enabled: Boolean) {
+    fun setCouiMonet(enabled: Boolean) {
         val currentThemeMode = repo.themeMode
         val colorMode = ColorMode.fromValue(currentThemeMode)
         val newThemeMode = if (enabled) {
@@ -236,9 +234,9 @@ class SettingsViewModel(
         } else {
             if (colorMode.isMonet) colorMode.toNonMonetMode() else currentThemeMode
         }
-        repo.miuixMonet = enabled
+        repo.couiMonet = enabled
         repo.themeMode = newThemeMode
-        _uiState.update { it.copy(miuixMonet = enabled, themeMode = newThemeMode) }
+        _uiState.update { it.copy(couiMonet = enabled, themeMode = newThemeMode) }
     }
 
     fun setKeyColor(color: Int) {

@@ -1,177 +1,243 @@
 package org.musu.next.ui.screen.templateeditor
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.captionBar
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import org.musu.next.R
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTextField
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.component.profile.AppProfileConfigCoui
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.coui.EditText
+import org.musu.next.ui.component.profile.RootProfileConfig
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.rememberBlurBackdrop
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Ok
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
-/** COUI variant of [TemplateEditorScreenMaterial]. Field and callback contract matches the Life variant. */
+/**
+ * @author weishu
+ * @date 2023/10/20.
+ */
 @Composable
 fun TemplateEditorScreenCoui(
     state: TemplateEditorUiState,
     actions: TemplateEditorActions,
 ) {
-    val palette = LocalCouiPalette.current
-    val title = if (state.isCreation) {
-        stringResource(R.string.app_profile_template_create)
-    } else if (state.readOnly) {
-        stringResource(R.string.app_profile_template_view)
-    } else {
-        stringResource(R.string.app_profile_template_edit)
-    }
-    Column(modifier = Modifier.fillMaxSize().background(palette.background)) {
-        CouiTopBar(
-            title = title,
-            navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-            navigationIconContentDescription = null,
-            onNavigationClick = actions.onBack,
-            actions = {
-                if (!state.readOnly) {
-                    CouiTopBarIcon(
-                        Icons.Filled.DeleteForever,
-                        stringResource(R.string.app_profile_template_delete),
-                        actions.onDelete,
+    val scrollBehavior = COUIScrollBehavior()
+    val enableBlur = LocalEnableBlur.current
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+
+    Scaffold(
+        topBar = {
+            TopBar(
+                title = if (state.isCreation) {
+                    stringResource(R.string.app_profile_template_create)
+                } else if (state.readOnly) {
+                    stringResource(R.string.app_profile_template_view)
+                } else {
+                    stringResource(R.string.app_profile_template_edit)
+                },
+                readOnly = state.readOnly,
+                isCreation = state.isCreation,
+                onBack = actions.onBack,
+                onDelete = actions.onDelete,
+                onSave = actions.onSave,
+                scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
+                barColor = barColor,
+            )
+        },
+        popupHost = { },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .scrollEndHaptic()
+                    .overScrollVertical()
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = innerPadding,
+                overscrollEffect = null
+            ) {
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                    ) {
+                        TextEdit(
+                            label = stringResource(id = R.string.app_profile_template_name),
+                            text = state.template.name,
+                            enabled = !state.readOnly,
+                            onValueChange = actions.onNameChange,
+                        )
+
+                        TextEdit(
+                            label = stringResource(id = R.string.app_profile_template_id),
+                            text = state.template.id,
+                            isError = state.idErrorHint.isNotEmpty(),
+                            enabled = !state.readOnly,
+                            onValueChange = actions.onIdChange,
+                        )
+                        TextEdit(
+                            label = stringResource(R.string.module_author),
+                            text = state.template.author,
+                            enabled = !state.readOnly,
+                            onValueChange = actions.onAuthorChange,
+                        )
+
+                        TextEdit(
+                            label = stringResource(id = R.string.app_profile_template_description),
+                            text = state.template.description,
+                            enabled = !state.readOnly,
+                            onValueChange = actions.onDescriptionChange,
+                        )
+
+                        RootProfileConfig(
+                            fixedName = true,
+                            enabled = !state.readOnly,
+                            profile = toNativeProfile(state.template),
+                            onProfileChange = actions.onProfileChange,
+                        )
+                    }
+                    Spacer(
+                        Modifier.height(
+                            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                                    WindowInsets.captionBar.asPaddingValues().calculateBottomPadding()
+                        )
                     )
-                    CouiTopBarIcon(
-                        Icons.Filled.Save,
-                        stringResource(R.string.app_profile_template_save),
-                        actions.onSave,
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun TopBar(
+    title: String,
+    readOnly: Boolean,
+    isCreation: Boolean,
+    onBack: () -> Unit,
+    onDelete: () -> Unit = {},
+    onSave: () -> Unit = {},
+    scrollBehavior: ScrollBehavior,
+    backdrop: LayerBackdrop?,
+    barColor: Color,
+) {
+    BlurredBar(backdrop) {
+        TopAppBar(
+            color = barColor,
+            title = title,
+            navigationIcon = {
+                IconButton(
+                    onClick = onBack
+                ) {
+                    val layoutDirection = LocalLayoutDirection.current
+                    Icon(
+                        modifier = Modifier.graphicsLayer {
+                            if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
+                        },
+                        imageVector = COUIIcons.Back,
+                        contentDescription = null,
+                        tint = colorScheme.labelPrimary
                     )
                 }
             },
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = CouiSpace.pageGutter)
-                .padding(top = CouiSpace.md, bottom = CouiSpace.xl),
-            verticalArrangement = Arrangement.spacedBy(CouiSpace.md),
-        ) {
-            EditorField(
-                label = stringResource(R.string.app_profile_template_name),
-                value = state.template.name,
-                onValueChange = actions.onNameChange,
-                enabled = !state.readOnly,
-            )
-            if (state.isCreation) {
-                EditorField(
-                    label = stringResource(R.string.app_profile_template_id),
-                    value = state.template.id,
-                    onValueChange = actions.onIdChange,
-                    enabled = !state.readOnly,
-                    error = state.idErrorHint,
-                )
-            }
-            EditorField(
-                label = stringResource(R.string.module_author),
-                value = state.template.author,
-                onValueChange = actions.onAuthorChange,
-                enabled = !state.readOnly,
-            )
-            EditorField(
-                label = stringResource(R.string.app_profile_template_description),
-                value = state.template.description,
-                onValueChange = actions.onDescriptionChange,
-                enabled = !state.readOnly,
-                multiline = true,
-            )
-            AppProfileConfigCoui(
-                fixedName = true,
-                enabled = !state.readOnly,
-                profile = toNativeProfile(state.template),
-                onProfileChange = actions.onProfileChange,
-            )
-        }
-    }
-}
+            actions = {
+                when {
+                    !readOnly && !isCreation -> {
+                        IconButton(
+                            onClick = onDelete
+                        ) {
+                            Icon(
+                                imageVector = COUIIcons.Delete,
+                                contentDescription = stringResource(id = R.string.app_profile_template_delete),
+                                tint = colorScheme.labelPrimary
+                            )
+                        }
+                    }
 
-@Composable
-private fun CouiTopBarIcon(
-    icon: ImageVector,
-    description: String,
-    onClick: () -> Unit,
-) {
-    val palette = LocalCouiPalette.current
-    Box(
-        modifier = Modifier
-            .size(CouiSpace.touchTarget)
-            .couiPressable(
-                enabled = true,
-                onClick = onClick,
-                pressedColor = palette.cardPressed,
-                focusColor = palette.focus,
-                hoverColor = palette.hoverOverlay(),
-                shapeRadius = CouiRadius.r8,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        CouiIcon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = palette.text,
-            modifier = Modifier.size(CouiSpace.xl),
+                    isCreation -> {
+                        IconButton(
+                            onClick = onSave
+                        ) {
+                            Icon(
+                                imageVector = COUIIcons.Ok,
+                                contentDescription = stringResource(id = R.string.app_profile_template_save),
+                                tint = colorScheme.labelPrimary
+                            )
+                        }
+                    }
+                }
+            },
+            scrollBehavior = scrollBehavior
         )
     }
 }
 
 @Composable
-private fun EditorField(
+private fun TextEdit(
     label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    enabled: Boolean,
-    multiline: Boolean = false,
-    error: String = "",
+    text: String,
+    isError: Boolean = false,
+    enabled: Boolean = true,
+    onValueChange: (String) -> Unit = {}
 ) {
-    val palette = LocalCouiPalette.current
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = label,
-            enabled = enabled,
-            singleLine = !multiline,
-            minLines = if (multiline) 3 else 1,
-            maxLines = if (multiline) 6 else 1,
-        )
-        if (error.isNotEmpty()) {
-            Spacer(Modifier.height(CouiSpace.xs))
-            CouiText(
-                text = error,
-                color = palette.errorText,
-                fontSize = CouiType.body,
-                lineHeight = CouiType.bodyLineHeight,
-                maxLines = 2,
-            )
-        }
-    }
+    val editText = remember(text) { mutableStateOf(text) }
+    EditText(
+        title = label.uppercase(),
+        value = editText.value,
+        onValueChange = { newText ->
+            editText.value = newText
+            onValueChange(newText)
+        },
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Ascii,
+        ),
+        isError = isError,
+        enabled = enabled,
+    )
 }
+

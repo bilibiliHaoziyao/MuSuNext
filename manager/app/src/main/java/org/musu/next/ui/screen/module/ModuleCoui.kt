@@ -1,5 +1,7 @@
 package org.musu.next.ui.screen.module
 
+import android.annotation.SuppressLint
+import android.app.Activity.RESULT_OK
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,95 +11,150 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.musu.next.R
 import org.musu.next.data.model.Module
 import org.musu.next.data.model.ModuleUpdateInfo
 import org.musu.next.data.repository.isSoftRebootPreferred
+import org.musu.next.ui.component.ListPopupDefaults
 import org.musu.next.ui.component.ObserveAsEvents
 import org.musu.next.ui.component.ScrollToTopOnChange
 import org.musu.next.ui.component.SearchStatus
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiButtonStyle
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiDialogActions
-import org.musu.next.ui.component.coui.CouiDialogFrame
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiMenuPopup
-import org.musu.next.ui.component.coui.CouiMenuItem
-import org.musu.next.ui.component.coui.CouiStatusTag
-import org.musu.next.ui.component.coui.CouiSwitch
-import org.musu.next.ui.component.coui.CouiTag
-import org.musu.next.ui.component.coui.CouiTextField
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTone
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.dialog.rememberConfirmDialog
+import org.musu.next.ui.component.dialog.rememberLoadingDialog
+import org.musu.next.ui.component.coui.SearchBarFake
+import org.musu.next.ui.component.coui.SearchBox
+import org.musu.next.ui.component.coui.SearchPager
+import org.musu.next.ui.theme.LocalEnableBlur
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
+import org.musu.next.ui.theme.isInDarkTheme
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.getFileName
 import org.musu.next.ui.util.reboot
+import org.musu.next.ui.util.rememberBlurBackdrop
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.DropdownImpl
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.FloatingActionButtonDefaults
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.ListPopupColumn
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.PopupPositionProvider
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SnackbarDuration
+import io.github.suqi8.coui.kmp.basic.SnackbarHost
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarResult
+import io.github.suqi8.coui.kmp.basic.Switch
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Delete
+import io.github.suqi8.coui.kmp.icon.extended.Download
+import io.github.suqi8.coui.kmp.icon.extended.Sort
+import io.github.suqi8.coui.kmp.icon.extended.Undo
+import io.github.suqi8.coui.kmp.icon.extended.UploadCloud
+import io.github.suqi8.coui.kmp.overlay.OverlayDialog
+import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
-/**
- * COUI variant of [ModulePagerLife]. 状态读取 / ViewModel / actions / 导航 / 效果与 Life 版逐字一致，
- * 仅视觉层换 COUI 组件（R24 大圆角卡片 + 三级标签灰阶 + 亮蓝主色）。
- */
+@SuppressLint("StringFormatInvalid", "LocalContextGetResourceValueCall")
 @Composable
 fun ModulePagerCoui(
     uiState: ModuleUiState,
@@ -106,458 +163,427 @@ fun ModulePagerCoui(
     actions: ModuleActions,
     bottomInnerPadding: Dp,
 ) {
-    val context = LocalContext.current
-    val resource = LocalResources.current
-    val scope = rememberCoroutineScope()
-    val palette = LocalCouiPalette.current
+    val modules = uiState.moduleList
+    val searchStatus = uiState.searchStatus
 
-    val listState = rememberLazyListState()
-    val searchListState = rememberLazyListState()
-    val refreshTick = remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val density = LocalDensity.current
+    val enableBlur = LocalEnableBlur.current
+
+    val installPromptWithName = stringResource(R.string.module_install_prompt_with_name, "%s")
+    val confirmDialog = rememberConfirmDialog(
+        onConfirm = {
+            when (val request = confirmDialogState?.request) {
+                is ModuleConfirmRequest.Uninstall -> {
+                    actions.onUninstallModule(request.module)
+                }
+
+                is ModuleConfirmRequest.Update -> {
+                    actions.onConfirmUpdate(request)
+                }
+
+                null -> Unit
+            }
+        },
+        onDismiss = actions.onDismissConfirmRequest,
+    )
+
+    val scrollBehavior = COUIScrollBehavior()
+    val dynamicTopPadding by remember {
+        derivedStateOf { 12.dp * (1f - scrollBehavior.state.collapsedFraction) }
+    }
 
     val shortcutState = rememberModuleShortcutState(context)
-    var showShortcutDialog by remember { mutableStateOf(false) }
+    val showShortcutDialog = remember { mutableStateOf(false) }
+
     val pickShortcutIconLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
-    ) { uri -> shortcutState.updateIconUri(uri?.toString()) }
+    ) { uri ->
+        shortcutState.updateIconUri(uri?.toString())
+    }
 
-    fun openShortcutDialogForType(type: ShortcutType) {
-        shortcutState.selectType(type)
-        showShortcutDialog = true
+    LaunchedEffect(confirmDialogState) {
+        confirmDialogState?.let {
+            confirmDialog.showConfirm(
+                title = it.title,
+                content = it.content,
+                markdown = it.markdown,
+                html = it.html,
+                confirm = it.confirm,
+                dismiss = it.dismiss,
+                restricted = it.restricted,
+            )
+        }
+    }
+
+    val scope = rememberCoroutineScope()
+    val snackbarJob = remember { mutableStateOf<Job?>(null) }
+    ObserveAsEvents(moduleEvent) { event ->
+        when (event) {
+            is ModuleEffect.Toast -> {
+                Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+            }
+
+            is ModuleEffect.SnackBar -> {
+                // Cancel the previous reboot snackbar so a new one replaces it instead of queueing
+                snackbarJob.value?.cancel()
+                snackbarHostState.newestSnackbarData()?.dismiss()
+                // Soft reboot keeps the jailbreak and still applies module changes
+                val softReboot = isSoftRebootPreferred()
+                snackbarJob.value = scope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = event.message,
+                        actionLabel = context.getString(if (softReboot) R.string.reboot_soft else R.string.reboot),
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        reboot(if (softReboot) "soft_reboot" else "")
+                    }
+                }
+            }
+        }
     }
 
     fun onModuleAddShortcut(module: Module, type: ShortcutType) {
         shortcutState.bindModule(module)
-        openShortcutDialogForType(type)
+        shortcutState.selectType(type)
+        showShortcutDialog.value = true
     }
 
-    var snack by remember { mutableStateOf<CouiRebootSnack?>(null) }
-    val snackJob = remember { mutableStateOf<Job?>(null) }
-    ObserveAsEvents(moduleEvent) { event ->
-        when (event) {
-            is ModuleEffect.Toast -> Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-            is ModuleEffect.SnackBar -> {
-                snackJob.value?.cancel()
-                val softReboot = isSoftRebootPreferred()
-                val label = resource.getString(if (softReboot) R.string.reboot_soft else R.string.reboot)
-                snack = CouiRebootSnack(event.message, label) {
-                    reboot(if (softReboot) "soft_reboot" else "")
-                }
-                snackJob.value = scope.launch {
-                    delay(6000L)
-                    snack = null
-                }
-            }
-        }
-    }
+    val listState = rememberLazyListState()
+    val refreshTick = remember { mutableIntStateOf(0) }
 
-    val selectZipLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        val data = result.data ?: return@rememberLauncherForActivityResult
-        val clipData = data.clipData
-        val uris = mutableListOf<Uri>()
-        if (clipData != null) {
-            for (i in 0 until clipData.itemCount) {
-                clipData.getItemAt(i)?.uri?.let { uris.add(it) }
-            }
-        } else {
-            data.data?.let { uris.add(it) }
-        }
-        actions.onOpenFlash(uris)
-    }
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
 
-    confirmDialogState?.let { dialogState ->
-        CouiModuleConfirmDialog(
-            state = dialogState,
-            onConfirm = {
-                when (val request = dialogState.request) {
-                    is ModuleConfirmRequest.Uninstall -> actions.onUninstallModule(request.module)
-                    is ModuleConfirmRequest.Update -> actions.onConfirmUpdate(request)
-                    null -> Unit
-                }
-            },
-            onDismiss = actions.onDismissConfirmRequest,
-        )
-    }
-
-    if (showShortcutDialog) {
-        CouiModuleShortcutSheet(
-            shortcutState = shortcutState,
-            onDismiss = { showShortcutDialog = false },
-            onPickShortcutIcon = { pickShortcutIconLauncher.launch("image/*") },
-            onDeleteShortcut = {
-                shortcutState.deleteShortcut(context)
-                showShortcutDialog = false
-            },
-            onConfirmShortcut = {
-                shortcutState.createShortcut(context)
-                showShortcutDialog = false
-            },
-        )
-    }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(
-            title = stringResource(R.string.module),
-            navigationIcon = Icons.Outlined.Cloud,
-            navigationIconContentDescription = stringResource(R.string.module_repos),
-            onNavigationClick = actions.onOpenRepo,
-            actions = {
-                CouiSortMenu(
-                    sortActionFirst = uiState.sortActionFirst,
-                    sortEnabledFirst = uiState.sortEnabledFirst,
-                    onToggleSortActionFirst = actions.onToggleSortActionFirst,
-                    onToggleSortEnabledFirst = actions.onToggleSortEnabledFirst,
-                )
-                Box(
-                    modifier = Modifier
-                        .size(CouiSpace.touchTarget)
-                        .couiPressable(
-                            true,
-                            { actions.onRefresh(); refreshTick.intValue++ },
-                            palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8,
-                            showFocusRing = false,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiIcon(Icons.Outlined.Refresh, null, palette.text, Modifier.size(24.dp))
-                }
-            },
-        )
-
-        CouiTextField(
-            value = uiState.searchStatus.searchText,
-            onValueChange = actions.onSearchTextChange,
-            modifier = Modifier.padding(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.sm),
-            singleLine = true,
-        )
-
-        Box(modifier = Modifier.fillMaxSize().weight(1f)) {
-            if (uiState.magiskInstalled) {
-                Box(
-                    modifier = Modifier.fillMaxSize().padding(CouiSpace.xl),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiText(
-                        text = stringResource(R.string.module_magisk_conflict),
-                        color = palette.textMuted,
-                        fontSize = CouiType.body,
-                        lineHeight = CouiType.bodyLineHeight,
-                        maxLines = 6,
+    Scaffold(
+        topBar = {
+            BlurredBar(backdrop) {
+                searchStatus.TopAppBarAnim(backgroundColor = barColor) {
+                    TopAppBar(
+                        color = barColor,
+                        title = stringResource(R.string.module),
+                        actions = {
+                            Box {
+                                val showTopPopup = remember { mutableStateOf(false) }
+                                IconButton(
+                                    onClick = { showTopPopup.value = true },
+                                    holdDownState = showTopPopup.value
+                                ) {
+                                    Icon(
+                                        imageVector = COUIIcons.Sort,
+                                        tint = colorScheme.labelPrimary,
+                                        contentDescription = null
+                                    )
+                                }
+                                OverlayListPopup(
+                                    show = showTopPopup.value,
+                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                    alignment = PopupPositionProvider.Align.TopEnd,
+                                    onDismissRequest = {
+                                        showTopPopup.value = false
+                                    },
+                                    content = {
+                                        ListPopupColumn {
+                                            DropdownImpl(
+                                                text = stringResource(R.string.module_sort_action_first),
+                                                optionSize = 2,
+                                                isSelected = uiState.sortActionFirst,
+                                                onSelectedIndexChange = {
+                                                    actions.onToggleSortActionFirst()
+                                                    showTopPopup.value = false
+                                                },
+                                                index = 0
+                                            )
+                                            DropdownImpl(
+                                                text = stringResource(R.string.module_sort_enabled_first),
+                                                optionSize = 2,
+                                                isSelected = uiState.sortEnabledFirst,
+                                                onSelectedIndexChange = {
+                                                    actions.onToggleSortEnabledFirst()
+                                                    showTopPopup.value = false
+                                                },
+                                                index = 1
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        },
+                        navigationIcon = {
+                            IconButton(
+                                onClick = actions.onOpenRepo,
+                            ) {
+                                Icon(
+                                    imageVector = COUIIcons.Download,
+                                    tint = colorScheme.labelPrimary,
+                                    contentDescription = null
+                                )
+                            }
+                        },
+                        scrollBehavior = scrollBehavior,
+                        bottomContent = {
+                            Box(
+                                modifier = Modifier
+                                    .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
+                                    .onGloballyPositioned { coordinates ->
+                                        with(density) {
+                                            val newOffsetY = coordinates.positionInWindow().y.toDp()
+                                            if (searchStatus.offsetY != newOffsetY) {
+                                                actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
+                                            }
+                                        }
+                                    }
+                                    .then(
+                                        if (searchStatus.isCollapsed()) {
+                                            Modifier.pointerInput(Unit) {
+                                                detectTapGestures {
+                                                    actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                }
+                                            }
+                                        } else Modifier,
+                                    ),
+                            ) {
+                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                            }
+                        }
                     )
                 }
-            } else {
-                val isSearching = uiState.searchStatus.searchText.isNotBlank()
-                val displayModules = if (isSearching) uiState.searchResults else uiState.moduleList
-                val latestList = rememberUpdatedState(displayModules)
-                val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
-                ScrollToTopOnChange(
-                    if (isSearching) searchListState else listState,
-                    uiState.sortEnabledFirst,
-                    uiState.sortActionFirst,
-                    refreshTick.intValue,
-                    isBusy = { latestRefreshing.value },
-                ) { latestList.value }
-                // 读取失败（error 非空且列表为空）不是「没有模块」：渲染错误态 + 重试，不冒充空态。
-                if (uiState.error != null && uiState.moduleList.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = CouiSpace.pageGutter),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ModuleLoadErrorState(
-                            message = uiState.error,
-                            onRetry = {
-                                actions.onRefresh()
-                                refreshTick.intValue++
-                            },
+            }
+        },
+        floatingActionButton = {
+            if (uiState.installButtonVisible) {
+                val moduleInstall = stringResource(id = R.string.module_install)
+                val confirmTitle = stringResource(R.string.module)
+                var zipUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+                val confirmDialog = rememberConfirmDialog(
+                    onConfirm = {
+                        actions.onOpenFlash(zipUris)
+                    }
+                )
+                val selectZipLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.StartActivityForResult()
+                ) { activityResult ->
+                    val uris = mutableListOf<Uri>()
+                    if (activityResult.resultCode != RESULT_OK) {
+                        return@rememberLauncherForActivityResult
+                    }
+                    val data = activityResult.data ?: return@rememberLauncherForActivityResult
+                    val clipData = data.clipData
+
+                    if (clipData != null) {
+                        for (i in 0 until clipData.itemCount) {
+                            clipData.getItemAt(i)?.uri?.let { uris.add(it) }
+                        }
+                    } else {
+                        data.data?.let { uris.add(it) }
+                    }
+
+                    if (uris.size == 1) {
+                        actions.onOpenFlash(listOf(uris.first()))
+                    } else if (uris.size > 1) {
+                        // multiple files selected
+                        zipUris = uris
+                        val moduleNames = uris.mapIndexed { index, uri -> "\n${index + 1}. ${uri.getFileName(context)}" }.joinToString("")
+                        val confirmContent = installPromptWithName.format(moduleNames)
+                        confirmDialog.showConfirm(
+                            title = confirmTitle,
+                            content = confirmContent
                         )
                     }
-                } else {
-                    CouiModuleList(
-                        bottomInnerPadding = bottomInnerPadding,
-                        listState = if (isSearching) searchListState else listState,
-                        displayModules = displayModules,
-                        updateInfoMap = uiState.updateInfo,
-                        actions = actions,
-                        onModuleAddShortcut = { module, type -> onModuleAddShortcut(module, type) },
-                    )
                 }
-            }
-
-            if (uiState.installButtonVisible) {
-                CouiButton(
-                    text = stringResource(R.string.module_install),
+                FloatingActionButton(
+                    modifier = Modifier
+                        .padding(bottom = bottomInnerPadding + 20.dp, end = 20.dp)
+                        .border(0.05.dp, colorScheme.outline.copy(alpha = 0.5f), CircleShape),
+                    shadowElevation = 0.dp,
                     onClick = {
+                        // Select the zip files to install
                         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                             type = "application/zip"
                             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                         }
                         selectZipLauncher.launch(intent)
                     },
-                    style = CouiButtonStyle.Primary,
-                    icon = Icons.Filled.Add,
+                    content = {
+                        Icon(
+                            Icons.Rounded.Add,
+                            moduleInstall,
+                            modifier = Modifier.size(40.dp),
+                            tint = colorScheme.onPrimary
+                        )
+                    },
+                )
+            }
+        },
+        popupHost = {
+            searchStatus.SearchPager(
+                onSearchStatusChange = actions.onSearchStatusChange,
+                defaultResult = {},
+                searchBarTopPadding = dynamicTopPadding,
+            ) {
+                val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                ModuleList(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = bottomInnerPadding + CouiSpace.lg),
+                        .fillMaxSize()
+                        .overScrollVertical(),
+                    modules = uiState.searchResults,
+                    updateInfoMap = uiState.updateInfo,
+                    actions = actions,
+                    onModuleAddShortcut = ::onModuleAddShortcut,
+                    contentPadding = PaddingValues(
+                        top = 6.dp,
+                        start = 0.dp,
+                        end = 0.dp,
+                        bottom = maxOf(bottomInnerPadding, imeBottomPadding),
+                    ),
                 )
             }
-
-            snack?.let { data -> CouiRebootSnackbar(data, modifier = Modifier.align(Alignment.BottomCenter)) }
-        }
-    }
-}
-
-data class CouiRebootSnack(
-    val message: String,
-    val actionLabel: String,
-    val onAction: () -> Unit,
-)
-
-@Composable
-private fun CouiSortMenu(
-    sortActionFirst: Boolean,
-    sortEnabledFirst: Boolean,
-    onToggleSortActionFirst: () -> Unit,
-    onToggleSortEnabledFirst: () -> Unit,
-) {
-    val palette = LocalCouiPalette.current
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        Box(
-            modifier = Modifier
-                .size(CouiSpace.touchTarget)
-                .couiPressable(true, { expanded = true }, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8, showFocusRing = false),
-            contentAlignment = Alignment.Center,
-        ) {
-            CouiIcon(Icons.Filled.MoreVert, null, palette.text, Modifier.size(24.dp))
-        }
-        CouiMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-            CouiMenuItem(
-                text = stringResource(R.string.module_sort_action_first),
-                onClick = { onToggleSortActionFirst(); expanded = false },
+        },
+        snackbarHost = {
+            SnackbarHost(
+                state = snackbarHostState,
+                modifier = if (uiState.installButtonVisible) {
+                    Modifier
+                } else {
+                    // No FAB slot to stack above: keep the snackbar clear of the main bottom bar.
+                    Modifier.padding(bottom = bottomInnerPadding + 20.dp)
+                },
             )
-            CouiMenuItem(
-                text = stringResource(R.string.module_sort_enabled_first),
-                onClick = { onToggleSortEnabledFirst(); expanded = false },
-            )
-        }
-    }
-}
-
-@Composable
-private fun CouiModuleList(
-    bottomInnerPadding: Dp,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-    displayModules: List<Module>,
-    updateInfoMap: Map<String, ModuleUpdateInfo>,
-    actions: ModuleActions,
-    onModuleAddShortcut: (Module, ShortcutType) -> Unit,
-) {
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(CouiSpace.itemGap),
-        contentPadding = PaddingValues(
-            start = CouiSpace.pageGutter,
-            end = CouiSpace.pageGutter,
-            top = CouiSpace.sm,
-            bottom = bottomInnerPadding + CouiSpace.xl + CouiSpace.xl,
-        ),
-    ) {
-        items(displayModules, key = { it.id }, contentType = { "module" }) { module ->
-            CouiModuleItem(
-                module = module,
-                updateInfo = updateInfoMap[module.id] ?: ModuleUpdateInfo.Empty,
-                actions = actions,
-                onModuleAddShortcut = { type -> onModuleAddShortcut(module, type) },
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CouiModuleItem(
-    module: Module,
-    updateInfo: ModuleUpdateInfo,
-    actions: ModuleActions,
-    onModuleAddShortcut: (ShortcutType) -> Unit,
-) {
-    val palette = LocalCouiPalette.current
-    val maxLinesLimit = LocalModuleDescriptionMaxLines.current
-    var expanded by androidx.compose.runtime.saveable.rememberSaveable(module.id) { mutableStateOf(false) }
-    var descriptionCanExpand by androidx.compose.runtime.saveable.rememberSaveable(module.id) { mutableStateOf(true) }
-    val canOpenWebUi = module.hasWebUi && !module.remove && module.enabled
-
-    CouiCard(onClick = {
-        if (canOpenWebUi) actions.onOpenWebUi(module)
-        else if (module.description.isNotBlank() && descriptionCanExpand) expanded = !expanded
-    }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                CouiText(
-                    module.name,
-                    if (module.remove) palette.textMuted else palette.text,
-                    CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, maxLines = 1,
+        },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        if (uiState.magiskInstalled) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    stringResource(R.string.module_magisk_conflict),
+                    textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(CouiSpace.xs))
-                CouiText("${stringResource(R.string.module_version)}: ${module.version}", palette.textMuted, CouiType.caption, maxLines = 1)
-                CouiText("${stringResource(R.string.module_author)}: ${module.author}", palette.textMuted, CouiType.caption, maxLines = 1)
             }
-            Spacer(Modifier.width(CouiSpace.sm))
-            CouiSwitch(
-                checked = module.enabled,
-                onCheckedChange = { actions.onToggleModule(module) },
-                enabled = !module.update,
+            return@Scaffold
+        }
+        val layoutDirection = LocalLayoutDirection.current
+        searchStatus.SearchBox {
+            val pullToRefreshState = rememberPullToRefreshState()
+            val refreshTexts = listOf(
+                stringResource(R.string.refresh_pulling),
+                stringResource(R.string.refresh_release),
+                stringResource(R.string.refresh_refresh),
+                stringResource(R.string.refresh_complete),
             )
-        }
-        if (module.description.isNotBlank()) {
-            Spacer(Modifier.height(CouiSpace.sm))
-            CouiText(
-                module.description,
-                palette.textMuted,
-                CouiType.body,
-                lineHeight = CouiType.bodyLineHeight,
-                maxLines = if (expanded) Int.MAX_VALUE else maxLinesLimit,
+            val contentPadding = PaddingValues(
+                top = innerPadding.calculateTopPadding() + 6.dp,
+                start = innerPadding.calculateStartPadding(layoutDirection),
+                end = innerPadding.calculateEndPadding(layoutDirection),
+                bottom = bottomInnerPadding + FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
             )
-        }
-        val preinitWarning = module.preinitWarning()
-        if (module.metamodule || preinitWarning != null) {
-            Spacer(Modifier.height(CouiSpace.sm))
-            Row(horizontalArrangement = Arrangement.spacedBy(CouiSpace.sm)) {
-                if (module.metamodule) CouiStatusTag("META", tone = CouiTone.Info)
-                if (preinitWarning != null) CouiStatusTag(stringResource(preinitWarning), tone = CouiTone.Warning)
-            }
-        }
-        Spacer(Modifier.height(CouiSpace.sm))
-        Box(Modifier.fillMaxWidth().height(CouiSpace.hairline).background(palette.dividerOnSurface))
-        Spacer(Modifier.height(CouiSpace.sm))
-        CouiModuleActions(module, updateInfo, actions, onModuleAddShortcut)
-    }
-}
+            PullToRefresh(
+                isRefreshing = uiState.isRefreshing,
+                pullToRefreshState = pullToRefreshState,
+                onRefresh = {
+                    actions.onRefresh()
+                    refreshTick.intValue++
+                },
+                refreshTexts = refreshTexts,
+                contentPadding = contentPadding,
+            ) {
+                if (modules.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = innerPadding.calculateTopPadding(),
+                                start = innerPadding.calculateStartPadding(layoutDirection),
+                                end = innerPadding.calculateEndPadding(layoutDirection),
+                                bottom = bottomInnerPadding
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        // The refresh indicator doubles as the first-load hint;
+                        // only announce emptiness once loading has finished.
+                        // 读取失败优先于「空」：列表为空但 error 非空时说明是读不到，不是没装。
+                        when {
+                            uiState.error != null -> ModuleLoadErrorState(
+                                message = uiState.error,
+                                onRetry = {
+                                    actions.onRefresh()
+                                    refreshTick.intValue++
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                            )
 
-@Composable
-private fun CouiModuleActions(
-    module: Module,
-    updateInfo: ModuleUpdateInfo,
-    actions: ModuleActions,
-    onModuleAddShortcut: (ShortcutType) -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    val updateUrl = updateInfo.downloadUrl
-    val actionButtonsEnabled = !module.remove && module.enabled
-    val hasUpdate = updateUrl.isNotEmpty()
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(CouiSpace.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AnimatedVisibility(visible = actionButtonsEnabled, enter = fadeIn(), exit = fadeOut()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(CouiSpace.sm)) {
-                if (module.hasActionScript) {
-                    CouiButton(
-                        text = stringResource(R.string.action),
-                        onClick = { actions.onExecuteModuleAction(module) },
-                        style = CouiButtonStyle.Secondary,
-                        icon = Icons.Outlined.PlayArrow,
-                        modifier = Modifier
-                            .heightIn(min = 36.dp)
-                            .combinedClickable(
-                                onClick = { actions.onExecuteModuleAction(module) },
-                                onLongClick = { onModuleAddShortcut(ShortcutType.Action) },
-                            ),
-                    )
-                }
-                if (module.hasWebUi) {
-                    CouiButton(
-                        text = stringResource(R.string.open),
-                        onClick = { actions.onOpenWebUi(module) },
-                        style = CouiButtonStyle.Secondary,
-                        icon = Icons.Outlined.Code,
-                        modifier = Modifier
-                            .heightIn(min = 36.dp)
-                            .combinedClickable(
-                                onClick = { actions.onOpenWebUi(module) },
-                                onLongClick = { onModuleAddShortcut(ShortcutType.WebUI) },
-                            ),
-                    )
+                            uiState.hasLoaded -> Text(
+                                stringResource(R.string.module_empty),
+                                textAlign = TextAlign.Center,
+                                color = Color.Gray,
+                            )
+                        }
+                    }
+                } else {
+                    val latestModules = rememberUpdatedState(modules)
+                    val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
+                    ScrollToTopOnChange(
+                        listState,
+                        uiState.sortEnabledFirst,
+                        uiState.sortActionFirst,
+                        refreshTick.intValue,
+                        isBusy = { latestRefreshing.value },
+                    ) { latestModules.value }
+                    Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+                        ModuleList(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .scrollEndHaptic()
+                                .overScrollVertical()
+                                .nestedScroll(scrollBehavior.nestedScrollConnection),
+                            modules = modules,
+                            updateInfoMap = uiState.updateInfo,
+                            actions = actions,
+                            onModuleAddShortcut = { module, type ->
+                                onModuleAddShortcut(module, type)
+                            },
+                            contentPadding = contentPadding,
+                            listState = listState,
+                        )
+                    }
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
-        if (hasUpdate) {
-            CouiButton(
-                text = stringResource(R.string.module_update),
-                onClick = { scope.launch { actions.onRequestUpdateConfirmation(module, updateInfo) } },
-                style = CouiButtonStyle.Primary,
-                icon = Icons.Filled.Download,
-                modifier = Modifier.heightIn(min = 36.dp),
-            )
-        }
-        CouiButton(
-            text = stringResource(if (module.remove) R.string.undo else R.string.uninstall),
-            onClick = {
-                if (module.remove) actions.onUndoUninstallModule(module)
-                else actions.onRequestUninstallConfirmation(module)
-            },
-            style = CouiButtonStyle.Destructive,
-            icon = if (module.remove) Icons.Outlined.Refresh else Icons.Filled.Delete,
-            modifier = Modifier.heightIn(min = 36.dp),
-        )
     }
+    ModuleShortcutDialog(
+        show = showShortcutDialog.value,
+        onDismissRequest = { showShortcutDialog.value = false },
+        shortcutState = shortcutState,
+        onPickShortcutIcon = { pickShortcutIconLauncher.launch("image/*") },
+        onDeleteShortcut = {
+            shortcutState.deleteShortcut(context)
+            showShortcutDialog.value = false
+        },
+        onConfirmShortcut = {
+            shortcutState.createShortcut(context)
+            showShortcutDialog.value = false
+        },
+    )
 }
 
 @Composable
-private fun CouiRebootSnackbar(data: CouiRebootSnack, modifier: Modifier = Modifier) {
-    val palette = LocalCouiPalette.current
-    CouiCard(modifier = modifier.padding(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.lg)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CouiText(data.message, palette.text, CouiType.body, modifier = Modifier.weight(1f), maxLines = 3)
-            Spacer(Modifier.width(CouiSpace.sm))
-            CouiButton(data.actionLabel, data.onAction, style = CouiButtonStyle.Ghost)
-        }
-    }
-}
-
-@Composable
-private fun CouiModuleConfirmDialog(
-    state: ModuleConfirmDialogState,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    CouiDialogFrame(
-        visible = true,
-        onDismissRequest = onDismiss,
-        title = state.title,
-    ) {
-        if (state.content != null) {
-            CouiText(state.content, LocalCouiPalette.current.textMuted, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 12)
-        }
-        CouiDialogActions(
-            confirmText = state.confirm ?: stringResource(android.R.string.ok),
-            onConfirm = onConfirm,
-            confirmDestructive = state.request is ModuleConfirmRequest.Uninstall,
-            dismissText = state.dismiss ?: stringResource(android.R.string.cancel),
-            onDismiss = onDismiss,
-        )
-    }
-}
-
-@Composable
-private fun CouiModuleShortcutSheet(
+private fun ModuleShortcutDialog(
+    show: Boolean,
+    onDismissRequest: () -> Unit,
     shortcutState: ModuleShortcutState,
-    onDismiss: () -> Unit,
     onPickShortcutIcon: () -> Unit,
     onDeleteShortcut: () -> Unit,
     onConfirmShortcut: () -> Unit,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val palette = LocalCouiPalette.current
 
     fun copyShortcutUrl() {
         val url = shortcutState.buildShortcutUrl() ?: return
@@ -566,53 +592,481 @@ private fun CouiModuleShortcutSheet(
         Toast.makeText(context, resources.getString(R.string.module_shortcut_scheme_copied), Toast.LENGTH_SHORT).show()
     }
 
-    CouiDialogFrame(
-        visible = true,
-        onDismissRequest = onDismiss,
+    OverlayDialog(
+        show = show,
         title = stringResource(R.string.module_shortcut_title),
+        onDismissRequest = onDismissRequest,
+        content = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .padding(vertical = 16.dp)
+                        .size(100.dp)
+                        .clip(RoundedCornerShape(25.dp))
+                ) {
+                    val preview = shortcutState.previewIcon
+                    if (preview != null) {
+                        Image(
+                            bitmap = preview,
+                            modifier = Modifier.size(100.dp),
+                            contentDescription = null,
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(100.dp)
+                                .background(Color.White)
+                        )
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_logo_rounded),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+                Row {
+                    TextButton(
+                        modifier = Modifier.weight(1f),
+                        text = stringResource(id = R.string.module_shortcut_icon_pick),
+                        onClick = onPickShortcutIcon,
+                    )
+                    AnimatedVisibility(
+                        visible = shortcutState.iconUri != shortcutState.defaultShortcutIconUri,
+                        enter = expandHorizontally() + slideInHorizontally(initialOffsetX = { it }),
+                        exit = shrinkHorizontally() + slideOutHorizontally(targetOffsetX = { it }),
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    ) {
+                        IconButton(
+                            onClick = shortcutState::resetIconToDefault,
+                            modifier = Modifier.padding(start = 12.dp)
+                        ) {
+                            Icon(
+                                imageVector = COUIIcons.Undo,
+                                contentDescription = null,
+                                tint = colorScheme.labelPrimary,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                }
+                TextField(
+                    value = shortcutState.name,
+                    onValueChange = shortcutState::updateName,
+                    label = stringResource(id = R.string.module_shortcut_name_label)
+                )
+                if (shortcutState.hasExistingShortcut) {
+                    TextButton(
+                        text = stringResource(id = R.string.module_shortcut_delete),
+                        onClick = onDeleteShortcut,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                TextButton(
+                    text = stringResource(id = R.string.module_shortcut_copy_scheme),
+                    onClick = ::copyShortcutUrl,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    TextButton(
+                        text = stringResource(id = android.R.string.cancel),
+                        onClick = onDismissRequest,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        text = if (shortcutState.hasExistingShortcut) {
+                            stringResource(id = R.string.module_update)
+                        } else {
+                            stringResource(id = android.R.string.ok)
+                        },
+                        onClick = onConfirmShortcut,
+                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun ModuleList(
+    modifier: Modifier = Modifier,
+    modules: List<Module>,
+    updateInfoMap: Map<String, ModuleUpdateInfo>,
+    actions: ModuleActions,
+    onModuleAddShortcut: (Module, ShortcutType) -> Unit,
+    contentPadding: PaddingValues,
+    listState: LazyListState = rememberLazyListState(),
+) {
+    val loadingDialog = rememberLoadingDialog()
+    val scope = rememberCoroutineScope()
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxHeight(),
+        contentPadding = contentPadding,
+        overscrollEffect = null,
     ) {
-        androidx.compose.foundation.layout.Box(
-            modifier = Modifier
-                .size(88.dp)
-                .background(palette.bar, androidx.compose.foundation.shape.RoundedCornerShape(CouiRadius.r12)),
-            contentAlignment = Alignment.Center,
-        ) {
-            val preview = shortcutState.previewIcon
-            if (preview != null) {
-                androidx.compose.foundation.Image(bitmap = preview, contentDescription = null, modifier = Modifier.size(80.dp))
-            } else {
-                androidx.compose.foundation.Image(
-                    painter = painterResource(id = R.drawable.ic_logo_rounded),
-                    contentDescription = null,
-                    modifier = Modifier.size(80.dp),
+        items(
+            items = modules,
+            key = { it.id },
+            contentType = { "module" }
+        ) { module ->
+            val currentModuleState = rememberUpdatedState(module)
+            val moduleUpdateInfo = updateInfoMap[module.id] ?: ModuleUpdateInfo.Empty
+            val content: @Composable () -> Unit = {
+                ModuleItem(
+                    module = module,
+                    updateUrl = moduleUpdateInfo.downloadUrl,
+                    onUninstall = {
+                        actions.onRequestUninstallConfirmation(currentModuleState.value)
+                    },
+                    onUndoUninstall = {
+                        scope.launch {
+                            loadingDialog.withLoading { actions.onUndoUninstallModule(module) }
+                        }
+                    },
+                    onCheckChanged = { _: Boolean ->
+                        scope.launch {
+                            loadingDialog.withLoading {
+                                actions.onToggleModule(module)
+                            }
+                        }
+                    },
+                    onUpdate = {
+                        scope.launch {
+                            loadingDialog.withLoading {
+                                actions.onRequestUpdateConfirmation(currentModuleState.value, moduleUpdateInfo)
+                            }
+                        }
+                    },
+                    onExecuteAction = {
+                        actions.onExecuteModuleAction(currentModuleState.value)
+                    },
+                    onAddActionShortcut = { type: ShortcutType ->
+                        onModuleAddShortcut(currentModuleState.value, type)
+                    },
+                    onOpenWebUi = {
+                        if (module.hasWebUi) {
+                            actions.onOpenWebUi(module)
+                        }
+                    }
                 )
             }
+
+            content()
         }
-        Spacer(Modifier.height(CouiSpace.md))
-        Row(horizontalArrangement = Arrangement.spacedBy(CouiSpace.sm)) {
-            CouiButton(stringResource(R.string.module_shortcut_icon_pick), onPickShortcutIcon, style = CouiButtonStyle.Secondary, modifier = Modifier.weight(1f))
-            if (shortcutState.iconUri != shortcutState.defaultShortcutIconUri) {
-                CouiButton(stringResource(R.string.module_shortcut_name_label), shortcutState::resetIconToDefault, style = CouiButtonStyle.Ghost, icon = Icons.Outlined.Refresh)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ModuleItem(
+    module: Module,
+    updateUrl: String,
+    onUndoUninstall: () -> Unit,
+    onUninstall: () -> Unit,
+    onCheckChanged: (Boolean) -> Unit,
+    onUpdate: () -> Unit,
+    onExecuteAction: () -> Unit,
+    onAddActionShortcut: (ShortcutType) -> Unit,
+    onOpenWebUi: () -> Unit
+) {
+    val secondaryContainer = colorScheme.secondaryContainer.copy(alpha = 0.8f)
+    val actionIconTint = colorScheme.labelPrimary.copy(alpha = if (isInDarkTheme()) 0.7f else 0.9f)
+    val updateBg = colorScheme.secondary.copy(alpha = 0.6f)
+    val updateTint = colorScheme.primaryText.copy(alpha = 0.8f)
+    val hasUpdate = updateUrl.isNotEmpty()
+    val textDecoration = if (module.remove) TextDecoration.LineThrough else null
+    val hasDescription = module.description.isNotBlank()
+    val maxLinesLimit = LocalModuleDescriptionMaxLines.current
+    var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 12.dp),
+        insideMargin = PaddingValues(16.dp),
+        onClick = if (hasDescription) {
+            { expanded = !expanded }
+        } else null
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 4.dp)
+            ) {
+                val moduleVersion = stringResource(id = R.string.module_version)
+                val moduleAuthor = stringResource(id = R.string.module_author)
+
+                SubcomposeLayout { constraints ->
+                    val spacingPx = 6.dp.roundToPx()
+                    var nameTextLayout: TextLayoutResult? = null
+                    val metaPlaceable = if (module.metamodule) {
+                        subcompose("meta") {
+                            Text(
+                                text = "META",
+                                fontSize = 12.sp,
+                                color = updateTint,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(updateBg)
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                                fontWeight = FontWeight(750),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }.first().measure(Constraints(0, constraints.maxWidth, 0, constraints.maxHeight))
+                    } else null
+
+                    val reserved = (metaPlaceable?.width ?: 0) + if (metaPlaceable != null) spacingPx else 0
+                    val nameMax = (constraints.maxWidth - reserved).coerceAtLeast(0)
+                    val namePlaceable = subcompose("name") {
+                        Text(
+                            text = module.name,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight(550),
+                            color = colorScheme.labelPrimary,
+                            textDecoration = textDecoration,
+                            onTextLayout = { nameTextLayout = it }
+                        )
+                    }.first().measure(Constraints(constraints.minWidth, nameMax, constraints.minHeight, constraints.maxHeight))
+
+                    val width = (namePlaceable.width + reserved).coerceIn(constraints.minWidth, constraints.maxWidth)
+                    val height = maxOf(namePlaceable.height, metaPlaceable?.height ?: 0)
+
+                    layout(width, height) {
+                        namePlaceable.placeRelative(0, 0)
+                        val endX = nameTextLayout?.let { layoutRes ->
+                            val last = (layoutRes.lineCount - 1).coerceAtLeast(0)
+                            layoutRes.getLineRight(last).toInt()
+                        } ?: namePlaceable.width
+                        metaPlaceable?.placeRelative(endX + spacingPx, (height - (metaPlaceable.height)) / 2)
+                    }
+                }
+                Text(
+                    text = "$moduleVersion: ${module.version}",
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 2.dp),
+                    fontWeight = FontWeight(550),
+                    color = colorScheme.labelSecondaryVariant,
+                    textDecoration = textDecoration
+                )
+                Text(
+                    text = "$moduleAuthor: ${module.author}",
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(bottom = 1.dp),
+                    fontWeight = FontWeight(550),
+                    color = colorScheme.labelSecondaryVariant,
+                    textDecoration = textDecoration
+                )
+                module.preinitWarning()?.let {
+                    Text(
+                        text = stringResource(it),
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(bottom = 1.dp),
+                        fontWeight = FontWeight(550),
+                        color = colorScheme.error
+                    )
+                }
+            }
+            Switch(
+                enabled = !module.update,
+                checked = module.enabled,
+                onCheckedChange = {
+                    if (it != module.enabled) onCheckChanged(it)
+                }
+            )
+        }
+
+        if (hasDescription) {
+            ExpandableDescriptionText(
+                text = module.description,
+                expanded = expanded,
+                maxLinesLimit = maxLinesLimit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp),
+                fontSize = 14.sp,
+                color = colorScheme.labelSecondaryVariant,
+                textDecoration = textDecoration
+            )
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 8.dp),
+            thickness = 0.5.dp,
+            color = colorScheme.outline.copy(alpha = 0.5f)
+        )
+
+        Row {
+            AnimatedVisibility(
+                visible = module.enabled && !module.remove && !module.update,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (module.hasActionScript) {
+                        Row(
+                            modifier = Modifier
+                                .heightIn(min = 35.dp)
+                                .widthIn(min = 35.dp)
+                                .clip(CircleShape)
+                                .background(secondaryContainer)
+                                .combinedClickable(
+                                    onClick = onExecuteAction,
+                                    onLongClick = { onAddActionShortcut(ShortcutType.Action) }
+                                )
+                                .padding(
+                                    start = if (!module.hasWebUi && !hasUpdate) 6.dp else 0.dp,
+                                    end = if (!module.hasWebUi && !hasUpdate) 8.dp else 0.dp,
+                                ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(24.dp),
+                                imageVector = Icons.Rounded.PlayArrow,
+                                tint = actionIconTint,
+                                contentDescription = stringResource(R.string.action)
+                            )
+                            if (!module.hasWebUi && !hasUpdate) {
+                                Text(
+                                    modifier = Modifier.padding(start = 3.dp, end = 4.dp),
+                                    text = stringResource(R.string.action),
+                                    color = actionIconTint,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 15.sp,
+                                )
+                            }
+                        }
+                    }
+                    if (module.hasWebUi) {
+                        Row(
+                            modifier = Modifier
+                                .heightIn(min = 35.dp)
+                                .widthIn(min = 35.dp)
+                                .clip(CircleShape)
+                                .background(secondaryContainer)
+                                .combinedClickable(
+                                    onClick = onOpenWebUi,
+                                    onLongClick = { onAddActionShortcut(ShortcutType.WebUI) }
+                                )
+                                .padding(horizontal = if (!module.hasActionScript && !hasUpdate) 10.dp else 0.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(22.dp),
+                                imageVector = Icons.Rounded.Code,
+                                tint = actionIconTint,
+                                contentDescription = stringResource(R.string.open)
+                            )
+                            if (!module.hasActionScript && !hasUpdate) {
+                                Text(
+                                    modifier = Modifier.padding(start = 4.dp, end = 2.dp),
+                                    text = stringResource(R.string.open),
+                                    color = actionIconTint,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 15.sp,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            AnimatedVisibility(
+                visible = hasUpdate,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                IconButton(
+                    modifier = Modifier.padding(end = 8.dp),
+                    backgroundColor = updateBg,
+                    enabled = !module.remove,
+                    minHeight = 35.dp,
+                    minWidth = 35.dp,
+                    onClick = onUpdate,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(20.dp),
+                            imageVector = COUIIcons.UploadCloud,
+                            tint = updateTint,
+                            contentDescription = stringResource(R.string.module_update),
+                        )
+                        Text(
+                            modifier = Modifier.padding(start = 4.dp, end = 3.dp),
+                            text = stringResource(R.string.module_update),
+                            color = updateTint,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 15.sp
+                        )
+                    }
+                }
+            }
+            IconButton(
+                minHeight = 35.dp,
+                minWidth = 35.dp,
+                onClick = if (module.remove) onUndoUninstall else onUninstall,
+                backgroundColor = if (module.remove) {
+                    secondaryContainer.copy(alpha = 0.8f)
+                } else {
+                    secondaryContainer
+                },
+            ) {
+                val animatedPadding by animateDpAsState(
+                    targetValue = if (!hasUpdate) 10.dp else 0.dp,
+                    animationSpec = tween(durationMillis = 300)
+                )
+                Row(
+                    modifier = Modifier.padding(horizontal = animatedPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        imageVector = if (module.remove) {
+                            COUIIcons.Undo
+                        } else {
+                            COUIIcons.Delete
+                        },
+                        tint = actionIconTint,
+                        contentDescription = null
+                    )
+                    AnimatedVisibility(
+                        visible = !hasUpdate,
+                        enter = expandHorizontally(),
+                        exit = shrinkHorizontally()
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(start = 4.dp, end = 3.dp),
+                            text = stringResource(
+                                if (module.remove) R.string.undo else R.string.uninstall
+                            ),
+                            color = actionIconTint,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 15.sp
+                        )
+                    }
+                }
             }
         }
-        Spacer(Modifier.height(CouiSpace.md))
-        CouiTextField(
-            value = shortcutState.name,
-            onValueChange = shortcutState::updateName,
-            label = stringResource(R.string.module_shortcut_name_label),
-            singleLine = true,
-        )
-        Spacer(Modifier.height(CouiSpace.md))
-        CouiButton(stringResource(R.string.module_shortcut_copy_scheme), ::copyShortcutUrl, style = CouiButtonStyle.Secondary, icon = Icons.Outlined.Link, modifier = Modifier.fillMaxWidth())
-        if (shortcutState.hasExistingShortcut) {
-            Spacer(Modifier.height(CouiSpace.sm))
-            CouiButton(stringResource(R.string.module_shortcut_delete), onDeleteShortcut, style = CouiButtonStyle.Destructive, icon = Icons.Filled.Delete, modifier = Modifier.fillMaxWidth())
-        }
-        CouiDialogActions(
-            confirmText = if (shortcutState.hasExistingShortcut) stringResource(R.string.module_update) else stringResource(android.R.string.ok),
-            onConfirm = onConfirmShortcut,
-            dismissText = stringResource(android.R.string.cancel),
-            onDismiss = onDismiss,
-        )
     }
 }

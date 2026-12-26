@@ -16,14 +16,10 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
-import org.musu.next.ui.component.coui.CouiBottomBar
-import org.musu.next.ui.component.coui.CouiSideRail
-import org.musu.next.ui.component.life.LifeBottomBar
-import org.musu.next.ui.component.life.LifeSideRail
 import org.musu.next.ui.util.shouldShowSplitPane
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.utils.springAnimateToPage
+import io.github.suqi8.coui.kmp.blur.Backdrop
+import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import org.musu.next.ui.util.springAnimateToPage
 
 class MainPagerState(
     val pagerState: PagerState,
@@ -109,7 +105,7 @@ internal fun badgeFor(index: Int, state: NavigationBadgeState): NavBadge? = when
 
 @Composable
 fun useNavigationRail(enableFloatingBottomBar: Boolean): Boolean {
-    return shouldShowSplitPane() && !(LocalUiMode.current == UiMode.Miuix && enableFloatingBottomBar)
+    return shouldShowSplitPane() && !(LocalUiMode.current == UiMode.Coui && enableFloatingBottomBar)
 }
 
 @Composable
@@ -120,9 +116,7 @@ fun BottomBar(
     modifier: Modifier = Modifier,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Life -> LifeBottomBar(navigationBadge, modifier)
-        UiMode.Coui -> CouiBottomBar(navigationBadge, modifier)
-        UiMode.Miuix -> BottomBarMiuix(blurBackdrop, backdrop, navigationBadge, modifier)
+        UiMode.Coui -> BottomBarCoui(blurBackdrop, backdrop, navigationBadge, modifier)
         UiMode.Material -> BottomBarMaterial(navigationBadge)
     }
 }
@@ -133,9 +127,7 @@ fun SideRail(
     modifier: Modifier = Modifier,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Life -> LifeSideRail(navigationBadge, modifier)
-        UiMode.Coui -> CouiSideRail(navigationBadge, modifier)
-        UiMode.Miuix -> NavigationRailMiuix(navigationBadge, modifier)
+        UiMode.Coui -> NavigationRailCoui(navigationBadge, modifier)
         UiMode.Material -> NavigationRailMaterial(navigationBadge, modifier)
     }
 }

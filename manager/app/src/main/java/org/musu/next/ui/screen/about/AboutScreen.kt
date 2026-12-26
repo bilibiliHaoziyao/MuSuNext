@@ -34,9 +34,7 @@ fun AboutScreen() {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Miuix -> AboutScreenMiuix(state, actions)
-        UiMode.Material -> AboutScreenMaterial(state, actions)
-        UiMode.Life -> AboutScreenLife(state, actions)
         UiMode.Coui -> AboutScreenCoui(state, actions)
+        UiMode.Material -> AboutScreenMaterial(state, actions)
     }
 }

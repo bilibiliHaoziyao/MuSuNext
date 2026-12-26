@@ -39,7 +39,12 @@ class SettingsRepositoryImpl : SettingsRepository {
     }
 
     override var uiMode: String
-        get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
+        get() {
+            val raw = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
+            val normalized = UiMode.fromValue(raw).value
+            if (raw != normalized) prefs.edit { putString("ui_mode", normalized) }
+            return normalized
+        }
         set(value) = prefs.edit { putString("ui_mode", value) }
 
     override var customManagerTitle: String
@@ -58,8 +63,8 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getInt("color_mode", 0)
         set(value) = prefs.edit { putInt("color_mode", value) }
 
-    override var miuixMonet: Boolean
-        get() = prefs.getBoolean("miuix_monet", false)
+    override var couiMonet: Boolean
+        get() = prefs.getBoolean("miuix_monet", false) // 沿用旧键名以保留用户设置
         set(value) = prefs.edit { putBoolean("miuix_monet", value) }
 
     override var keyColor: Int

@@ -24,17 +24,11 @@ import androidx.core.net.toUri
 import org.musu.next.R
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
-import org.musu.next.ui.component.coui.CouiDialogActions
-import org.musu.next.ui.component.coui.CouiDialogFrame
-import org.musu.next.ui.component.coui.CouiTextField
-import org.musu.next.ui.component.life.LifeDialogActions
-import org.musu.next.ui.component.life.LifeDialogFrame
-import org.musu.next.ui.component.life.LifeTextField
 import org.musu.next.ui.component.material.ExpressiveDialog
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.window.WindowDialog
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.window.WindowDialog
 
 @Composable
 fun DownloadDialog(
@@ -43,9 +37,7 @@ fun DownloadDialog(
     onDismiss: () -> Unit,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Life -> DownloadDialogLife(show, onConfirm, onDismiss)
         UiMode.Coui -> DownloadDialogCoui(show, onConfirm, onDismiss)
-        UiMode.Miuix -> DownloadDialogMiuix(show, onConfirm, onDismiss)
         UiMode.Material -> DownloadDialogMaterial(show, onConfirm, onDismiss)
     }
 }
@@ -53,72 +45,10 @@ fun DownloadDialog(
 /**
  * COUI 版下载对话框：与另三套同一套校验（[isValidUrl]）与回调语义，输入框为自绘 [CouiTextField]。
  */
-@Composable
-private fun DownloadDialogCoui(
-    show: Boolean,
-    onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    if (!show) return
-
-    var url by remember { mutableStateOf("") }
-    CouiDialogFrame(
-        visible = show,
-        onDismissRequest = onDismiss,
-        title = stringResource(R.string.download_dialog_title),
-    ) {
-        CouiTextField(
-            value = url,
-            onValueChange = { url = it },
-            placeholder = stringResource(R.string.download_dialog_msg),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        )
-        CouiDialogActions(
-            confirmText = stringResource(android.R.string.ok),
-            onConfirm = { onConfirm(url.trim()) },
-            confirmEnabled = isValidUrl(url.trim()),
-            dismissText = stringResource(android.R.string.cancel),
-            onDismiss = onDismiss,
-        )
-    }
-}
-
 /**
  * Life 版下载对话框：与另两套同一套校验（[isValidUrl]）与回调语义，只换视觉层。
  * 输入框为自绘 [LifeTextField]，URL 键盘类型保持一致。
  */
-@Composable
-private fun DownloadDialogLife(
-    show: Boolean,
-    onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    if (!show) return
-
-    var url by remember { mutableStateOf("") }
-    LifeDialogFrame(
-        visible = show,
-        onDismissRequest = onDismiss,
-        title = stringResource(R.string.download_dialog_title),
-    ) {
-        LifeTextField(
-            value = url,
-            onValueChange = { url = it },
-            placeholder = stringResource(R.string.download_dialog_msg),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        )
-        LifeDialogActions(
-            confirmText = stringResource(android.R.string.ok),
-            onConfirm = { onConfirm(url.trim()) },
-            confirmEnabled = isValidUrl(url.trim()),
-            dismissText = stringResource(android.R.string.cancel),
-            onDismiss = onDismiss,
-        )
-    }
-}
-
 @Composable
 private fun DownloadDialogMaterial(
     show: Boolean,
@@ -158,7 +88,7 @@ private fun DownloadDialogMaterial(
 }
 
 @Composable
-private fun DownloadDialogMiuix(
+private fun DownloadDialogCoui(
     show: Boolean,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,

@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 
 @Composable
 fun MarkdownContent(
@@ -44,15 +44,12 @@ fun MarkdownContent(
     )
     val containerColor = when (uiMode) {
         UiMode.Material -> MaterialTheme.colorScheme.surfaceContainerHigh
-        UiMode.Miuix -> null
-        UiMode.Life -> null
-        // COUI 走自绘 token，不借用 M3 tonal 容器（下方 loading 用 CouiIndeterminateBar）。
         UiMode.Coui -> null
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .let { if (uiMode == UiMode.Miuix) it.animateContentSize(animationSpec = tween(durationMillis = 300)) else it }
+            .let { if (uiMode == UiMode.Coui) it.animateContentSize(animationSpec = tween(durationMillis = 300)) else it }
     ) {
         Box(
             modifier = Modifier
@@ -76,16 +73,8 @@ fun MarkdownContent(
                 contentAlignment = Alignment.Center,
             ) {
                 when (LocalUiMode.current) {
-                    UiMode.Life -> Box(modifier = Modifier.width(120.dp)) {
-                        org.musu.next.ui.component.life.LifeIndeterminateBar()
-                    }
-
-                    UiMode.Coui -> Box(modifier = Modifier.width(120.dp)) {
-                        org.musu.next.ui.component.coui.CouiIndeterminateBar()
-                    }
-
                     UiMode.Material -> LoadingIndicator()
-                    UiMode.Miuix -> InfiniteProgressIndicator()
+                    UiMode.Coui -> InfiniteProgressIndicator()
                 }
             }
         }

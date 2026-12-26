@@ -120,7 +120,7 @@ import org.musu.next.ui.screen.scriptrun.lastRunText
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
 import org.musu.next.ui.util.isDownloadAvailable
 import org.musu.next.ui.util.rememberContentReady
-import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+import org.musu.next.ui.util.PagerNavigationSpringSpec
 import java.text.NumberFormat
 
 @SuppressLint("LocalContextGetResourceValueCall")

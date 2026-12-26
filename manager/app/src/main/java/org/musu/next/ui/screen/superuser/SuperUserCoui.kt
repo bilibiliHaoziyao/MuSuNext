@@ -1,353 +1,625 @@
 package org.musu.next.ui.screen.superuser
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Article
-import androidx.compose.material.icons.automirrored.rounded.Sort
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.musu.next.R
 import org.musu.next.data.model.AppInfo
 import org.musu.next.ui.component.AppIconImage
-import org.musu.next.ui.component.SearchStatus
+import org.musu.next.ui.component.ListPopupDefaults
 import org.musu.next.ui.component.ScrollToTopOnChange
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiMenuPopup
-import org.musu.next.ui.component.coui.CouiTag
-import org.musu.next.ui.component.coui.CouiTextField
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTone
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.SearchStatus
+import org.musu.next.ui.component.coui.SearchBarFake
+import org.musu.next.ui.component.coui.SearchBox
+import org.musu.next.ui.component.coui.SearchPager
+import org.musu.next.ui.component.statustag.StatusTag
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.theme.isInDarkTheme
+import org.musu.next.ui.util.BlurredBar
 import org.musu.next.ui.util.ownerNameForUid
+import org.musu.next.ui.util.rememberBlurBackdrop
 import org.musu.next.ui.viewmodel.AppSortType
+import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.DropdownImpl
+import io.github.suqi8.coui.kmp.basic.HorizontalDivider
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.ListPopupColumn
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.PopupPositionProvider
+import io.github.suqi8.coui.kmp.basic.PullToRefresh
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.rememberPullToRefreshState
+import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.basic.ArrowRight
+import io.github.suqi8.coui.kmp.icon.extended.MoreCircle
+import io.github.suqi8.coui.kmp.icon.extended.Notes
+import io.github.suqi8.coui.kmp.icon.extended.Sort
+import io.github.suqi8.coui.kmp.overlay.OverlayListPopup
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
+import io.github.suqi8.coui.kmp.utils.overScrollVertical
+import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
-/**
- * COUI variant of [SuperUserPagerLife]. 状态读取 / actions 与 Life 版一致，仅换 COUI 视觉。
- */
 @Composable
 fun SuperUserPagerCoui(
     uiState: SuperUserUiState,
     actions: SuperUserActions,
     bottomInnerPadding: Dp,
 ) {
-    val listState = rememberLazyListState()
-    val searchListState = rememberLazyListState()
-    var refreshTick by remember { mutableIntStateOf(0) }
-    var localSearchText by remember { mutableStateOf(uiState.searchStatus.searchText) }
-    var expandedSearchUids by remember { mutableStateOf(setOf<Int>()) }
-    var showSortMenu by remember { mutableStateOf(false) }
-    var showMoreMenu by remember { mutableStateOf(false) }
-    val searching = uiState.searchStatus.shouldExpand()
+    val searchStatus = uiState.searchStatus
+    val enableBlur = LocalEnableBlur.current
+    val density = LocalDensity.current
 
-    LaunchedEffect(uiState.searchStatus.searchText) {
-        localSearchText = uiState.searchStatus.searchText
+    val scrollBehavior = COUIScrollBehavior()
+    val dynamicTopPadding by remember {
+        derivedStateOf { 12.dp * (1f - scrollBehavior.state.collapsedFraction) }
     }
-    val latestGroupedApps = rememberUpdatedState(uiState.groupedApps)
-    val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
-    ScrollToTopOnChange(
-        listState,
-        uiState.sortConfig,
-        uiState.showSystemApps,
-        uiState.showOnlyPrimaryUserApps,
-        refreshTick,
-        isBusy = { latestRefreshing.value },
-    ) { latestGroupedApps.value }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(
-            title = stringResource(R.string.superuser),
-            navigationIcon = Icons.AutoMirrored.Rounded.Article,
-            navigationIconContentDescription = stringResource(R.string.settings_sulog),
-            onNavigationClick = actions.onOpenSulog,
-            actions = {
-                CouiIconAction(Icons.Rounded.Search, stringResource(R.string.sulog_filter_title)) {
-                    actions.onSearchStatusChange(uiState.searchStatus.copy(current = SearchStatus.Status.EXPANDED))
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+
+    Scaffold(
+        topBar = {
+            BlurredBar(backdrop) {
+                searchStatus.TopAppBarAnim(backgroundColor = barColor) {
+                    TopAppBar(
+                        color = barColor,
+                        title = stringResource(R.string.superuser),
+                        navigationIcon = {
+                            IconButton(
+                                onClick = actions.onOpenSulog,
+                            ) {
+                                Icon(
+                                    imageVector = COUIIcons.Notes,
+                                    tint = colorScheme.labelPrimary,
+                                    contentDescription = stringResource(R.string.settings_sulog)
+                                )
+                            }
+                        },
+                        actions = {
+                            Box {
+                                val showSortPopup = remember { mutableStateOf(false) }
+                                OverlayListPopup(
+                                    show = showSortPopup.value,
+                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                    alignment = PopupPositionProvider.Align.TopEnd,
+                                    onDismissRequest = { showSortPopup.value = false },
+                                    content = {
+                                        ListPopupColumn {
+                                            val sortEntries = listOf(
+                                                AppSortType.NAME to R.string.sort_by_name,
+                                                AppSortType.PACKAGE_NAME to R.string.sort_by_package_name,
+                                                AppSortType.INSTALL_TIME to R.string.sort_by_install_time,
+                                                AppSortType.UPDATE_TIME to R.string.sort_by_update_time,
+                                            )
+                                            val sortConfig = uiState.sortConfig
+                                            val sortGroupSize = sortEntries.size + 1
+
+                                            sortEntries.forEachIndexed { index, (type, resId) ->
+                                                DropdownImpl(
+                                                    text = stringResource(resId),
+                                                    optionSize = sortGroupSize,
+                                                    isSelected = sortConfig.sortType == type,
+                                                    index = index,
+                                                    onSelectedIndexChange = {
+                                                        actions.onUpdateSortConfig(sortConfig.withType(type))
+                                                        showSortPopup.value = false
+                                                    }
+                                                )
+                                            }
+
+                                            HorizontalDivider(
+                                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                                                thickness = 1.5.dp,
+                                            )
+
+                                            DropdownImpl(
+                                                text = stringResource(R.string.sort_reverse),
+                                                optionSize = sortGroupSize,
+                                                isSelected = sortConfig.reversed,
+                                                index = sortEntries.size,
+                                                onSelectedIndexChange = {
+                                                    actions.onUpdateSortConfig(sortConfig.toggleReversed())
+                                                    showSortPopup.value = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                )
+
+                                IconButton(
+                                    onClick = { showSortPopup.value = true },
+                                    holdDownState = showSortPopup.value,
+                                ) {
+                                    Icon(
+                                        imageVector = COUIIcons.Sort,
+                                        tint = colorScheme.labelPrimary,
+                                        contentDescription = stringResource(R.string.menu_sort)
+                                    )
+                                }
+                            }
+
+                            Box {
+                                val showTopPopup = remember { mutableStateOf(false) }
+                                OverlayListPopup(
+                                    show = showTopPopup.value,
+                                    popupPositionProvider = ListPopupDefaults.MenuPositionProvider,
+                                    alignment = PopupPositionProvider.Align.TopEnd,
+                                    onDismissRequest = {
+                                        showTopPopup.value = false
+                                    },
+                                    content = {
+                                        val isMultiUser = uiState.userIds.size > 1
+                                        val size = if (isMultiUser) 2 else 1
+                                        ListPopupColumn {
+                                            DropdownImpl(
+                                                text = stringResource(R.string.show_system_apps),
+                                                isSelected = uiState.showSystemApps,
+                                                optionSize = size,
+                                                onSelectedIndexChange = {
+                                                    actions.onToggleShowSystemApps()
+                                                    showTopPopup.value = false
+                                                },
+                                                index = 0
+                                            )
+                                            if (isMultiUser) {
+                                                DropdownImpl(
+                                                    text = stringResource(R.string.show_only_primary_user_apps),
+                                                    isSelected = uiState.showOnlyPrimaryUserApps,
+                                                    optionSize = size,
+                                                    onSelectedIndexChange = {
+                                                        actions.onToggleShowOnlyPrimaryUserApps()
+                                                        showTopPopup.value = false
+                                                    },
+                                                    index = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                )
+                                IconButton(
+                                    onClick = {
+                                        showTopPopup.value = true
+                                    },
+                                    holdDownState = showTopPopup.value
+                                ) {
+                                    Icon(
+                                        imageVector = COUIIcons.MoreCircle,
+                                        tint = colorScheme.labelPrimary,
+                                        contentDescription = null
+                                    )
+                                }
+                            }
+                        },
+                        scrollBehavior = scrollBehavior,
+                        bottomContent = {
+                            Box(
+                                modifier = Modifier
+                                    .alpha(if (searchStatus.isCollapsed()) 1f else 0f)
+                                    .onGloballyPositioned { coordinates ->
+                                        with(density) {
+                                            val newOffsetY = coordinates.positionInWindow().y.toDp()
+                                            if (searchStatus.offsetY != newOffsetY) {
+                                                actions.onSearchStatusChange(searchStatus.copy(offsetY = newOffsetY))
+                                            }
+                                        }
+                                    }
+                                    .then(
+                                        if (searchStatus.isCollapsed()) {
+                                            Modifier.pointerInput(Unit) {
+                                                detectTapGestures {
+                                                    actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDING))
+                                                }
+                                            }
+                                        } else Modifier,
+                                    ),
+                            ) {
+                                SearchBarFake(searchStatus.label, dynamicTopPadding)
+                            }
+                        }
+                    )
                 }
-                CouiIconAction(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.menu_sort)) {
-                    showSortMenu = !showSortMenu
-                    showMoreMenu = false
-                }
-                CouiIconAction(Icons.Rounded.MoreVert, stringResource(R.string.settings)) {
-                    showMoreMenu = !showMoreMenu
-                    showSortMenu = false
-                }
-                CouiIconAction(Icons.Rounded.Refresh, stringResource(R.string.refresh_refresh)) {
-                    actions.onRefresh()
-                    refreshTick++
-                }
-            },
-        )
-        if (searching) {
-            CouiTextField(
-                value = localSearchText,
-                onValueChange = { text ->
-                    localSearchText = text
-                    actions.onSearchTextChange(text)
+            }
+        },
+        popupHost = {
+            val expandedSearchUids = remember { mutableStateOf(setOf<Int>()) }
+            LaunchedEffect(uiState.searchResults) {
+                expandedSearchUids.value = uiState.searchResults
+                    .filter { it.apps.size > 1 }
+                    .map { it.uid }
+                    .toSet()
+            }
+            searchStatus.SearchPager(
+                onSearchStatusChange = actions.onSearchStatusChange,
+                defaultResult = {
+                    val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                    if (uiState.recentlyInstalledResults.isNotEmpty()) {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .overScrollVertical(),
+                        ) {
+                            item {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = stringResource(R.string.recently_installed),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colorScheme.labelSecondaryVariant,
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)
+                                )
+                            }
+                            items(uiState.recentlyInstalledResults, key = { it.uid }, contentType = { "recent-group" }) { group ->
+                                Column {
+                                    GroupItem(
+                                        group = group,
+                                        onToggleExpand = {},
+                                    ) {
+                                        actions.onOpenProfile(group)
+                                    }
+                                    AnimatedVisibility(
+                                        visible = group.apps.size > 1,
+                                        enter = expandVertically() + fadeIn(),
+                                        exit = shrinkVertically() + fadeOut()
+                                    ) {
+                                        Column {
+                                            group.apps.forEach { app ->
+                                                SimpleAppItem(app = app)
+                                            }
+                                            Spacer(Modifier.height(6.dp))
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
+                            }
+                        }
+                    }
                 },
-                modifier = Modifier.padding(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.sm),
-                placeholder = stringResource(R.string.sulog_filter_title),
-                singleLine = true,
-            )
-            Row(
-                modifier = Modifier.padding(horizontal = CouiSpace.pageGutter),
-                horizontalArrangement = Arrangement.End,
+                searchBarTopPadding = dynamicTopPadding,
             ) {
-                CouiButtonSmall(stringResource(R.string.sulog_clean_title)) {
-                    localSearchText = ""
-                    actions.onClearSearch()
+                val imeBottomPadding = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .overScrollVertical(),
+                ) {
+                    item {
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    items(uiState.searchResults, key = { it.uid }, contentType = { "group" }) { group ->
+                        val expanded = expandedSearchUids.value.contains(group.uid)
+                        AnimatedVisibility(
+                            visible = uiState.searchResults.isNotEmpty(),
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically()
+                        ) {
+                            Column {
+                                GroupItem(
+                                    group = group,
+                                    onToggleExpand = {
+                                        if (group.apps.size > 1) {
+                                            expandedSearchUids.value =
+                                                if (expanded) expandedSearchUids.value - group.uid else expandedSearchUids.value + group.uid
+                                        }
+                                    },
+                                ) {
+                                    actions.onOpenProfile(group)
+                                }
+                                AnimatedVisibility(
+                                    visible = expanded && group.apps.size > 1,
+                                    enter = expandVertically() + fadeIn(),
+                                    exit = shrinkVertically() + fadeOut()
+                                ) {
+                                    Column {
+                                        group.apps.forEach { app ->
+                                            SimpleAppItem(
+                                                app = app,
+                                                matched = group.matchedIdentifiers.contains(app.displayIdentifier),
+                                            )
+                                        }
+                                        Spacer(Modifier.height(6.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        Spacer(Modifier.height(maxOf(bottomInnerPadding, imeBottomPadding)))
+                    }
                 }
-                Spacer(Modifier.width(CouiSpace.sm))
-                CouiButtonSmall(stringResource(R.string.safety_view_full_log)) {
-                    actions.onSearchStatusChange(uiState.searchStatus.copy(current = SearchStatus.Status.COLLAPSED))
-                    actions.onClearSearch()
+            }
+        },
+        contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
+    ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
+        val lazyListState = rememberLazyListState()
+        searchStatus.SearchBox {
+            val refreshTick = remember { mutableIntStateOf(0) }
+            val latestGroupedApps = rememberUpdatedState(uiState.groupedApps)
+            val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
+            ScrollToTopOnChange(
+                lazyListState,
+                uiState.sortConfig,
+                uiState.showSystemApps,
+                uiState.showOnlyPrimaryUserApps,
+                refreshTick.intValue,
+                isBusy = { latestRefreshing.value },
+            ) { latestGroupedApps.value }
+            val pullToRefreshState = rememberPullToRefreshState()
+            val refreshTexts = listOf(
+                stringResource(R.string.refresh_pulling),
+                stringResource(R.string.refresh_release),
+                stringResource(R.string.refresh_refresh),
+                stringResource(R.string.refresh_complete),
+            )
+
+            val expandedUids = remember { mutableStateOf(setOf<Int>()) }
+            PullToRefresh(
+                isRefreshing = uiState.isRefreshing,
+                pullToRefreshState = pullToRefreshState,
+                onRefresh = {
+                    actions.onRefresh()
+                    refreshTick.intValue++
+                },
+                refreshTexts = refreshTexts,
+                contentPadding = PaddingValues(
+                    top = innerPadding.calculateTopPadding() + 6.dp,
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection)
+                ),
+            ) {
+                Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+                    LazyColumn(
+                        state = lazyListState,
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .scrollEndHaptic()
+                            .overScrollVertical()
+                            .nestedScroll(scrollBehavior.nestedScrollConnection),
+                        contentPadding = PaddingValues(
+                            top = innerPadding.calculateTopPadding() + 6.dp,
+                            start = innerPadding.calculateStartPadding(layoutDirection),
+                            end = innerPadding.calculateEndPadding(layoutDirection)
+                        ),
+                        overscrollEffect = null,
+                    ) {
+                        items(uiState.groupedApps, key = { it.uid }, contentType = { "group" }) { group ->
+                            val expanded = expandedUids.value.contains(group.uid)
+                            Column {
+                                GroupItem(
+                                    group = group,
+                                    onToggleExpand = {
+                                        if (group.apps.size > 1) {
+                                            expandedUids.value =
+                                                if (expanded) expandedUids.value - group.uid else expandedUids.value + group.uid
+                                        }
+                                    }
+                                ) {
+                                    actions.onOpenProfile(group)
+                                }
+                                AnimatedVisibility(
+                                    visible = expanded && group.apps.size > 1,
+                                    enter = expandVertically() + fadeIn(),
+                                    exit = shrinkVertically() + fadeOut()
+                                ) {
+                                    Column {
+                                        group.apps.forEach { app ->
+                                            SimpleAppItem(app = app)
+                                        }
+                                        Spacer(Modifier.height(6.dp))
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Spacer(Modifier.height(bottomInnerPadding))
+                        }
+                    }
                 }
             }
         }
-        if (showSortMenu) {
-            CouiSortMenu(uiState = uiState, actions = actions, onDismiss = { showSortMenu = false })
-        }
-        if (showMoreMenu) {
-            CouiMoreMenu(uiState = uiState, actions = actions, onDismiss = { showMoreMenu = false })
-        }
+    }
+}
 
-        val items = if (searching) uiState.searchResults else uiState.groupedApps
-        LazyColumn(
-            state = if (searching) searchListState else listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.sm),
-            verticalArrangement = Arrangement.spacedBy(CouiSpace.sm),
+@Composable
+private fun SimpleAppItem(
+    app: AppInfo,
+    matched: Boolean = false,
+) {
+    Row {
+        Box(
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .width(6.dp)
+                .height(24.dp)
+                .align(Alignment.CenterVertically)
+                .clip(RoundedCornerShape(16.dp))
+                .background(if (matched) colorScheme.primary else colorScheme.containerTheme)
+        )
+        Card(
+            modifier = Modifier
+                .padding(start = 6.dp, end = 12.dp, bottom = 6.dp)
         ) {
-            if (!searching && uiState.recentlyInstalledResults.isNotEmpty()) {
-                item(key = "recent") {
-                    uiState.recentlyInstalledResults.forEach { group ->
-                        CouiGroupItem(
-                            group = group,
-                            selected = false,
-                            onToggleExpand = {},
-                            onClickPrimary = { actions.onOpenProfile(group) },
+            BasicComponent(
+                title = app.label,
+                summary = app.displayIdentifier,
+                startAction = {
+                    AppIconImage(
+                        packageInfo = app.packageInfo,
+                        label = app.label,
+                        modifier = Modifier
+                            .padding(end = 2.dp)
+                            .size(40.dp)
+                    )
+                },
+                insideMargin = PaddingValues(horizontal = 9.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun GroupItem(
+    group: GroupedApps,
+    onToggleExpand: () -> Unit,
+    onClickPrimary: () -> Unit,
+) {
+    val isInDarkTheme = isInDarkTheme()
+    val bg = colorScheme.secondaryContainer.copy(alpha = 0.8f)
+    val rootBg = colorScheme.secondary.copy(alpha = 0.6f)
+    val unmountBg = if (isInDarkTheme) Color.White.copy(alpha = 0.4f) else Color.Black.copy(alpha = 0.3f)
+    val fg = colorScheme.labelTertiary
+    val rootFg = colorScheme.primaryText.copy(alpha = 0.8f)
+    val unmountFg = if (isInDarkTheme) Color.Black.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.8f)
+
+    val userId = group.uid / 100000
+    val tags = remember(group.anyAllowSu, group.shouldUmount, group.anyCustom, userId) {
+        buildList {
+            if (group.anyAllowSu) add(StatusMeta("ROOT", rootBg, rootFg))
+            if (group.shouldUmount) add(StatusMeta("UMOUNT", unmountBg, unmountFg))
+            if (group.anyCustom) add(StatusMeta("CUSTOM", bg, fg))
+            if (userId != 0) add(StatusMeta("USER $userId", bg, fg))
+        }
+    }
+    Card(
+        modifier = Modifier
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 12.dp),
+        onClick = onClickPrimary,
+        onLongPress = if (group.apps.size > 1) onToggleExpand else null,
+        showIndication = true,
+        insideMargin = PaddingValues(start = 10.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AppIconImage(
+                packageInfo = group.primary.packageInfo,
+                label = group.primary.label,
+                modifier = Modifier
+                    .padding(end = 10.dp)
+                    .size(48.dp)
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+            ) {
+                Text(
+                    text = if (group.apps.size > 1) ownerNameForUid(group.uid) else group.primary.label,
+                    modifier = Modifier.basicMarquee(),
+                    fontWeight = FontWeight(550),
+                    color = colorScheme.labelPrimary,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Text(
+                    text = if (group.apps.size > 1) {
+                        stringResource(R.string.group_contains_apps, group.apps.size)
+                    } else {
+                        group.primary.displayIdentifier
+                    },
+                    modifier = Modifier
+                        .basicMarquee(),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight(550),
+                    color = colorScheme.labelSecondaryVariant,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            if (tags.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.padding(start = 16.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    tags.forEach { tag ->
+                        StatusTag(
+                            label = tag.label,
+                            backgroundColor = tag.bg,
+                            contentColor = tag.fg
                         )
                     }
                 }
             }
-            itemsIndexed(items, key = { _, group -> group.uid }) { _, group ->
-                val expanded = expandedSearchUids.contains(group.uid)
-                CouiGroupItem(
-                    group = group,
-                    selected = expanded,
-                    onToggleExpand = {
-                        if (group.apps.size > 1) {
-                            expandedSearchUids = if (expanded) expandedSearchUids - group.uid else expandedSearchUids + group.uid
-                        }
-                    },
-                    onClickPrimary = { actions.onOpenProfile(group) },
-                )
-                if (expanded && group.apps.size > 1) {
-                    group.apps.forEach { app ->
-                        CouiSimpleAppItem(app = app) { actions.onOpenProfile(group) }
+            val layoutDirection = LocalLayoutDirection.current
+            Image(
+                modifier = Modifier
+                    .graphicsLayer {
+                        if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
                     }
-                }
-            }
-            item(key = "bottom") {
-                Spacer(Modifier.height(bottomInnerPadding + CouiSpace.lg))
-            }
-        }
-    }
-}
-
-@Composable
-private fun CouiIconAction(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    val palette = LocalCouiPalette.current
-    Box(
-        modifier = Modifier
-            .size(CouiSpace.touchTarget)
-            .couiPressable(true, onClick, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8, showFocusRing = false),
-        contentAlignment = Alignment.Center,
-    ) {
-        CouiIcon(icon, description, palette.text, Modifier.size(24.dp))
-    }
-}
-
-@Composable
-private fun CouiButtonSmall(text: String, onClick: () -> Unit) {
-    val palette = LocalCouiPalette.current
-    Box(
-        modifier = Modifier
-            .heightIn(min = CouiSpace.touchTarget)
-            .couiPressable(true, onClick, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8),
-        contentAlignment = Alignment.Center,
-    ) {
-        CouiText(text, palette.text, CouiType.body, modifier = Modifier.padding(horizontal = CouiSpace.sm))
-    }
-}
-
-@Composable
-private fun CouiSortMenu(uiState: SuperUserUiState, actions: SuperUserActions, onDismiss: () -> Unit) {
-    val sortConfig = uiState.sortConfig
-    val entries = listOf(
-        AppSortType.NAME to R.string.sort_by_name,
-        AppSortType.PACKAGE_NAME to R.string.sort_by_package_name,
-        AppSortType.INSTALL_TIME to R.string.sort_by_install_time,
-        AppSortType.UPDATE_TIME to R.string.sort_by_update_time,
-    )
-    CouiMenuPopup(expanded = true, onDismissRequest = onDismiss) {
-        entries.forEach { (type, label) ->
-            CouiMenuRow(stringResource(label), sortConfig.sortType == type) {
-                actions.onUpdateSortConfig(sortConfig.withType(type)); onDismiss()
-            }
-        }
-        CouiMenuRow(stringResource(R.string.sort_reverse), sortConfig.reversed) {
-            actions.onUpdateSortConfig(sortConfig.toggleReversed()); onDismiss()
-        }
-    }
-}
-
-@Composable
-private fun CouiMoreMenu(uiState: SuperUserUiState, actions: SuperUserActions, onDismiss: () -> Unit) {
-    CouiMenuPopup(expanded = true, onDismissRequest = onDismiss) {
-        CouiMenuRow(stringResource(R.string.show_system_apps), uiState.showSystemApps) {
-            actions.onToggleShowSystemApps(); onDismiss()
-        }
-        if (uiState.userIds.size > 1) {
-            CouiMenuRow(stringResource(R.string.show_only_primary_user_apps), uiState.showOnlyPrimaryUserApps) {
-                actions.onToggleShowOnlyPrimaryUserApps(); onDismiss()
-            }
-        }
-    }
-}
-
-@Composable
-private fun CouiMenuRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    val palette = LocalCouiPalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = CouiSpace.touchTarget)
-            .couiPressable(true, onClick, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r4)
-            .padding(horizontal = CouiSpace.lg, vertical = CouiSpace.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CouiText(label, palette.text, CouiType.content, modifier = Modifier.weight(1f), maxLines = 1)
-        if (selected) CouiIcon(Icons.Rounded.Check, null, palette.primary, Modifier.size(20.dp))
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CouiGroupItem(
-    group: GroupedApps,
-    selected: Boolean,
-    onToggleExpand: () -> Unit,
-    onClickPrimary: () -> Unit,
-) {
-    val palette = LocalCouiPalette.current
-    val multi = group.apps.size > 1
-    val title = if (multi) ownerNameForUid(group.uid) else group.primary.label
-    val summary = if (multi) stringResource(R.string.group_contains_apps, group.apps.size) else group.primary.displayIdentifier
-    val tags = buildList {
-        if (group.anyAllowSu) add("ROOT" to CouiTone.Danger)
-        if (group.shouldUmount) add("UMOUNT" to CouiTone.Warning)
-        if (group.anyCustom) add("CUSTOM" to CouiTone.Success)
-        val userId = group.uid / 100000
-        if (userId != 0) add("USER $userId" to CouiTone.Neutral)
-    }
-    CouiCard(
-        modifier = Modifier.padding(vertical = CouiSpace.xs),
-        onClick = onClickPrimary,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIconImage(
-                packageInfo = group.primary.packageInfo,
-                label = group.primary.label,
-                modifier = Modifier.size(48.dp),
+                    .padding(start = 8.dp)
+                    .size(width = 10.dp, height = 16.dp),
+                imageVector = COUIIcons.Basic.ArrowRight,
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(colorScheme.labelTertiary),
             )
-            Spacer(Modifier.width(CouiSpace.md))
-            Column(modifier = Modifier.weight(1f)) {
-                CouiText(title, palette.text, CouiType.content, fontWeight = CouiType.medium, maxLines = 1)
-                CouiText(summary, palette.textMuted, CouiType.caption, lineHeight = CouiType.captionLineHeight, maxLines = 1)
-            }
-            if (multi) {
-                Spacer(Modifier.width(CouiSpace.sm))
-                Box(
-                    modifier = Modifier
-                        .size(CouiSpace.touchTarget)
-                        .couiPressable(true, onToggleExpand, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiIcon(
-                        if (selected) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        null,
-                        palette.textMuted,
-                        Modifier.size(24.dp),
-                    )
-                }
-            }
-        }
-        if (tags.isNotEmpty()) {
-            Spacer(Modifier.height(CouiSpace.sm))
-            Row(horizontalArrangement = Arrangement.spacedBy(CouiSpace.sm)) {
-                tags.forEach { (label, tone) -> CouiTag(text = label, tone = tone) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CouiSimpleAppItem(app: AppInfo, onClick: () -> Unit) {
-    val palette = LocalCouiPalette.current
-    CouiCard(modifier = Modifier.padding(horizontal = CouiSpace.md, vertical = CouiSpace.xs), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIconImage(
-                packageInfo = app.packageInfo,
-                label = app.label,
-                modifier = Modifier.size(40.dp),
-            )
-            Spacer(Modifier.width(CouiSpace.md))
-            Column(modifier = Modifier.weight(1f)) {
-                CouiText(app.label, palette.text, CouiType.caption, maxLines = 1)
-                CouiText(app.displayIdentifier, palette.textMuted, CouiType.caption, maxLines = 1)
-            }
         }
     }
 }

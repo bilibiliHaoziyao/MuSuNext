@@ -31,7 +31,7 @@ import org.musu.next.ui.LocalUiMode
 import org.musu.next.ui.UiMode
 import org.musu.next.ui.theme.MuSuNextTheme
 import org.musu.next.ui.theme.ThemeController
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 
 @SuppressLint("SetJavaScriptEnabled")
 class WebUIActivity : ComponentActivity() {
@@ -121,18 +121,7 @@ private fun MainContent(activity: ComponentActivity, onFinish: () -> Unit) {
 @Composable
 private fun LoadingContent() {
     when (LocalUiMode.current) {
-        UiMode.Life -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(org.musu.next.ui.theme.LocalLifePalette.current.background),
-                contentAlignment = Alignment.Center
-            ) {
-                org.musu.next.ui.component.life.LifeLoadingIndicator()
-            }
-        }
-
-        UiMode.Miuix -> {
+        UiMode.Coui -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -152,15 +141,5 @@ private fun LoadingContent() {
             }
         }
 
-        UiMode.Coui -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(org.musu.next.ui.theme.LocalCouiPalette.current.background),
-                contentAlignment = Alignment.Center
-            ) {
-                org.musu.next.ui.component.coui.CouiLoadingIndicator()
-            }
-        }
     }
 }

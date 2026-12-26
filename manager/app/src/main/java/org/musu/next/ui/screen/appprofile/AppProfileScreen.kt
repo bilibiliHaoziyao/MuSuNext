@@ -141,13 +141,7 @@ fun AppProfileScreen(uid: Int) {
     )
 
     when (uiMode) {
-        UiMode.Life -> AppProfileScreenLife(
-            state = state,
-            actions = actions,
-            snackBarHost = snackbarHost,
-        )
-
-        UiMode.Miuix -> AppProfileScreenMiuix(
+        UiMode.Coui -> AppProfileScreenCoui(
             state = state,
             actions = actions,
         )
@@ -158,10 +152,5 @@ fun AppProfileScreen(uid: Int) {
             snackBarHost = snackbarHost,
         )
 
-        UiMode.Coui -> AppProfileScreenCoui(
-            state = state,
-            actions = actions,
-            snackBarHost = snackbarHost,
-        )
     }
 }

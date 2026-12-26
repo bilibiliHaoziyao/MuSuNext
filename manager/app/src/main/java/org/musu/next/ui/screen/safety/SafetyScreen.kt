@@ -120,19 +120,6 @@ fun SafetyPager(
     )
 
     when (uiMode) {
-        UiMode.Coui -> SafetyEntryCoui(
-            auditStatus = auditStatus,
-            envStatus = envStatus,
-            actions = actions,
-            bottomInnerPadding = bottomInnerPadding,
-        )
-        UiMode.Life -> SafetyEntryLife(
-            auditStatus = auditStatus,
-            envStatus = envStatus,
-            actions = actions,
-            bottomInnerPadding = bottomInnerPadding,
-        )
-
         UiMode.Material -> SafetyEntryMaterial(
             auditStatus = auditStatus,
             envStatus = envStatus,
@@ -140,7 +127,7 @@ fun SafetyPager(
             bottomInnerPadding = bottomInnerPadding,
         )
 
-        UiMode.Miuix -> SafetyEntryMiuix(
+        UiMode.Coui -> SafetyEntryCoui(
             auditStatus = auditStatus,
             envStatus = envStatus,
             actions = actions,
@@ -168,9 +155,7 @@ fun SafetyAuditScreen() {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Life -> SafetyAuditLife(uiState, actions)
         UiMode.Material -> SafetyAuditMaterial(uiState, actions)
-        UiMode.Miuix -> SafetyAuditMiuix(uiState, actions)
         UiMode.Coui -> SafetyAuditCoui(uiState, actions)
     }
 }

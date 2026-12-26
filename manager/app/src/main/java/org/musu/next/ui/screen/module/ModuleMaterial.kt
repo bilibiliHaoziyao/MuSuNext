@@ -141,8 +141,6 @@ import org.musu.next.ui.component.material.TonalCard
 import org.musu.next.ui.component.statustag.StatusTag
 import org.musu.next.ui.theme.LocalModuleDescriptionMaxLines
 import org.musu.next.ui.util.reboot
-import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
-
 @SuppressLint("StringFormatInvalid")
 @Composable
 fun ModulePagerMaterial(
@@ -581,7 +579,6 @@ private fun ModuleShortcutSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
         )
     ) {
-        WindowNavigationEventBridge()
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

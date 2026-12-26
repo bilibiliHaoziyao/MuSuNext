@@ -13,7 +13,7 @@ data class SettingsUiState(
     val customManagerTitle: String = "",
     val checkModuleUpdate: Boolean = true,
     val themeMode: Int = 0,
-    val miuixMonet: Boolean = false,
+    val couiMonet: Boolean = false,
     val keyColor: Int = 0,
     val colorStyle: String = PaletteStyle.TonalSpot.name,
     val colorSpec: String = ColorSpec.SpecVersion.SPEC_2025.name,

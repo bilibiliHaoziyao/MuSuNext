@@ -30,8 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.musu.next.ui.component.material.SegmentedCheckboxItem
 import org.musu.next.ui.component.material.SegmentedColumn
-import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
-
 @Composable
 fun <T> MultiSelectDialog(
     title: String,
@@ -60,7 +58,6 @@ fun <T> MultiSelectDialog(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ) {
-        WindowNavigationEventBridge()
         Column(
             modifier = Modifier
                 .fillMaxWidth()

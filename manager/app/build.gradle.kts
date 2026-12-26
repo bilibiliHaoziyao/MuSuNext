@@ -226,11 +226,11 @@ dependencies {
 
     implementation(libs.hiddenapibypass)
 
-    implementation(libs.miuix.ui)
-    implementation(libs.miuix.icons)
-    implementation(libs.miuix.nav)
-    implementation(libs.miuix.preference)
-    implementation(libs.miuix.blur)
+    implementation(libs.coui.ui)
+    implementation(libs.coui.icons)
+    implementation(libs.coui.nav)
+    implementation(libs.coui.preference)
+    implementation(libs.coui.blur)
 
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)

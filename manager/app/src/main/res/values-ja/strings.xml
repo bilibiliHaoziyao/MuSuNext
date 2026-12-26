@@ -178,12 +178,9 @@
     <string name="settings_theme_mode_dark">ダーク</string>
     <string name="settings_ui_mode">UI スタイル</string>
     <string name="settings_ui_mode_summary">アプリの UI スタイルを選択します。</string>
-    <string name="settings_ui_mode_miuix">Miuix</string>
     <string name="settings_ui_mode_material">Material</string>
-    <string name="settings_ui_mode_life_design">Life Design（Beta）</string>
-    <string name="settings_ui_mode_life_design_summary">Miuix や Material とは独立したビジュアルスタイルです。</string>
-    <string name="settings_ui_mode_coui">COUI（Beta）</string>
-    <string name="settings_ui_mode_coui_summary">ColorOS 17 スタイル。他の UI スタイルとは独立しています。</string>
+    <string name="settings_ui_mode_coui">COUI</string>
+    <string name="settings_ui_mode_coui_summary">COUI による ColorOS 17 ネイティブデザイン</string>
     <string name="settings_key_color">キーカラー</string>
     <string name="settings_key_color_default">デフォルト</string>
     <string name="color_blue">ブルー</string>

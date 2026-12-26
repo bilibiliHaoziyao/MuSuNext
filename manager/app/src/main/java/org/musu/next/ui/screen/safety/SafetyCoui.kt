@@ -5,47 +5,54 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.HealthAndSafety
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.musu.next.R
-import org.musu.next.ui.component.coui.CouiButton
-import org.musu.next.ui.component.coui.CouiButtonStyle
-import org.musu.next.ui.component.coui.CouiCard
-import org.musu.next.ui.component.coui.CouiIcon
-import org.musu.next.ui.component.coui.CouiListItem
-import org.musu.next.ui.component.coui.CouiTag
-import org.musu.next.ui.component.coui.CouiText
-import org.musu.next.ui.component.coui.CouiTone
-import org.musu.next.ui.component.coui.CouiTopBar
-import org.musu.next.ui.component.coui.couiPressable
-import org.musu.next.ui.component.coui.hoverOverlay
-import org.musu.next.ui.theme.CouiRadius
-import org.musu.next.ui.theme.CouiSpace
-import org.musu.next.ui.theme.CouiType
-import org.musu.next.ui.theme.LocalCouiPalette
+import org.musu.next.ui.component.statustag.StatusTag
+import org.musu.next.ui.theme.LocalEnableBlur
+import org.musu.next.ui.util.BlurredBar
+import org.musu.next.ui.util.rememberBlurBackdrop
 import org.musu.next.ui.viewmodel.SulogUiState
+import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.IconButton
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.Text
+import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
+import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.icon.extended.Back
+import io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme
 
-/** COUI variant of [SafetyEntryLife]. */
 @Composable
 fun SafetyEntryCoui(
     auditStatus: String,
@@ -53,204 +60,353 @@ fun SafetyEntryCoui(
     actions: SafetyEntryActions,
     bottomInnerPadding: Dp,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(title = stringResource(R.string.safety))
+    val enableBlur = LocalEnableBlur.current
+    val scrollBehavior = COUIScrollBehavior()
+    val dynamicTopPadding by remember {
+        derivedStateOf { 12.dp * (1f - scrollBehavior.state.collapsedFraction) }
+    }
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
+    val layoutDirection = LocalLayoutDirection.current
+
+    Scaffold(
+        topBar = {
+            BlurredBar(backdrop) {
+                TopAppBar(
+                    color = barColor,
+                    title = stringResource(R.string.safety),
+                    scrollBehavior = scrollBehavior,
+                )
+            }
+        },
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.sm),
-            verticalArrangement = Arrangement.spacedBy(CouiSpace.itemGap),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(layoutDirection) + 12.dp,
+                end = padding.calculateEndPadding(layoutDirection) + 12.dp,
+                top = padding.calculateTopPadding() + dynamicTopPadding + 8.dp,
+                bottom = padding.calculateBottomPadding() + bottomInnerPadding + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "intro") {
-                CouiText(
+                Text(
                     text = stringResource(R.string.safety_entry_desc),
-                    color = LocalCouiPalette.current.textMuted,
-                    fontSize = CouiType.body,
-                    lineHeight = CouiType.bodyLineHeight,
-                    maxLines = 5,
+                    color = colorScheme.labelSecondaryVariant,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(start = 4.dp),
                 )
             }
+
             item(key = "audit") {
-                CouiSafetyEntryCard(
-                    icon = Icons.Rounded.History,
-                    title = stringResource(R.string.safety_entry_audit_title),
-                    summary = stringResource(R.string.safety_entry_audit_summary),
-                    status = auditStatus,
-                    onClick = actions.onOpenAudit,
-                )
+                Card(onClick = actions.onOpenAudit) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.History,
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(28.dp),
+                        )
+                        Spacer(Modifier.size(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.safety_entry_audit_title),
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.labelPrimary,
+                            )
+                            Text(
+                                text = stringResource(R.string.safety_entry_audit_summary),
+                                fontSize = 13.sp,
+                                color = colorScheme.labelSecondaryVariant,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = auditStatus,
+                                fontSize = 13.sp,
+                                color = colorScheme.primary,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = colorScheme.labelSecondaryVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
+
             item(key = "envcheck") {
-                CouiSafetyEntryCard(
-                    icon = Icons.Rounded.VisibilityOff,
-                    title = stringResource(R.string.safety_entry_env_title),
-                    summary = stringResource(R.string.safety_entry_env_summary),
-                    status = envStatus,
-                    onClick = actions.onOpenEnvCheck,
-                )
-            }
-            item(key = "bottom") {
-                Spacer(Modifier.height(bottomInnerPadding + CouiSpace.lg))
+                Card(onClick = actions.onOpenEnvCheck) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.VisibilityOff,
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(28.dp),
+                        )
+                        Spacer(Modifier.size(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.safety_entry_env_title),
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.labelPrimary,
+                            )
+                            Text(
+                                text = stringResource(R.string.safety_entry_env_summary),
+                                fontSize = 13.sp,
+                                color = colorScheme.labelSecondaryVariant,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = envStatus,
+                                fontSize = 13.sp,
+                                color = colorScheme.primary,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = colorScheme.labelSecondaryVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun CouiSafetyEntryCard(
-    icon: ImageVector,
-    title: String,
-    summary: String,
-    status: String,
-    onClick: () -> Unit,
-) {
-    val palette = LocalCouiPalette.current
-    CouiCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CouiIcon(icon, null, palette.primary, Modifier.size(28.dp))
-            Spacer(Modifier.width(CouiSpace.md))
-            Column(modifier = Modifier.weight(1f)) {
-                CouiText(title, palette.text, CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, maxLines = 1)
-                CouiText(summary, palette.textMuted, CouiType.caption, lineHeight = CouiType.captionLineHeight, maxLines = 2)
-                Spacer(Modifier.height(CouiSpace.sm))
-                CouiText(status, palette.accent, CouiType.body, lineHeight = CouiType.bodyLineHeight, maxLines = 2)
-            }
-            Spacer(Modifier.width(CouiSpace.sm))
-            CouiIcon(Icons.AutoMirrored.Rounded.ArrowForward, null, palette.textTertiary, Modifier.size(20.dp))
-        }
-    }
-}
-
-/** COUI variant of [SafetyAuditLife]. */
 @Composable
 fun SafetyAuditCoui(
     uiState: SulogUiState,
     actions: SafetyActions,
 ) {
-    val listState = rememberLazyListState()
+    val enableBlur = LocalEnableBlur.current
+    val scrollBehavior = COUIScrollBehavior()
+    val dynamicTopPadding by remember {
+        derivedStateOf { 12.dp * (1f - scrollBehavior.state.collapsedFraction) }
+    }
+    val backdrop = rememberBlurBackdrop(enableBlur)
+    val blurActive = backdrop != null
+    val barColor = if (blurActive) Color.Transparent else colorScheme.backgroundWithCard
     val stats = remember(uiState.entries) { aggregateAuditStats(uiState.entries) }
-    Column(modifier = Modifier.fillMaxSize()) {
-        CouiTopBar(
-            title = stringResource(R.string.safety_audit_title),
-            navigationIcon = Icons.AutoMirrored.Rounded.ArrowBack,
-            navigationIconContentDescription = null,
-            onNavigationClick = actions.onBack,
-            actions = {
-                val palette = LocalCouiPalette.current
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier
-                        .size(CouiSpace.touchTarget)
-                        .couiPressable(true, actions.onRefresh, palette.cardPressed, palette.focus, palette.hoverOverlay(), CouiRadius.r8, showFocusRing = false),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiIcon(Icons.Rounded.Refresh, stringResource(R.string.refresh_refresh), palette.text, Modifier.size(24.dp))
-                }
-            },
-        )
+    val layoutDirection = LocalLayoutDirection.current
+
+    Scaffold(
+        topBar = {
+            BlurredBar(backdrop) {
+                TopAppBar(
+                    color = barColor,
+                    title = stringResource(R.string.safety_audit_title),
+                    navigationIcon = {
+                        IconButton(onClick = actions.onBack) {
+                            val direction = LocalLayoutDirection.current
+                            Icon(
+                                modifier = Modifier.graphicsLayer {
+                                    if (direction == LayoutDirection.Rtl) scaleX = -1f
+                                },
+                                imageVector = COUIIcons.Back,
+                                contentDescription = null,
+                                tint = colorScheme.labelPrimary,
+                            )
+                        }
+                    },
+                    scrollBehavior = scrollBehavior,
+                )
+            }
+        },
+    ) { padding ->
         LazyColumn(
-            state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = CouiSpace.pageGutter, vertical = CouiSpace.sm),
-            verticalArrangement = Arrangement.spacedBy(CouiSpace.itemGap),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(layoutDirection) + 12.dp,
+                end = padding.calculateEndPadding(layoutDirection) + 12.dp,
+                top = padding.calculateTopPadding() + dynamicTopPadding + 8.dp,
+                bottom = padding.calculateBottomPadding() + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "audit_state") { CouiAuditStateCard(uiState = uiState, actions = actions) }
+            item(key = "audit_state") {
+                AuditStateCardCoui(uiState, actions)
+            }
+
             if (stats.isEmpty()) {
                 if (!uiState.isLoading) {
                     item(key = "empty") {
-                        CouiCard {
-                            CouiText(
+                        Card {
+                            Text(
                                 text = stringResource(R.string.safety_empty),
-                                color = LocalCouiPalette.current.textMuted,
-                                fontSize = CouiType.body,
-                                lineHeight = CouiType.bodyLineHeight,
-                                maxLines = 3,
+                                color = colorScheme.labelSecondaryVariant,
+                                modifier = Modifier.padding(24.dp),
                             )
                         }
                     }
                 }
             } else {
                 item(key = "by_app_title") {
-                    CouiText(
+                    Text(
                         text = stringResource(R.string.safety_by_app),
-                        color = LocalCouiPalette.current.accent,
-                        fontSize = CouiType.body,
-                        fontWeight = CouiType.medium,
-                        maxLines = 1,
+                        color = colorScheme.primary,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        modifier = Modifier.padding(start = 4.dp),
                     )
                 }
-                items(stats, key = { it.name }) { stat -> CouiAuditAppCard(stat = stat) }
+                items(stats, key = { it.name }) { stat ->
+                    AuditAppCardCoui(stat)
+                }
             }
+
             item(key = "full_log") {
-                CouiCard {
-                    CouiListItem(
-                        title = stringResource(R.string.safety_view_full_log),
-                        icon = Icons.Rounded.HealthAndSafety,
-                        onClick = actions.onOpenFullLog,
-                        showChevron = true,
-                        showDivider = false,
+                Card(onClick = actions.onOpenFullLog) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.size(12.dp))
+                        Text(
+                            text = stringResource(R.string.safety_view_full_log),
+                            color = colorScheme.labelPrimary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuditStateCardCoui(
+    uiState: SulogUiState,
+    actions: SafetyActions,
+) {
+    Card {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.HealthAndSafety,
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(28.dp),
+                )
+                Spacer(Modifier.size(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(
+                            if (uiState.isSulogEnabled) R.string.safety_audit_enabled
+                            else R.string.safety_audit_disabled
+                        ),
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = colorScheme.labelPrimary,
+                    )
+                    Text(
+                        text = stringResource(R.string.safety_audit_title),
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
+                        color = colorScheme.labelSecondaryVariant,
+                    )
+                }
+                StatusTag(
+                    label = stringResource(
+                        if (uiState.isSulogEnabled) R.string.safety_audit_enabled
+                        else R.string.safety_audit_disabled
+                    ),
+                    backgroundColor = if (uiState.isSulogEnabled) colorScheme.containerTheme
+                    else colorScheme.containerTheme,
+                    contentColor = if (uiState.isSulogEnabled) colorScheme.labelOnColor
+                    else colorScheme.labelOnColor,
+                )
+            }
+            Text(
+                text = stringResource(R.string.safety_audit_summary),
+                style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
+                color = colorScheme.labelSecondaryVariant,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            if (!uiState.isSulogEnabled) {
+                Spacer(Modifier.height(12.dp))
+                TextButton(
+                    text = stringResource(R.string.safety_audit_enable),
+                    onClick = actions.onEnableSulog,
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuditAppCardCoui(stat: AuditAppStat) {
+    Card {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.History,
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.size(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stat.name,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        color = colorScheme.labelPrimary,
+                    )
+                    Text(
+                        text = auditTypeSummary(stat),
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
+                        color = colorScheme.labelSecondaryVariant,
                     )
                 }
             }
-            item(key = "bottom") { Spacer(Modifier.height(CouiSpace.xl)) }
-        }
-    }
-}
-
-@Composable
-private fun CouiAuditStateCard(uiState: SulogUiState, actions: SafetyActions) {
-    val palette = LocalCouiPalette.current
-    val stateLabel = stringResource(if (uiState.isSulogEnabled) R.string.safety_audit_enabled else R.string.safety_audit_disabled)
-    CouiCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CouiIcon(Icons.Rounded.HealthAndSafety, null, palette.primary, Modifier.size(28.dp))
-            Spacer(Modifier.width(CouiSpace.md))
-            Column(modifier = Modifier.weight(1f)) {
-                CouiText(stateLabel, palette.text, CouiType.title, fontWeight = CouiType.medium, maxLines = 1)
-                CouiText(stringResource(R.string.safety_audit_title), palette.textMuted, CouiType.caption, maxLines = 1)
-            }
-            CouiTag(
-                text = stateLabel,
-                tone = if (uiState.isSulogEnabled) CouiTone.Success else CouiTone.Danger,
-            )
-        }
-        Spacer(Modifier.height(CouiSpace.sm))
-        CouiText(
-            text = stringResource(R.string.safety_audit_summary),
-            color = palette.textMuted,
-            fontSize = CouiType.caption,
-            lineHeight = CouiType.captionLineHeight,
-            maxLines = 3,
-        )
-        if (!uiState.isSulogEnabled) {
-            Spacer(Modifier.height(CouiSpace.md))
-            CouiButton(
-                text = stringResource(R.string.safety_audit_enable),
-                onClick = actions.onEnableSulog,
-                style = CouiButtonStyle.Secondary,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CouiAuditAppCard(stat: AuditAppStat) {
-    val palette = LocalCouiPalette.current
-    CouiCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CouiIcon(Icons.Rounded.History, null, palette.primary, Modifier.size(24.dp))
-            Spacer(Modifier.width(CouiSpace.md))
-            CouiText(stat.name, palette.text, CouiType.title, fontWeight = CouiType.medium, lineHeight = CouiType.titleLineHeight, modifier = Modifier.weight(1f), maxLines = 1)
-            CouiTag(text = "${stat.total}", neutral = true)
-        }
-        Spacer(Modifier.height(CouiSpace.xs))
-        CouiText(auditTypeSummary(stat), palette.textMuted, CouiType.caption, lineHeight = CouiType.captionLineHeight, maxLines = 2)
-        val tags = buildList {
-            if (stat.rootExecve > 0) add("${stringResource(R.string.sulog_filter_root_execve)} ${stat.rootExecve}" to CouiTone.Info)
-            if (stat.sucompat > 0) add("${stringResource(R.string.sulog_filter_sucompat)} ${stat.sucompat}" to CouiTone.Warning)
-            if (stat.ioctlGrantRoot > 0) add("${stringResource(R.string.sulog_filter_ioctl_grant_root)} ${stat.ioctlGrantRoot}" to CouiTone.Danger)
-        }
-        if (tags.isNotEmpty()) {
-            Spacer(Modifier.height(CouiSpace.sm))
-            Row(horizontalArrangement = Arrangement.spacedBy(CouiSpace.sm)) {
-                tags.forEach { (label, tone) -> CouiTag(text = label, tone = tone) }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (stat.rootExecve > 0) {
+                    StatusTag(
+                        label = "${stringResource(R.string.sulog_filter_root_execve)} ${stat.rootExecve}",
+                        backgroundColor = colorScheme.containerTheme,
+                        contentColor = colorScheme.labelOnColor,
+                    )
+                }
+                if (stat.sucompat > 0) {
+                    StatusTag(
+                        label = "${stringResource(R.string.sulog_filter_sucompat)} ${stat.sucompat}",
+                        backgroundColor = colorScheme.secondaryContainer,
+                        contentColor = colorScheme.labelTertiary,
+                    )
+                }
+                if (stat.ioctlGrantRoot > 0) {
+                    StatusTag(
+                        label = "${stringResource(R.string.sulog_filter_ioctl_grant_root)} ${stat.ioctlGrantRoot}",
+                        backgroundColor = colorScheme.secondary,
+                        contentColor = colorScheme.primaryText,
+                    )
+                }
             }
         }
     }

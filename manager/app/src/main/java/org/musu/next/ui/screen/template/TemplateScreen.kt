@@ -28,7 +28,7 @@ import org.musu.next.ui.navigation3.LocalNavigator
 import org.musu.next.ui.navigation3.Route
 import org.musu.next.ui.util.isNetworkAvailable
 import org.musu.next.ui.viewmodel.TemplateViewModel
-import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState as CouiSnackbarHostState
 
 @Composable
 fun AppProfileTemplateScreen() {
@@ -41,7 +41,7 @@ fun AppProfileTemplateScreen() {
     val scope = rememberCoroutineScope()
     val requestKey = "template_edit"
     val snackBarHost = remember { SnackbarHostState() }
-    val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
+    val couiSnackbarHost = remember { CouiSnackbarHostState() }
 
     LaunchedEffect(Unit) {
         if (screenState.templateList.isEmpty()) {
@@ -52,7 +52,7 @@ fun AppProfileTemplateScreen() {
     LaunchedEffect(Unit) {
         navigator.observeResult<Boolean>(requestKey).collect { success ->
             if (success) {
-                if (uiMode == UiMode.Miuix) {
+                if (uiMode == UiMode.Coui) {
                     navigator.clearResult(requestKey)
                 }
                 viewModel.fetchTemplates()
@@ -66,10 +66,10 @@ fun AppProfileTemplateScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            // Miuix 变体渲染自己的 miuixSnackbarHost；
+            // Coui 变体渲染自己的 couiSnackbarHost；
             // Material 变体与 Life/COUI 共用下面那层风格无关的 SnackbarHost。
-            if (uiMode == UiMode.Miuix) {
-                miuixSnackbarHost.showSnackbar(message)
+            if (uiMode == UiMode.Coui) {
+                couiSnackbarHost.showSnackbar(message)
             } else {
                 snackBarHost.showSnackbar(message)
             }
@@ -118,12 +118,7 @@ fun AppProfileTemplateScreen() {
         },
         onCreateTemplate = {
             when (uiMode) {
-                UiMode.Life -> navigator.navigateForResult(
-                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
-                    requestKey,
-                )
-
-                UiMode.Miuix -> navigator.navigateForResult(
+                UiMode.Coui -> navigator.navigateForResult(
                     Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
                     requestKey,
                 )
@@ -132,20 +127,11 @@ fun AppProfileTemplateScreen() {
                     Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
                 )
 
-                UiMode.Coui -> navigator.navigateForResult(
-                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
-                    requestKey,
-                )
             }
         },
         onOpenTemplate = { template ->
             when (uiMode) {
-                UiMode.Life -> navigator.navigateForResult(
-                    Route.TemplateEditor(template, !template.local),
-                    requestKey,
-                )
-
-                UiMode.Miuix -> navigator.navigateForResult(
+                UiMode.Coui -> navigator.navigateForResult(
                     Route.TemplateEditor(template, !template.local),
                     requestKey,
                 )
@@ -154,26 +140,16 @@ fun AppProfileTemplateScreen() {
                     Route.TemplateEditor(template, !template.local)
                 )
 
-                UiMode.Coui -> navigator.navigateForResult(
-                    Route.TemplateEditor(template, !template.local),
-                    requestKey,
-                )
             }
         },
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (uiMode) {
-            UiMode.Life -> AppProfileTemplateScreenLife(
+            UiMode.Coui -> AppProfileTemplateScreenCoui(
                 state = uiState,
                 actions = actions,
-                snackBarHost = snackBarHost,
-            )
-
-            UiMode.Miuix -> AppProfileTemplateScreenMiuix(
-                state = uiState,
-                actions = actions,
-                snackBarHost = miuixSnackbarHost,
+                snackBarHost = couiSnackbarHost,
             )
 
             UiMode.Material -> AppProfileTemplateScreenMaterial(
@@ -182,22 +158,11 @@ fun AppProfileTemplateScreen() {
                 snackBarHost = snackBarHost,
             )
 
-            UiMode.Coui -> AppProfileTemplateScreenCoui(
-                state = uiState,
-                actions = actions,
-                snackBarHost = snackBarHost,
-            )
         }
 
         // Life / COUI 变体只收 snackBarHost 参数、不渲染宿主，导入/导出的结果提示会完全静默。
         // 这里在分发外层统一挂一个风格无关的宿主补齐；Material 变体已渲染同一 state，故不重复渲染。
-        if (uiMode == UiMode.Life || uiMode == UiMode.Coui) {
-            SnackbarHost(
-                hostState = snackBarHost,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding(),
-            )
-        }
+
+
     }
 }

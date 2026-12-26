@@ -26,6 +26,6 @@ features:
     details: MuSu Next 能夠對 su 的使用者ID（uid）、群組ID（gid）、群組、權限，以及 SELinux 規則進行客製化管理，以此加強 root 權限的安全性。
   - title: Metamodule 系統
     details: 可插拔的模組基礎架構,允許 systemless 方式修改 /system。安裝 metamodule(如 meta-overlayfs)以啟用模組掛載功能。
-  - title: 四套介面風格
-    details: Miuix、Material、Life Design、COUI 四套原生介面，設定裡隨時切換，不影響深色模式。
+  - title: 兩種介面風格
+    details: COUI（官方 ColorOS 17 元件庫）與 Material 兩套原生介面，設定裡隨時切換，不影響深色模式。
 

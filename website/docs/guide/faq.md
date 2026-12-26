@@ -10,7 +10,7 @@ Yes. Since 0.0.14 the manager reaches Settings on a device with no kernel: inter
 
 ## How do I change the interface style?
 
-**Settings → UI Style**, pick one of four: Miuix, Material, Life Design (Beta), COUI (Beta). It applies immediately, needs no restart, and does not affect dark / light / AMOLED mode. See [Interface Styles](../features/ui-styles.md).
+**Settings → UI Style**, pick one of two: **COUI** (default, native ColorOS 17 style built on official COUI) or **Material**. It applies immediately, needs no restart, and does not affect dark / light / AMOLED mode. Since 0.1.1, Life Design, the legacy custom COUI, and Miuix options have been removed; former Miuix users automatically use COUI. See [Interface Styles](../features/ui-styles.md).
 
 ## Does MuSu Next support my device?
 

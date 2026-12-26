@@ -171,8 +171,7 @@ fun DynamicManagersScreen() {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Life -> DynamicManagersLife(state, actions)
-        UiMode.Miuix -> DynamicManagersMiuix(state, actions)
-        UiMode.Material, UiMode.Coui -> DynamicManagersMaterial(state, actions)
+        UiMode.Coui -> DynamicManagersCoui(state, actions)
+        UiMode.Material -> DynamicManagersMaterial(state, actions)
     }
 }

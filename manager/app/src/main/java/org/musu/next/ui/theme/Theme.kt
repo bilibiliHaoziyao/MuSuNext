@@ -69,12 +69,12 @@ object ThemeController {
         val uiMode = repo.uiMode
         var colorModeValue = repo.themeMode
 
-        if (uiMode == "miuix") {
-            val miuixMonet = repo.miuixMonet
+        if (uiMode == UiMode.Coui.value) {
+            val couiMonet = repo.couiMonet
             val colorMode = ColorMode.fromValue(colorModeValue)
-            colorModeValue = if (!miuixMonet && colorMode.isMonet) {
+            colorModeValue = if (!couiMonet && colorMode.isMonet) {
                 colorMode.toNonMonetMode()
-            } else if (miuixMonet && !colorMode.isMonet) {
+            } else if (couiMonet && !colorMode.isMonet) {
                 colorMode.toMonetMode()
             } else {
                 colorModeValue
@@ -108,7 +108,7 @@ fun MuSuNextTheme(
 ) {
 
     when (uiMode) {
-        UiMode.Miuix -> MiuixMuSuNextTheme(
+        UiMode.Coui -> CouiMuSuNextTheme(
             appSettings = appSettings,
             content = content
         )
@@ -118,15 +118,7 @@ fun MuSuNextTheme(
             content = content
         )
 
-        UiMode.Life -> LifeMuSuNextTheme(
-            appSettings = appSettings,
-            content = content
-        )
 
-        UiMode.Coui -> CouiMuSuNextTheme(
-            appSettings = appSettings,
-            content = content
-        )
     }
 }
 
