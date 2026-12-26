@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.musu.next.data.registry.ExpectedFile
 import org.musu.next.ksuApp
 import org.musu.next.ui.util.module.LatestVersionInfo
+import org.json.JSONObject
 import okhttp3.Request
 
 /**
@@ -89,6 +90,37 @@ internal fun parseManagerAsset(
     )
 }
 
+/**
+ * GitHub returns `"body": null` for a release created without notes. `JSONObject.optString`
+ * turns `JSONObject.NULL` into the literal string `"null"`, which previously slipped past
+ * `changelog.isEmpty()` and popped a dialog showing only "null".
+ */
+private fun optNonNullString(json: JSONObject, key: String): String? {
+    if (json.isNull(key)) return null
+    return json.optString(key).takeIf {
+        it.isNotBlank() && !it.trim().equals("null", ignoreCase = true)
+    }
+}
+
+/** Pure JSON-to-model mapping extracted from [checkNewVersion] so null fields can be unit tested. */
+internal fun parseLatestReleaseJson(json: JSONObject): LatestVersionInfo {
+    val defaultValue = LatestVersionInfo()
+    val changelog = optNonNullString(json, "body").orEmpty()
+    val assets = json.optJSONArray("assets") ?: return defaultValue
+    for (i in 0 until assets.length()) {
+        val asset = assets.optJSONObject(i) ?: continue
+        val parsed = parseManagerAsset(
+            name = asset.optString("name"),
+            downloadUrl = asset.optString("browser_download_url"),
+            size = asset.optLong("size", -1L),
+            digest = optNonNullString(asset, "digest"),
+            changelog = changelog,
+        )
+        if (parsed != null) return parsed
+    }
+    return defaultValue
+}
+
 fun checkNewVersion(): LatestVersionInfo {
     if (!isNetworkAvailable(ksuApp)) return LatestVersionInfo()
     val url = "https://api.github.com/repos/bilibiliHaoziyao/MuSuNext/releases/latest"
@@ -97,20 +129,7 @@ fun checkNewVersion(): LatestVersionInfo {
         ksuApp.okhttpClient.newCall(Request.Builder().url(url).build()).execute()
             .use { response ->
                 if (!response.isSuccessful) return defaultValue
-                val json = org.json.JSONObject(response.body.string())
-                val changelog = json.optString("body")
-                val assets = json.getJSONArray("assets")
-                for (i in 0 until assets.length()) {
-                    val asset = assets.getJSONObject(i)
-                    val parsed = parseManagerAsset(
-                        name = asset.getString("name"),
-                        downloadUrl = asset.getString("browser_download_url"),
-                        size = asset.optLong("size", -1L),
-                        digest = asset.optString("digest").ifEmpty { null },
-                        changelog = changelog,
-                    )
-                    if (parsed != null) return parsed
-                }
+                return parseLatestReleaseJson(JSONObject(response.body.string()))
             }
     }
     return defaultValue

@@ -1,11 +1,17 @@
 package org.musu.next.ui.util
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
 class ManagerAssetParserTest {
 
     private val sha = "8a56f350cc93dde4e78d07d6e92c2f86c9976329132f65c4031b63fa76beff88"
@@ -60,5 +66,36 @@ class ManagerAssetParserTest {
         assertNull(
             parseManagerAsset("random-release.apk", "url", 1L, null, "")
         )
+    }
+
+    @Test
+    fun nullOrMissingBodyNeverBecomesLiteralNullString() {
+        val apkAsset = """
+            {"name":"MuSu_Next_0.1.4_24-release.apk",
+             "browser_download_url":"https://github.com/bilibiliHaoziyao/MuSuNext/releases/download/v0.1.4/MuSu_Next_0.1.4_24-release.apk",
+             "size":16509022}
+        """.trimIndent()
+
+        val jsonNull = parseLatestReleaseJson(
+            JSONObject("""{"body":null,"digest":null,"assets":[$apkAsset]}""")
+        )
+        assertEquals("", jsonNull.changelog)
+        assertEquals(24, jsonNull.versionCode)
+
+        val literalNull = parseLatestReleaseJson(
+            JSONObject("""{"body":"null","assets":[$apkAsset]}""")
+        )
+        assertEquals("", literalNull.changelog)
+
+        val missingBody = parseLatestReleaseJson(
+            JSONObject("""{"assets":[$apkAsset]}""")
+        )
+        assertEquals("", missingBody.changelog)
+
+        val markdown = "# MuSu Next 0.1.4\n\n- 新增安全总览"
+        val withBody = parseLatestReleaseJson(
+            JSONObject("""{"body":${JSONObject.quote(markdown)},"assets":[$apkAsset]}""")
+        )
+        assertEquals(markdown, withBody.changelog)
     }
 }

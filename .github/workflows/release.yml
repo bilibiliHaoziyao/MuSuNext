@@ -65,9 +65,29 @@ jobs:
       - name: Display structure of downloaded files
         run: ls -R
 
+      - name: Prepare release notes body
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NOTES_FILE="docs/release-notes-${VERSION}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" release-body.md
+          else
+            awk -v ver="## [${VERSION}]" '
+              index($0, ver) == 1 { inside=1 }
+              inside && /^## \[/ && index($0, ver) != 1 { exit }
+              inside { print }
+            ' CHANGELOG.md > release-body.md
+            if [ ! -s release-body.md ]; then
+              printf 'MuSu Next %s 正式版\n' "$VERSION" > release-body.md
+            fi
+          fi
+          test -s release-body.md
+
       - name: release
         uses: softprops/action-gh-release@v3
         with:
+          prerelease: false
+          body_path: release-body.md
           files: |
             manager/*.apk
             lkm/lkm-*_musu.ko
