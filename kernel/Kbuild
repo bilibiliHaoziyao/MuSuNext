@@ -37,6 +37,7 @@ endif
 musu-objs += policy/allowlist.o
 musu-objs += policy/app_profile.o
 musu-objs += policy/feature.o
+musu-objs += policy/uid_policy.o
 
 musu-objs += runtime/boot_event.o
 musu-objs += runtime/ksud_integration.o
