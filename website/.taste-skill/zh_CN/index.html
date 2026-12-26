@@ -124,6 +124,27 @@ main .card { --card: #ffffff; }
   .nav.is-open .nav-docs-mobile .nav-lang__menu { position: static; top: auto; right: auto; min-width: 0; width: 100%; box-shadow: none; border: 0; padding: 0 0 var(--s-3); background: none; }
   .nav.is-open .nav-docs-mobile .nav-lang__menu a { padding: 10px 0; font-size: 17px; }
 }
+/* beta banner:start */
+:root { --beta-h: 34px; }
+.beta-banner {
+  position: fixed; inset: 0 0 auto 0; z-index: 70;
+  box-sizing: border-box; min-height: var(--beta-h);
+  display: flex; align-items: center; justify-content: center;
+  padding: 6px 16px; text-align: center;
+  background: #c81d25; color: #fff;
+  font: 500 13px/1.35 var(--font-text); letter-spacing: .01em;
+}
+.nav { top: var(--beta-h); }
+body { padding-top: var(--beta-h); }
+section[id] { scroll-margin-top: var(--beta-h); }
+@media (max-width: 1023px) {
+  .nav.is-open .nav__links { top: calc(var(--nav) + var(--beta-h)); }
+}
+@media (max-width: 639px) {
+  :root { --beta-h: 46px; }
+  .beta-banner { font-size: 12px; padding: 5px 14px; }
+}
+/* beta banner:end */
 </style>
 <link rel="stylesheet" href="/assets/ui/base.css">
 <link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
@@ -144,6 +165,7 @@ main .card { --card: #ffffff; }
 </script>
 </head>
 <body>
+<div class="beta-banner">软件目前处于 Beta 测试阶段，可能存在各种问题</div>
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">跳到正文</a>
