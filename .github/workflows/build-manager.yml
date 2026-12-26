@@ -257,12 +257,23 @@ jobs:
           name: ksud-riscv64-linux-android
           path: artifacts/ksud-riscv64-linux-android
 
+      - name: Download ksuinit artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ksuinit-*
+          path: artifacts/ksuinit
+
       - name: Place manager apk and ksud artifacts
         run: |
           mkdir -p manager/app/build/outputs/apk/release
           APK=$(find artifacts/manager-gradle -type f -name "*.apk" | head -n 1)
           test -n "$APK"
           cp -f "$APK" manager/app/build/outputs/apk/release/
+
+          mkdir -p userspace/ksud/bin/aarch64 userspace/ksud/bin/x86_64 userspace/ksud/bin/riscv64
+          cp -f artifacts/ksuinit/ksuinit-aarch64/ksuinit userspace/ksud/bin/aarch64/ksuinit
+          cp -f artifacts/ksuinit/ksuinit-x86_64/ksuinit userspace/ksud/bin/x86_64/ksuinit
+          cp -f artifacts/ksuinit/ksuinit-riscv64/ksuinit userspace/ksud/bin/riscv64/ksuinit
 
           mkdir -p target/aarch64-linux-android/release
           mkdir -p target/x86_64-linux-android/release
